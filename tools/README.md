@@ -44,8 +44,7 @@ Local models and OpenCode: see [`docs/local-models.md`](../docs/local-models.md)
 
 ## Native img2img backends
 
-The neural backends live under `tools/img2img/`: `flux.py` (FLUX.1),
-`gpt_image.py` (optional API), `sdxl_controlnet.py` (local SDXL Canny
+The August neural backends live under `tools/img2img/`: `sdxl_controlnet.py` (local SDXL Canny
 ControlNet), `z_image.py` (local Z-Image Turbo),
 `z_image_controlnet.py` (Apple-MLX Z-Image Turbo Union ControlNet), and
 `z_image_controlnet_cuda.py` (native CUDA VideoX-Fun Z-Image Union ControlNet). SDXL uses the extracted
@@ -53,8 +52,9 @@ ControlNet), `z_image.py` (local Z-Image Turbo),
 production candidate. The CUDA Union runner combines the resource-derived inpaint
 mask with Canny geometry control and is the Z-Image production candidate until
 its outputs are validated. Z-Image Turbo alone is a low-strength visual
-candidate. The optional GPT runner is a hosted API client, so unlike the other
-backends it cannot run a model locally.
+candidate. The FLUX.1 (`flux.py`) and GPT Image (`gpt_image.py`) runners were removed;
+see [`docs/code-archive.md`](../docs/code-archive.md). The current redraws run through `remaster redraw-bg` and the image
+backends in `remaster.toml`.
 
 ## Background pipeline
 
@@ -92,19 +92,8 @@ The masks are useful for image
 editing experiments, but the flag values in a player's save game still need to
 be selected by the caller; the ordinary union mask remains the safe default.
 
-An optional cloud benchmark can submit every scene to GPT Image in one
-resumable pass:
-
-```sh
-uv sync --extra openai
-OPENAI_API_KEY=... uv run python3 tools/openai_image_rosetattoo_pass.py \
-  --input-dir extracted/rosetattoo \
-  --output-dir generated/openai-image-pass
-```
-
-It uses `protect_mask.png` as an inpainting mask and writes request metadata
-and hashes beside each output. ChatGPT Plus is not API access; this backend
-requires a separately billed API key.
+The optional GPT Image cloud pass (`openai_image_rosetattoo_pass.py`) was removed; see
+[`docs/code-archive.md`](../docs/code-archive.md).
 
 ### 2. Baseline (non-neural) upscaling
 
@@ -137,83 +126,17 @@ This writes normal enhancement outputs under `enhanced/` and copies validated
 runtime assets to `generated/overrides-2x/scene_NNN/background@2x.png`, along
 with prompt and metadata sidecars.
 
-Build a full playable 2x background override pack in one shot:
+### 3. Candidate review sheets (removed)
 
-```sh
-python3 tools/build_playable_rosetattoo_hires.py
-```
+`generate_rosetattoo_candidates.py`, `build_variant_contact_sheet.py` and the one-shot
+`build_playable_rosetattoo_hires.py` were removed; see [`docs/code-archive.md`](../docs/code-archive.md). The pipeline's
+review sheet is `uv run remaster review`.
 
-This uses existing extracted assets when available, otherwise extracts from
-`scummvm/`, upscales every discovered room background with Lanczos, and
-writes a patched-ScummVM-ready mod pack to `mods/hires-backgrounds/`. The
-generated launch manifest defaults to the RGBA32 high-resolution compositor
-so enhanced backgrounds are no longer quantized back into the game's
-256-color palette. Add `--validate --scummvm scummvm-src/scummvm
---scene-capture-after 1=8` for a quick in-game validation pass; the generated
-`manifest.json` records scene count, enhancement method, output paths, pixel
-format, and a launch command.
+### 4. Prompt briefs
 
-### 3. Candidate review sheets
-
-```sh
-python3 tools/generate_rosetattoo_candidates.py \
-  --input-dir extracted/rosetattoo \
-  --output-dir generated/candidates \
-  --scenes 1 18 36 \
-  --scale 2
-```
-
-Each scene gets a `review_sheet.jpg`, `review.json`, candidate images, and
-per-candidate ScummVM override trees under `generated/candidates/overrides/`.
-Add `--capture-scummvm --scummvm scummvm-src/scummvm --data-dir scummvm
---capture-after 4` to include live in-game composite captures in each review
-sheet.
-
-To compare finished output across several full mod/profile runs side by
-side (e.g. deciding between two `mods/` directories built with different
-neural profiles), use:
-
-```sh
-python3 tools/build_variant_contact_sheet.py --scenes 1 2 4 7 18 36
-```
-
-Rows are variant directories under `mods/` (plus the original extracted
-background for reference); columns are the given scene numbers.
-
-### 4. Neural photoreal redraw (FLUX.1 + diffusers, local/mps)
-
-`tools/flux_redraw_rosetattoo_backgrounds.py` loads a GGUF-quantized
-FLUX.1-schnell pipeline directly in-process with Hugging Face `diffusers`,
-running on Apple's Metal (`mps`) backend — no server/API to run. See
-[`docs/flux-setup.md`](../docs/flux-setup.md) for one-time model setup,
-then:
-
-```sh
-python3 tools/flux_redraw_rosetattoo_backgrounds.py \
-  --scenes 1 18 36 --scale 2 --steps 12 --strength 0.25 \
-  --scummvm-overrides mods/flux-hires-backgrounds
-```
-
-It writes a two-column original-vs-redraw contact sheet (default
-`validation/contact-sheets/flux-redraws.jpg`) for quick visual review, and
-optionally a ScummVM-ready override pack (`background@Nx.png` + prompt/
-metadata sidecars).
-
-Useful flags:
-
-- `--skip-existing` — resume an interrupted/long batch without regenerating
-  finished scenes.
-- `--strength` — img2img denoise strength; lower preserves more of the
-  original geometry and embedded text. `--steps` is the *base* step count,
-  from which `strength * steps` actual denoising steps are run (FLUX.1-
-  schnell's distillation targets 1-4 *actual* steps, so a low strength needs
-  a higher base `--steps` to still land in that range). `--steps 12
-  --strength 0.25` (3 real steps) was found to be the best-quality point by
-  visual inspection: strength ≥0.35 reliably garbles small embedded text
-  (signage, door numbers) and starts inventing extra people/props not in
-  the original scene.
-- `--prompt-brief-dir` (default `profiles/neural/prompt-briefs`) — per-scene
-  LLM-polished prompt briefs; see below for how to (re)generate them.
+The August FLUX.1 redraw script (`flux_redraw_rosetattoo_backgrounds.py`) was removed; see
+[`docs/code-archive.md`](../docs/code-archive.md) and [`docs/flux-setup.md`](../docs/flux-setup.md). Its calibration lesson is kept
+under *Calibration notes* below.
 
 For LLM-polished prompts (recommended — every scene gets one, with no
 per-scene manual overrides):
@@ -244,9 +167,8 @@ resulting `visual_brief.txt` files are short, transformed noun-phrase lists,
 not the game's original narrative prose, so they're checked into git under
 `profiles/neural/prompt-briefs/scene_NNN/` — future runs don't need to
 regenerate them (or have Ollama installed) unless a scene's extracted
-metadata changes. `flux_redraw_rosetattoo_backgrounds.py --prompt-brief-dir`
-defaults to this checked-in directory and only falls back to a scene's raw
-`prompt.txt` if a brief is genuinely missing.
+metadata changes. `tools/img2img/common.py` (`prompt_for`) reads this checked-in directory
+and only falls back to a scene's raw `prompt.txt` if a brief is missing.
 
 ## Cursors, items, character, and font sprites
 
@@ -295,31 +217,9 @@ the source pixels agree; it stabilizes persistent detail without blending
 moving limbs or changing animation logic. Single-frame assets are copied
 through unchanged.
 
-For character-animation research where ESRGAN cannot recover recognizable
-faces or wardrobe, use the identity-consistent redraw pass. It generates a
-single multi-pose reference sheet per character/body type and composites the
-poses into extracted frames for offline review:
-
-```sh
-python3 tools/compose_character_sheet_redraws.py \
-  --resources watson_vgs mycroft_vgs toby_vgs tux_vgs wiggins_vgs \
-    svgawalk_vgs nohat_vgs coatwalk_vgs \
-    3tright_vgs 3tuprigh_vgs 3tdownrg_vgs gtsright_vgs gtsuprig_vgs \
-    gtsdownr_vgs itright_vgs ituprigh_vgs itdownrg_vgs \
-    qtright_vgs qtuprig_vgs qtdownrg_vgs twright_vgs twuprigh_vgs \
-    twdownrg_vgs tright_vgs tupright_vgs tdownrg_vgs \
-  --scale 2 --output-dir enhanced/sprites-lifelike-seeded
-
-python3 tools/temporal_upscale_rosetattoo_sprites.py \
-  --input-dir enhanced/sprites-lifelike-seeded \
-  --output-dir enhanced/sprites-lifelike \
-  --scale 2 --radius 3 --blend 0.75
-```
-
-The redraw pass is intentionally identity/profile driven: `TOBY` is a dog,
-`WIGGINS` is the scruffy boy in a flat cap and checked scarf, and the Holmes,
-Watson, Mycroft, and Tux profiles are kept distinct. Do not substitute a
-generic “Victorian detective” prompt for these profiles.
+The character-sheet redraw pass (`compose_character_sheet_redraws.py`, the
+`enhanced/sprites-lifelike*` trees) was removed: a ten-pose sheet cannot stand in for each
+motion frame. See [`docs/code-archive.md`](../docs/code-archive.md).
 
 To assemble a playable override tree, copy a background set and compatible
 sprite sequences. The newer renderer can replay scene-sprite overrides in
@@ -488,23 +388,8 @@ native moving layers. Use `--hires-format clut8` to compare against the
 older palette-mapped compositor, or `--hires-format rgb565` as a lighter
 high-color fallback.
 
-Batch-capture several scenes and build a contact sheet:
-
-```sh
-python3 tools/batch_validate_rosetattoo.py \
-  --scummvm scummvm-src/scummvm \
-  --asset-overrides generated/overrides-2x \
-  --hires-scale 2 \
-  --hires-format rgba32 \
-  --scenes 1 2 18 36 \
-  --capture-after 4 \
-  --scene-capture-after 1=8 \
-  --output-dir validation/screenshots/batch-hires-2x
-```
-
-The batch helper records successful screenshots and failures in
-`validation/screenshots/batch-hires-2x/report.json`; failed scene launches do
-not prevent later scenes from being attempted unless `--fail-fast` is passed.
+Batch scene capture (`batch_validate_rosetattoo.py`) was removed; see [`docs/code-archive.md`](../docs/code-archive.md).
+The pipeline's scene-start smoke test is `tools/smoke_rosetattoo_scenes.py`.
 
 Inspect high-resolution renderer layers with `--hires-debug`:
 
@@ -546,7 +431,7 @@ python3 tools/run_rosetattoo_validation.py \
 
 ## Calibration notes
 
-- **FLUX img2img strength/steps**: `flux_redraw_rosetattoo_backgrounds.py`'s
+- **FLUX.1 img2img strength/steps** (August, script removed): `flux_redraw_rosetattoo_backgrounds.py`'s
   `--steps` is a *base* step count, from which `strength * steps` actual
   denoising steps run (FLUX.1-schnell's distillation targets 1-4 *actual*
   steps). `--steps 12 --strength 0.25` (3 real steps) was found by visual

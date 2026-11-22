@@ -87,11 +87,13 @@ Made before November by the earlier ChatGPT/Codex effort, on A1111 (SDXL, a remo
 `192.168.1.79`), locally through mflux, and with a CUDA SDXL run on Windows. The shared lesson
 (`pilot-lessons.md`): once the strength is high enough to look different, every model drifts the
 geometry, moves or invents objects and garbles signage. Characters were the weakest part.
+Most of the scripts that made these packs were removed too; [`code-archive.md`](code-archive.md) says
+what each did and which commit still has it.
 
 | Pack | Size | Method / settings | Did well | Characteristic issues | Samples |
 | --- | ---: | --- | --- | --- | --- |
 | `generated/neural-redraws-cinematic-full` | 611M | A1111 SDXL img2img + Canny ControlNet, profile `photographic-cinematic`, Juggernaut-XL v9, denoise 0.4, 32 steps, CFG 4.5, CN weight 1.0. All 80 scenes. Also stores a `background_faithful@2x.png` per scene. | Strongest restyle: photographic light and texture. | Geometry and signage drift, invented detail. Fed every v2-v6 playable pack. | bg + faithful variant for 4, 9, 26, 36; prompts and metadata for 4, 26 |
-| *Note* | | `tools/assemble_rosetattoo_playable_pack.py` (August) still defaults `--background-dir` to `generated/neural-redraws-cinematic-full`. `build_remaster_pack.py` always passes `work/assemble/backgrounds`, but a bare run of the old script fails once that tree is gone. Pass `--background-dir`. | | | |
+| *Note* | | `tools/assemble_rosetattoo_playable_pack.py` (August) defaulted `--background-dir` to `generated/neural-redraws-cinematic-full`. Since 2026-11-22 it defaults to `work/assemble/backgrounds`, which `build_remaster_pack.py` passes anyway. | | | |
 | `generated/neural-redraws-faithful-full` | 705M | A1111 SDXL, profile `photographic-faithful`, DreamShaper XL turbo, denoise 0.36, 16 steps, CN 0.92. Its manifest records 1 scene in the last run. | Less drift. | Barely visible change. | bg 4, 9, 26, 36 + metadata |
 | `generated/sdxl-cuda-full-2x` | 150M | SDXL + Canny ControlNet (xinsir v2) on CUDA, strength 0.25, 28 steps, control 0.85, boundary mask, seed 42. | Protect masks kept walk zones and hotspots. | Rejected for geometry drift (remaster plan); low strength means little restyle. | bg 4, 9, 26, 36 + generation JSON |
 | `generated/sdxl-playable-backgrounds` | 150M | Playable copy of the above. | | Same as above. | bg 4, 9, 26, 36 |

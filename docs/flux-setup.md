@@ -1,5 +1,9 @@
 # FLUX.1 + diffusers (Metal/mps) setup
 
+> **Archived (2026-11-22).** The script this page sets up, `tools/flux_redraw_rosetattoo_backgrounds.py`,
+> was removed with the August scripts; restore it from git history (see [`code-archive.md`](code-archive.md)).
+> The current pipeline runs FLUX.2 klein through mflux (`remaster.toml`, [`local-models.md`](local-models.md)).
+
 `tools/flux_redraw_rosetattoo_backgrounds.py` is this project's neural
 photoreal background redraw pipeline. It loads a
 [FLUX.1-schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell)
