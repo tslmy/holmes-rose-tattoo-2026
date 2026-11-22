@@ -16,9 +16,48 @@ Tests and run outputs: `work/engine/p4-tests/` (scripts, runs, smoke logs; froze
 | Sidecar reader: `frames.json` origin / own alpha / graded, mixed `@Nx`, `grade.json` matrix + LUT; graded person frames bypass the palette matcher | `orx` | LMY-68, LMY-69 | synthetic pack `work/engine/p4-tests/pack-sidecar` (8 px margins, own alpha, odd frames @4x only, red grade in room 36) renders as specified |
 | True-colour haze in rooms 7, 8, 18, 53, 68 | `kmm` | LMY-27 | captures `work/engine/p4-tests/runs/haze*`: haze drawn in true colour, no blocky native pixels, sprites stay hires |
 | Palette fades applied to hires art | `kyw` | LMY-70 | forced palette (temporary, not committed) dims the hires room with it |
+| Remaster settings as game options; TTF text by default | `ros` | LMY-29 | options-only run (no env): 2x/RGBA32/pack from `scummvm.ini`, verb menu in Liberation Serif |
+| 4x output, mixed-scale backgrounds, faster compositing | `qtx` | LMY-30 | 4x captures from the @2x pack; pacing below; room 26 capture pixel-identical to before |
+| Room warp (draw + mouse) with debug overlay | `quy` | LMY-28 | synthetic warp in room 26 (`work/engine/p4-tests/pack-warp`): sprites and hotspot boxes follow the picture; a right-click at the warped Door opens the Door's menu, the same point without the warp hits nothing |
 
 Smoke test, pack it9, all 80 scenes after each landing: 80/80 rendered (`smoke-lmy52.log`,
-`smoke-sidecar.log`, `smoke-haze.log`, `smoke-p4a.log`).
+`smoke-sidecar.log`, `smoke-haze.log`, `smoke-p4a.log`, `smoke-p4b.log`, `smoke-p4c.log`;
+4x: `smoke-p4c-x4.log`; warp commit: `smoke-p4d.log`).
+
+## Game options (LMY-29)
+
+| Option (scummvm.ini key) | Engine tab | Env override (tooling) | Default |
+|---|---|---|---|
+| `rt_hires_scale` 1/2/4 | "Remastered art" | `SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE` | 1 |
+| `rt_sprite_filter` 0/1/2 | "Sprite scaling" | `..._SPRITE_FILTER` (nearest/bilinear/edge) | edge (nearest when the env sets the scale) |
+| `rt_font` 0 auto, 1 pack, 2 bundled, 3 bitmap | "Text font" | `..._FONT` (auto/pack/bundled/bitmap) | auto: pack font, else Liberation Serif (fonts.dat), else bitmap |
+| `rt_palette_safe_sprites` | checkbox | `..._PALETTE_SAFE_SPRITES` | off |
+| `rt_asset_pack` (path) | ini only | `..._ASSET_OVERRIDES` | `<game>/remaster` if it has `manifest.json` |
+| `rt_font_file` (path) | ini only | `..._FONT_FILE` | none |
+| `rt_hires_format` | ini only | `..._HIRES_FORMAT` | rgba32 when the option sets the scale, else clut8 |
+
+Debug/test hooks stay env-only: input script, dump dir, post-load scene/setup, smoke marker, start
+scene, mask trace, hires debug view, haze native fallback, warp overlay
+(`SCUMMVM_SHERLOCK_TATTOO_WARP_OVERLAY=1`). The play-test and smoke runners pass `--extrapath` to
+`gui/themes`, which has no `fonts.dat`, so their captures keep bitmap text as before. The new
+Engine-tab widget compiles and its layout follows darkseed's, but it hasn't been opened in the
+launcher GUI (headless tests only).
+
+## 4x pacing (headless, dummy video driver, frames per engine second)
+
+| | room 1 | room 18 (haze) |
+|---|---|---|
+| 2x before / after | 26.4 / 25.8 | 24.4 / 24.2 |
+| 4x before / after | 16.4 / 26.2 | 7.5 / 16.6 |
+
+## Room warp (LMY-28)
+
+Packs today hold backgrounds already warped back to the original layout (`assemble` uses
+`warp_back`), so no room ships a `geometry.json` and the warp path is idle. To use it, `assemble`
+would write the redraw in picture space plus `geometry.json` (the same grid it now inverts). Check
+each room with the overlay first. Limits: world layers are sampled nearest through the
+inverse (no extra filtering), native UI pixels and tooltips stay in screen space, and points outside
+the warped picture map to the nearest mapped point on the row.
 
 Format spec: `docs/sidecar-format.md` (agreed with Phase 3). Reference validator
 `tools/remaster/sidecars.py`, delegated to OpenCode (qwen3.8-27b, task `p4-1-sidecars`, passed on
@@ -48,8 +87,8 @@ replay and native-pixel provenance (`screen.cpp`), which is ScummVM C++ design (
 The Python validator went to OpenCode. Small tooling edit by Opus: `delegate` tasks may set
 `root` to run in another checkout.
 
-## Still open in Phase 4
+## Still open
 
-- LMY-28 room warp (draw + mouse) with debug overlay (reader for `geometry.json`)
-- LMY-30 4x output with mixed assets (sprite side done by the mixed-scale reader)
-- LMY-29 env vars to game options; system-font option
+- Haze rooms 7, 8, 18, 53, 68 back to a background redraw (image server; coordinator decides).
+- Picture-space backgrounds + `geometry.json` from `assemble` (LMY-72), so the warp is used.
+- Phase 3 frames with `frames.json` / `grade.json` to be checked in game when they exist.

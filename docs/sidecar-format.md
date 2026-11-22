@@ -123,8 +123,9 @@ The per-room warp (plan, design decision 1) and its inverse. Optional; absent = 
   else the frame's bottom centre) and scaled by the warp's local scale at that point.
 - `max_stretch` is informational (the gate value the writer measured).
 
-Writer: the `geometry` stage (who runs it is decided in LMY-28). Phase 3 does not need to write this
-file for v1 sprites.
+Writer: `assemble` / the `geometry` stage, once backgrounds ship in picture space (LMY-72); the engine
+reader landed with LMY-28. Debug overlay: `SCUMMVM_SHERLOCK_TATTOO_WARP_OVERLAY=1`. Phase 3 does not
+write this file.
 
 ## Writers' checklist
 
