@@ -1,0 +1,22 @@
+# Delegated 2026-11-22 (LMY-72). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/roomgeom.py"]
+test = "python -m unittest tests.test_remaster_roomgeom"
+timeout_s = 1800
+prompt = """
+Create tools/remaster/roomgeom.py (Python; numpy and Pillow) with two functions, geometry_sidecar and
+picture_for_pack. Read the acceptance test tools/tests/test_remaster_roomgeom.py first: its module docstring is
+the spec and its assertions define every detail; do not edit the test. Also read tools/remaster/warp.py
+(class GridWarp: width, height, to_original_units(pts), jacobian_stats()) and the function validate_geometry in
+tools/remaster/sidecars.py. Import them as `from .warp import GridWarp` (type hints only).
+
+geometry_sidecar(warp, scene, grid_step=16): cols = ceil(width / grid_step) + 1 and rows = ceil(height /
+grid_step) + 1 (integer arithmetic: -(-width // grid_step) + 1). Build all node coordinates (c * grid_step,
+r * grid_step) in row-major order (r outer, c inner) as one float array, call warp.to_original_units once on
+it, and turn each result into [round(float(x), 3), round(float(y), 3)]. Return the dict exactly as the spec
+says, with plain Python ints and floats (no numpy types): "max_stretch" is
+round(float(warp.jacobian_stats()["max_stretch"]), 3).
+
+picture_for_pack(picture, warp): return picture.convert("RGB").resize((2 * warp.width, 2 * warp.height),
+Image.LANCZOS).
+Run the test until it passes.
+"""
