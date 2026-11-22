@@ -1,12 +1,22 @@
 """`sprite-test`: a small identity-conditioned redraw test on Holmes and Watson.
 
-One job per (character, backend) -> work/sprite-test/<character>/<backend>/:
+One job per (character, backend, mode) -> work/sprite-test/<character>/<backend>/ for the
+independent mode, work/sprite-test/<character>/<backend>-<mode>/ for the others:
   cast.png           photoreal cast sheet made from the character's front frame
   frames/NNN.png     the walk frames redrawn, each an edit conditioned on the original
                      frame (pose, silhouette) and the cast sheet (identity), fixed seed
   frames/NNN_rgba.png  the redraw cut out with re-segmented alpha (GrabCut seeded by the
                      original silhouette)
+  frames/NNN_seed_alpha.png  the original silhouette on the canvas (mode L)
+  frames/NNN_prior.png  chained modes: the previous frame's redraw warped onto this frame by optical
+                     flow on the originals (remaster.propagate); untrusted areas show this original frame
   record.json        time and peak memory per image, and the scores below
+
+Modes ([bakeoff.sprite_test] modes, default ["independent"]):
+  independent        every frame: images = [frame on grey, cast sheet]
+  chained            later frames: images = [frame, prior, cast sheet] (keep the prior's fabric)
+  chained-strength   later frames: img2img on [prior, cast sheet] at chain_strength (default 0.45)
+The chained modes reuse the independent job's cast sheet when it exists.
 
 Scores, each also computed for the de-dithered ESRGAN baseline of the same frames:
   flicker            mean absolute change between consecutive frames inside the figure,
@@ -31,14 +41,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .. import imagegen
+from .. import imagegen, propagate
 from ..config import Config
 from ..jobs import JobSpec
 from . import baseline, common, geometry, prepare
 
 NAME = "sprite-test"
 SUMMARY = "Identity-conditioned cast sheet + walk redraw on Holmes and Watson, flicker and drift scores"
-CODE = [Path(__file__), Path(imagegen.__file__)]
+CODE = [Path(__file__), Path(imagegen.__file__), Path(propagate.__file__)]
+MODES = ("independent", "chained", "chained-strength")
 GREY = (128, 128, 128)
 
 CAST_PROMPT = ("A photoreal casting reference sheet for a period drama: the same actor shown three times side "
@@ -48,31 +59,56 @@ CAST_PROMPT = ("A photoreal casting reference sheet for a period drama: the same
 FRAME_PROMPT = ("Photograph of the actor from the second image, in exactly the pose, size, position and outline "
                 "of the figure in the first image, on the same plain mid-grey background. {description} Keep "
                 "the face, costume and colours from the second image. A real person, real fabric, soft light.")
+CHAIN_PROMPT = ("Photograph of the actor from the third image, in exactly the pose, size, position and "
+                "outline of the figure in the first image, on the same plain mid-grey background. The second "
+                "image shows the same actor a moment earlier in the same walk: keep exactly the same coat, "
+                "fabric texture, folds, buttons, scarf stripes and lighting as in the second image, moved "
+                "with the body. {description} A real person, real fabric, soft light.")
+STRENGTH_PROMPT = ("Photograph of the actor from the second image, walking, on a plain mid-grey background. "
+                   "Repair any smeared, torn or doubled areas so the body, coat and limbs are whole, and keep "
+                   "everything else exactly as it is. {description} A real person, real fabric, soft light.")
 
 
 def settings(cfg: Config) -> dict:
     return cfg.section("bakeoff").get("sprite_test", {})
 
 
-def job_dir(cfg: Config, character: str, backend: str) -> Path:
-    return cfg.work / "sprite-test" / character / backend
+def job_dir(cfg: Config, character: str, backend: str, mode: str = "independent") -> Path:
+    name = backend if mode == "independent" else f"{backend}-{mode}"
+    return cfg.work / "sprite-test" / character / name
+
+
+def strength_settings(cfg: Config) -> dict:
+    test = settings(cfg)
+    return {"strength": float(test.get("chain_strength", 0.45)), "steps": int(test.get("chain_steps", 8))}
 
 
 def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
     test = settings(cfg)
     specs = []
     seed = int(cfg.section("bakeoff").get("seed", 7))
+    modes = [m for m in test.get("modes", ["independent"]) if m in MODES]
     for character, spec in test.get("characters", {}).items():
         res = spec["resource"].lower()
         base = baseline.out_root(cfg) / "sprites" / res.replace(".", "_")
         for backend in test.get("backends", []):
             reason = imagegen.availability(cfg, backend)
-            fp = common.fingerprint(spec, common.read_stamp(base).get("fingerprint"),
-                                    imagegen.backend(cfg, backend), seed, CAST_PROMPT, FRAME_PROMPT,
-                                    f"unavailable:{reason}" if reason else "available", *CODE)
-            specs.append(JobSpec(NAME, f"{character}/{backend}",
-                                 {"character": character, "backend": backend, "seed": seed}, fp,
-                                 after=[f"baseline:sprites/{res}"], tags=["image-backend-provisional"]))
+            for mode in modes:
+                extra = [mode, CHAIN_PROMPT, STRENGTH_PROMPT] if mode != "independent" else []
+                if mode == "chained-strength":
+                    extra.append(strength_settings(cfg))
+                fp = common.fingerprint(spec, common.read_stamp(base).get("fingerprint"),
+                                        imagegen.backend(cfg, backend), seed, CAST_PROMPT, FRAME_PROMPT,
+                                        f"unavailable:{reason}" if reason else "available", *extra, *CODE)
+                after = [f"baseline:sprites/{res}"]
+                key = f"{character}/{backend}"
+                if mode != "independent":
+                    if "independent" in modes:
+                        after.append(f"{NAME}:{key}")
+                    key = f"{key}/{mode}"
+                specs.append(JobSpec(NAME, key, {"character": character, "backend": backend, "seed": seed,
+                                                 "mode": mode}, fp,
+                                     after=after, tags=["image-backend-provisional"]))
     return specs
 
 
@@ -204,18 +240,20 @@ def on_grey(rgba: Image.Image) -> Image.Image:
 
 def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     character, backend = params["character"], params["backend"]
-    target = job_dir(cfg, character, backend)
+    mode = params.get("mode", "independent")
+    target = job_dir(cfg, character, backend, mode)
     if common.up_to_date(target, fingerprint):
         return json.loads((target / "record.json").read_text(encoding="utf-8"))["summary"]
     spec = settings(cfg)["characters"][character]
     reason = imagegen.availability(cfg, backend)
-    tmp = common.scratch_dir(cfg, f"sprite-{character}-{backend}")
+    tmp = common.scratch_dir(cfg, f"sprite-{character}-{backend}-{mode}")
     try:
         if reason:
             summary = {"status": "unavailable", "reason": reason}
             record = {"summary": summary}
         else:
-            record = run_test(cfg, spec, backend, int(params.get("seed", 7)), tmp)
+            record = run_test(cfg, spec, backend, int(params.get("seed", 7)), tmp, mode=mode,
+                              character=character)
             summary = record["summary"]
         common.write_json(tmp / "record.json", record)
         common.write_stamp(tmp, fingerprint, character=character, backend=backend)
@@ -226,35 +264,58 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     return summary
 
 
-def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path) -> dict:
+def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: str = "independent",
+             character: str | None = None) -> dict:
     res = spec["resource"].lower().replace(".", "_")
     base_dir = baseline.out_root(cfg) / "sprites" / res
     description = spec.get("description", "")
     frame_size = tuple(spec.get("frame_size", [384, 768]))
     images: list[dict] = []
+    loop = bool(spec.get("loop", False))
+    strength = strength_settings(cfg)
 
-    # 1. cast sheet from the front-facing frame (baseline 2x, on grey)
-    cast_in, _ = fit_canvas(Image.open(base_dir / f"frame_{spec['cast_frame']:03d}.png").convert("RGBA"),
-                            (1536, 1024))
-    cast_in.save(out / "cast_input.png")
-    rec = imagegen.generate(cfg, backend, prompt=CAST_PROMPT.format(description=description),
-                            images=[out / "cast_input.png"], size=(1536, 1024), seed=seed, out=out / "cast.png",
-                            log_dir=out / "logs")
-    images.append({"what": "cast", **rec})
+    # 1. cast sheet from the front-facing frame (baseline 2x, on grey); chained modes reuse the
+    #    independent job's sheet so the modes differ only in how frames are drawn
+    reuse = job_dir(cfg, character, backend) / "cast.png" if character else None
+    if mode != "independent" and reuse is not None and reuse.exists():
+        shutil.copyfile(reuse, out / "cast.png")
+        images.append({"what": "cast", "reused": str(reuse)})
+    else:
+        cast_in, _ = fit_canvas(Image.open(base_dir / f"frame_{spec['cast_frame']:03d}.png").convert("RGBA"),
+                                (1536, 1024))
+        cast_in.save(out / "cast_input.png")
+        rec = imagegen.generate(cfg, backend, prompt=CAST_PROMPT.format(description=description),
+                                images=[out / "cast_input.png"], size=(1536, 1024), seed=seed,
+                                out=out / "cast.png", log_dir=out / "logs")
+        images.append({"what": "cast", **rec})
     cast = Image.open(out / "cast.png").convert("RGB")
 
     # 2. walk frames: edit conditioned on the frame and the cast sheet
     (out / "frames").mkdir()
     red_cut, red_alpha, base_cut, base_alpha, ious = [], [], [], [], []
-    for index in spec["walk"]:
+    for k, index in enumerate(spec["walk"]):
         base_frame = Image.open(base_dir / f"frame_{index:03d}.png").convert("RGBA")
         canvas, (x, y, fw, fh) = fit_canvas(base_frame, frame_size)
         inp = out / "frames" / f"{index:03d}_input.png"
         canvas.save(inp)
         seed_alpha = np.zeros(frame_size[::-1], np.uint8)
         seed_alpha[y:y + fh, x:x + fw] = np.asarray(base_frame.getchannel("A").resize((fw, fh), Image.NEAREST))
-        rec = imagegen.generate(cfg, backend, prompt=FRAME_PROMPT.format(description=description),
-                                images=[inp, out / "cast.png"], size=frame_size, seed=seed,
+        Image.fromarray(seed_alpha, "L").save(out / "frames" / f"{index:03d}_seed_alpha.png")
+        request = {"prompt": FRAME_PROMPT.format(description=description), "images": [inp, out / "cast.png"]}
+        if mode != "independent" and k > 0:
+            prior = out / "frames" / f"{index:03d}_prior.png"
+            cur = np.asarray(canvas)
+            warped, _ = propagate.propagate_cycle([base_cut[-1], cur], [red_cut[-1], cur],
+                                                  [base_alpha[-1], seed_alpha.astype(np.float32) / 255], [0],
+                                                  lowfreq_sigma=0.0)
+            Image.fromarray(warped[1]).save(prior)
+            if mode == "chained":
+                request = {"prompt": CHAIN_PROMPT.format(description=description),
+                           "images": [inp, prior, out / "cast.png"]}
+            else:
+                request = {"prompt": STRENGTH_PROMPT.format(description=description),
+                           "images": [prior, out / "cast.png"], "settings": dict(strength)}
+        rec = imagegen.generate(cfg, backend, **request, size=frame_size, seed=seed,
                                 out=out / "frames" / f"{index:03d}.png", log_dir=out / "logs")
         images.append({"what": f"frame {index}", **rec})
         redraw = Image.open(out / "frames" / f"{index:03d}.png").convert("RGB")
@@ -278,14 +339,14 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path) -> dic
     base_id = identity_scores(crops(base_cut), None)
     flicker = (red_seq["mean_delta"] / base_seq["mean_delta"]
                if red_seq["mean_delta"] and base_seq["mean_delta"] else None)
-    base_twe = temporal_warp_error(base_cut, base_alpha)
-    red_twe = temporal_warp_error(red_cut, base_alpha, flow_frames=base_cut)
+    base_twe = temporal_warp_error(base_cut, base_alpha, loop=loop)
+    red_twe = temporal_warp_error(red_cut, base_alpha, flow_frames=base_cut, loop=loop)
     twe_ratio = (red_twe["e_hf"] / base_twe["e_hf"]
                  if red_twe["e_hf"] and base_twe["e_hf"] else None)
-    seconds = [i["seconds"] for i in images]
+    seconds = [i["seconds"] for i in images if "seconds" in i]
     peaks = [i.get("peak_memory_gb") for i in images if i.get("peak_memory_gb")]
     dropped = sum(i.get("references_dropped", 0) for i in images)
-    summary = {"status": "ok", "frames": len(spec["walk"]),
+    summary = {"status": "ok", "mode": mode, "loop": loop, "frames": len(spec["walk"]),
                "identity_conditioned": dropped == 0,
                "flicker_ratio": round(flicker, 3) if flicker else None,
                "twe_ratio": round(twe_ratio, 3) if twe_ratio else None,
@@ -296,6 +357,8 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path) -> dic
                "pose_iou_mean": round(float(np.mean(ious)), 3), "pose_iou_min": min(ious),
                "seconds_per_image": round(float(np.mean(seconds)), 1),
                "peak_memory_gb": max(peaks) if peaks else None}
+    if mode == "chained-strength":
+        summary["strength"] = strength["strength"]
     limits = cfg.section("thresholds")
     if dropped:
         summary["note"] = (f"the backend dropped the cast sheet on {dropped} frame(s) (one input image only): "

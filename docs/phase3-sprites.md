@@ -120,3 +120,10 @@ directories in `work/assemble/backgrounds/scene_NNN/` (2026-11-22):
   material, alpha cut from the original mask. Tracked as a follow-up of LMY-58. Bodies (`15FDEAD`,
   `15MDEAD`) are people and go with the NPCs.
 - Full list (scene, resource directory, name, frame count): `work/phase3/cutout-audit.txt` (not tracked).
+
+## Delegation
+
+| Task | Result |
+| --- | --- |
+| `p3-1-propagate` (`remaster/propagate.py`) | OpenCode on qwen3.8-27b: passed on attempt 1 in 340 s. Review changed one line: the `sprite_test` import moved into the CLI function to avoid an import cycle once `sprite_test` imports `propagate`. |
+| `p3-2-chained` (modes in `stages/sprite_test.py`) | **Local model failed**: three attempts each hit the 3,000 s timeout with no edit saved to the file (OpenCode logged ~500 tool processes; the LLM endpoint answered normally afterwards). Likely cause: an edit task inside a 320-line existing module with many exact-string anchors. Implemented by Opus against the same acceptance test. Next time: split such changes into smaller tasks or add new functions in a new module. |
