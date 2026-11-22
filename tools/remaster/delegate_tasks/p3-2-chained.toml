@@ -1,0 +1,66 @@
+# Delegated 2026-11-22 (Phase 3, sprite bake-off). Spec and acceptance test by Opus; implementation by OpenCode.
+# Needs p3-1-propagate (tools/remaster/propagate.py) first.
+files = ["tools/remaster/stages/sprite_test.py"]
+test = "python -m unittest tests.test_remaster_chained tests.test_remaster_twe tests.test_remaster_bakeoff tests.test_remaster_propagate"
+timeout_s = 3000
+prompt = """
+Add chained redraw modes to tools/remaster/stages/sprite_test.py (Python). Read the acceptance test
+tools/tests/test_remaster_chained.py first: it defines every name and behaviour; do not edit it, and keep
+tests/test_remaster_twe.py and tests/test_remaster_bakeoff.py passing. Read tools/remaster/propagate.py
+(propagate_cycle) and use it through the module (`from .. import propagate`, then
+`propagate.propagate_cycle(...)`, so tests can patch it). Do not change any other file.
+
+Background: today every walk frame is an independent edit with images = [frame on grey, cast sheet]. Cloth
+folds then differ between frames. The new modes give each frame after the first the previous frame's redraw,
+warped onto the current pose.
+
+1. Modes: "independent" (today's behaviour, unchanged requests), "chained", "chained-strength".
+   - settings(cfg) is unchanged. modes = settings(cfg).get("modes", ["independent"]).
+   - job_dir(cfg, character, backend, mode="independent"): independent -> work/sprite-test/<c>/<b> (as today);
+     other modes -> work/sprite-test/<c>/<b>-<mode>.
+   - plan(): one JobSpec per (character, backend, mode). Key f"{c}/{b}" for independent (as today), else
+     f"{c}/{b}/{mode}". params gain "mode". The fingerprint also includes the mode, CHAIN_PROMPT,
+     STRENGTH_PROMPT and, for chained-strength, the strength settings. Non-independent jobs add
+     f"sprite-test:{c}/{b}" to `after` when "independent" is in modes (they reuse its cast sheet).
+   - run_job(cfg, params, fingerprint): reads params.get("mode", "independent"), writes into
+     job_dir(..., mode), calls run_test(..., mode=mode, character=character); the scratch dir name includes the
+     mode. Everything else as today.
+
+2. run_test(cfg, spec, backend, seed, out, mode="independent", character=None) returns the same record as
+   today plus summary["mode"] = mode, summary["loop"] = bool(spec.get("loop", False)) and, for
+   chained-strength, summary["strength"] (the strength used).
+   - Cast sheet: when mode != "independent" and character is given and
+     job_dir(cfg, character, backend) / "cast.png" exists, copy it to out / "cast.png" (shutil.copyfile), do
+     not call imagegen.generate for it, and put {"what": "cast", "reused": str(that path)} as images[0].
+     Otherwise generate it exactly as today.
+   - For every frame also save the seed alpha (the uint8 HxW array already built) as
+     out/frames/NNN_seed_alpha.png (Pillow mode "L").
+   - Frame requests:
+     * independent, and the FIRST walk frame of every mode: as today (images = [input, cast.png],
+       FRAME_PROMPT, no settings argument change).
+     * chained, later frames: images = [out/frames/NNN_input.png, out/frames/NNN_prior.png, out/cast.png],
+       prompt CHAIN_PROMPT.format(description=...), no `settings` argument (pass nothing, so it stays None).
+     * chained-strength, later frames: images = [out/frames/NNN_prior.png, out/cast.png], prompt
+       STRENGTH_PROMPT.format(description=...), settings={"strength": float(settings(cfg).get("chain_strength",
+       0.45)), "steps": int(settings(cfg).get("chain_steps", 8))}.
+   - The prior of frame k (k >= 1 in walk order): with p = the previous walk frame,
+     frames, _ = propagate.propagate_cycle([input_p, input_k], [redraw_p, input_k], [alpha_p, alpha_k], [0],
+     lowfreq_sigma=0.0), where input_* are the uint8 RGB arrays of the NNN_input.png canvases, redraw_p is the
+     previous frame's redraw as used for scoring (RGB uint8, resized to frame_size as today), and alpha_* are
+     the seed alphas as float32 / 255. Save frames[1] as out/frames/NNN_prior.png (RGB). So where the warp is
+     not trusted the prior shows the current original frame.
+   - Scores as today, but pass loop=summary["loop"] explicitly (keyword `loop=`) to BOTH
+     temporal_warp_error calls (baseline and redraw). Pass/fail logic unchanged.
+   - Add the prior images to the contact strip? No: keep strip.jpg as today.
+
+3. Module constants next to FRAME_PROMPT:
+   CHAIN_PROMPT = ("Photograph of the actor from the third image, in exactly the pose, size, position and "
+                   "outline of the figure in the first image, on the same plain mid-grey background. The second "
+                   "image shows the same actor a moment earlier in the same walk: keep exactly the same coat, "
+                   "fabric texture, folds, buttons, scarf stripes and lighting as in the second image, moved "
+                   "with the body. {description} A real person, real fabric, soft light.")
+   STRENGTH_PROMPT = ("Photograph of the actor from the second image, walking, on a plain mid-grey background. "
+                      "Repair any smeared, torn or doubled areas so the body, coat and limbs are whole, and keep "
+                      "everything else exactly as it is. {description} A real person, real fabric, soft light.")
+   Update the module docstring: the three modes and the new files (NNN_prior.png, NNN_seed_alpha.png).
+"""
