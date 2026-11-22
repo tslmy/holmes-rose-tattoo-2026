@@ -626,6 +626,40 @@
       "images": [],
       "created": "2026-11-21T17:10:11-08:00",
       "updated": "2026-11-21T17:10:11-08:00"
+    },
+    {
+      "id": "phase2-sheet-pass",
+      "kind": "approval",
+      "title": "Phase 2: look over the redrawn rooms and the map in game",
+      "default": "accept all 65 redrawn rooms and the redrawn map as they are in pack it9",
+      "detail": "Non-blocking. In-game survey sheets of all 80 rooms (player hidden, 960x720 per room) on generated/playable-overrides-2x-remaster-it9 (built from it8 assembly, smoke 80/80) plus the new-rooms and map sheets. Name any room to send back to baseline (it goes into [assemble] rejected). Known minor leftovers: blurry rubble patch in room 6, smoke plume in room 74. See docs/bakeoff-results.md, Iteration 8.",
+      "options": [
+        "accept all",
+        "reject named rooms (list them)"
+      ],
+      "status": "pending",
+      "decision": "",
+      "size_gb": null,
+      "images": [
+        "work/playtest/it9-survey/sheet-01.jpg",
+        "work/playtest/it9-survey/sheet-02.jpg",
+        "work/playtest/it9-survey/sheet-03.jpg",
+        "work/playtest/it9-survey/sheet-04.jpg",
+        "work/playtest/it9-survey/sheet-05.jpg",
+        "work/playtest/it9-survey/sheet-06.jpg",
+        "work/playtest/it9-survey/sheet-07.jpg",
+        "work/playtest/it9-survey/sheet-08.jpg",
+        "work/playtest/it9-survey/sheet-09.jpg",
+        "work/playtest/it9-survey/sheet-10.jpg",
+        "work/playtest/it9-survey/sheet-11.jpg",
+        "work/playtest/it9-survey/sheet-12.jpg",
+        "work/playtest/it9-survey/sheet-13.jpg",
+        "work/playtest/it9-survey/sheet-14.jpg",
+        "work/playtest/it8-map/sheet-01.jpg",
+        "work/assemble/it8-new-rooms.jpg"
+      ],
+      "created": "2026-11-22T07:40:26-08:00",
+      "updated": "2026-11-22T07:49:28-08:00"
     }
   ]
 }
