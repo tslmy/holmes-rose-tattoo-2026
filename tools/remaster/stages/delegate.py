@@ -5,6 +5,8 @@ A task is a TOML file in tools/remaster/delegate_tasks/ (tracked):
   files  = ["tools/tests/x.py"]    # the only paths the agent may change
   test   = "python -m unittest tests.test_x"   # acceptance test, run from tools/ with the venv
   model  = "lmstudio-remote/qwen/qwen3.8-27b"  # optional; the wrapper's default otherwise
+  root   = "/abs/path/to/checkout"  # optional; another checkout (e.g. an engine worktree) that `files`,
+                                    # the agent's working directory and the diff are relative to
 
 One job per task -> work/delegate/<task>/: agent transcript, diff of the allowed
 files, test output and record.json (seconds, test result, files touched). A
@@ -82,9 +84,10 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     task = tasks([name])[name]
     out = out_dir(cfg, name)
     out.mkdir(parents=True, exist_ok=True)
-    allowed = [cfg.root / f for f in task["files"]]
+    root = Path(task["root"]).expanduser() if task.get("root") else cfg.root
+    allowed = [root / f for f in task["files"]]
     before_hash = _digest(allowed)
-    before_dirty = _git_changed(cfg.root)
+    before_dirty = _git_changed(root)
     attempt = len(list(out.glob("transcript-*.txt"))) + 1
     prompt = task["prompt"].strip() + "\n\n" + RULES.format(files=", ".join(task["files"]), test=task["test"])
     last = out / "test-output.txt"
@@ -94,20 +97,20 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     if task.get("model"):
         env["OPENCODE_MODEL"] = task["model"]
     started = time.monotonic()
-    proc = subprocess.run([str(WRAPPER), "--auto", prompt], cwd=cfg.root, env=env, capture_output=True, text=True,
+    proc = subprocess.run([str(WRAPPER), "--auto", prompt], cwd=root, env=env, capture_output=True, text=True,
                           timeout=int(task.get("timeout_s", 3600)))
     seconds = round(time.monotonic() - started, 1)
     (out / f"transcript-{attempt}.txt").write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr, encoding="utf-8")
     after_hash = _digest(allowed)
     changed = [f for f, p in zip(task["files"], allowed) if before_hash[str(p)] != after_hash[str(p)]]
-    outside = sorted(_git_changed(cfg.root) - before_dirty - set(task["files"]))
-    diff = subprocess.run(["git", "diff", "--no-color", "--", *task["files"]], cwd=cfg.root, capture_output=True,
+    outside = sorted(_git_changed(root) - before_dirty - set(task["files"]))
+    diff = subprocess.run(["git", "diff", "--no-color", "--", *task["files"]], cwd=root, capture_output=True,
                           text=True).stdout
-    untracked = [f for f in task["files"] if (cfg.root / f).exists() and f in _git_changed(cfg.root)
-                 and subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=cfg.root,
+    untracked = [f for f in task["files"] if (root / f).exists() and f in _git_changed(root)
+                 and subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=root,
                                     capture_output=True).returncode]
     for f in untracked:
-        diff += f"\n--- new file {f} ---\n" + (cfg.root / f).read_text(encoding="utf-8", errors="replace")
+        diff += f"\n--- new file {f} ---\n" + (root / f).read_text(encoding="utf-8", errors="replace")
     (out / f"diff-{attempt}.patch").write_text(diff, encoding="utf-8")
     passed, output = run_test(cfg, task["test"])
     last.write_text(output, encoding="utf-8")

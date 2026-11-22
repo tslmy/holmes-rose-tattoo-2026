@@ -1,0 +1,58 @@
+# Delegated 2026-11-22 (Phase 4, sidecar format v1). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/sidecars.py"]
+test = "python -m unittest tests.test_remaster_sidecars"
+timeout_s = 2400
+prompt = """
+Create tools/remaster/sidecars.py (Python 3.11+, numpy and Pillow are installed; no other dependencies). It is
+the reference reader/validator for the override-pack sidecar format described in docs/sidecar-format.md: read
+that document first, then the acceptance test tools/tests/test_remaster_sidecars.py, which defines every name
+and behaviour. Do not edit either file. The module is imported as `remaster.sidecars` from the tools/ directory.
+
+Public API (all validators return a list of human-readable error strings; an empty list means valid):
+
+- FORMAT_VERSION = 1; ORIGIN_CAP = 64 (native px); EXTENT_PAD = 128 (native px).
+- validate_frames(doc: dict) -> list[str]. Rules: doc is a dict; "version" is an int and 1 <= version <=
+  FORMAT_VERSION; "resource" is a non-empty str; "frames" is a dict whose keys are decimal strings of
+  integers >= 0 and whose values are dicts; optional "defaults" is a dict. In every frame entry and in
+  defaults: "origin" is a list of exactly 2 finite numbers (bool is not a number), each within
+  [-ORIGIN_CAP, ORIGIN_CAP]; "alpha" is "native" or "own"; "graded" is a bool; "pivot" is a list of 2 finite
+  numbers. Any other key is ignored.
+- resolve_frame(doc, index: int, require_entry: bool = False) -> dict | None: merge built-in defaults
+  {origin (0.0, 0.0), alpha "native", graded False, pivot None} <- doc["defaults"] <- doc["frames"][str(index)].
+  Return {"origin": (float, float), "alpha": str, "graded": bool, "pivot": (float, float) or None}. With
+  require_entry=True return None when the frame has no entry.
+- check_extent(asset_size: (w, h) in asset px, scale: int, native_size: (w, h)) -> list[str]: error when
+  asset_w / scale > native_w + EXTENT_PAD or asset_h / scale > native_h + EXTENT_PAD (equal is allowed).
+- validate_grade(doc) -> list[str]: version as above; "scene" int; "grades" a non-empty dict; each value a dict
+  with at least one of "matrix" or "lut"; "matrix" is 3 lists of 4 finite numbers; "strength" (optional) a
+  number in [0, 1]; "lut" a str that is a plain relative file name inside the scene directory (no "/", "\\\\",
+  or ".." anywhere, not absolute).
+- apply_grade(rgb: np.ndarray (H, W, 3) float in 0..1, entry: dict, lut_image: PIL.Image | None = None) ->
+  np.ndarray float32: out = rgb; if "matrix": out_c = m[c][0]*R + m[c][1]*G + m[c][2]*B + m[c][3], clipped to
+  0..1; then if "lut" (lut_image must be given): trilinear lookup in a 16x16x16 LUT stored as a 256x16 RGB
+  image where the pixel at (x, y) holds the output for input red index x % 16, green index y, blue index
+  x // 16; an input value v maps to the continuous LUT coordinate v * 15. LUT outputs are pixel / 255. Finally
+  blend with the ungraded input: result = rgb + strength * (out - rgb), strength default 1.
+- identity_lut() -> PIL.Image: the 256x16 RGB identity LUT in that layout (value for index i is i * 17).
+- validate_geometry(doc) -> list[str]: version; "scene" int; "room_size" [w, h] positive ints; "warp" dict with
+  int "grid_step" > 0, "cols" == ceil(w / step) + 1, "rows" == ceil(h / step) + 1, "points" a list of exactly
+  cols*rows [x, y] finite pairs (row-major: index r * cols + c is the image of native point (c*step, r*step)).
+  Fold check: for every grid cell with corners TL, TR, BR, BL (in that order), the 2-D cross product of
+  consecutive edges (TL->TR x TR->BR, TR->BR x BR->BL, BR->BL x BL->TL, BL->TL x TL->TR) must be > 0 at all
+  four corners (y grows downwards, so the identity grid gives positive values); otherwise add an error
+  containing the word "fold" and the cell's (col, row).
+- warp_forward(doc, x, y) -> (float, float): bilinear interpolation of the grid points inside the cell that
+  contains native (x, y) (clamp the cell index to the grid).
+- warp_inverse(doc, px, py, tol=1e-4) -> (float, float): the native point whose warp_forward is (px, py):
+  search each cell for a bilinear inverse (Newton iterations from the cell centre, up to 20 steps) and return
+  the first solution whose local coordinates lie in [0, 1] (with 1e-6 slack); if none, return the solution
+  with the smallest residual.
+- validate_pack(pack_dir: Path) -> dict[str, list[str]]: keys are POSIX paths relative to pack_dir for every
+  sprites/*/frames.json, scene_*/grade.json and scene_*/geometry.json that exists; values are the errors from
+  the matching validator, or a single parse error if the JSON does not load; for grade.json also report every
+  "lut" file that does not exist next to grade.json.
+- main(argv=None): `python -m remaster.sidecars <pack_dir>` prints one line per file with errors and returns
+  exit status 1 if any file has errors, else 0.
+
+Keep it plain and readable, type-hinted, no classes needed.
+"""
