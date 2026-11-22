@@ -22,9 +22,14 @@ class PlayablePackTest(unittest.TestCase):
                 (bg / rel).write_bytes(b"x")
             (temporal / "scene_029" / "room_004").mkdir(parents=True)
             (temporal / "scene_029" / "room_004" / "frame_000@2x.png").write_bytes(b"old")
+            (temporal / "map_vgs").mkdir()
+            (temporal / "map_vgs" / "frame_000@2x.png").write_bytes(b"oldmap")
+            (tmp / "map.png").write_bytes(b"newmap")
             subprocess.run([sys.executable, str(ROOT / "tools/build_remaster_pack.py"),
-                            "--background-dir", str(bg), "--sprite-dir", str(temporal), "--output-dir", str(out)],
+                            "--background-dir", str(bg), "--sprite-dir", str(temporal), "--output-dir", str(out),
+                            "--map", str(tmp / "map.png")],
                            check=True, capture_output=True)
+            self.assertEqual((out / "sprites/map_vgs/frame_000@2x.png").read_bytes(), b"newmap")
             self.assertTrue((out / "scene_029/background@2x.png").is_file())
             self.assertTrue((out / "scene_028/background@2x.png").is_file())
             self.assertEqual((out / "sprites/scene_029/room_004/frame_000@2x.png").read_bytes(), b"x")

@@ -44,14 +44,21 @@ def main() -> None:
     ap.add_argument("--background-dir", type=Path, default=ROOT / "work/assemble/backgrounds")
     ap.add_argument("--sprite-dir", type=Path, default=ROOT / "enhanced/sprites-temporal")
     ap.add_argument("--output-dir", type=Path, required=True)
+    ap.add_argument("--map", type=Path, help="Redrawn map frame (tools/redraw_rosetattoo_map.py) for sprites/map_vgs/")
     args = ap.parse_args()
     subprocess.run([sys.executable, str(ROOT / "tools/assemble_rosetattoo_playable_pack.py"),
                     "--background-dir", str(args.background_dir), "--sprite-dir", str(args.sprite_dir),
                     "--output-dir", str(args.output_dir)], check=True)
     count = copy_room_overrides(args.background_dir, args.output_dir)
+    if args.map:
+        target = args.output_dir / "sprites" / "map_vgs" / "frame_000@2x.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.unlink(missing_ok=True)
+        shutil.copy2(args.map, target)
     manifest_path = args.output_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["room_override_frames_copied"] = count
+    manifest["map_redraw"] = str(args.map) if args.map else None
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"room/canim override frames: {count}")
 
