@@ -1,7 +1,8 @@
 # Override-pack sidecar format (v1)
 
-Status: **draft for agreement between Phase 3 (writes) and Phase 4 (owns the format and the engine
-reader)**, 2026-11-22. Changes after agreement bump `version` (see Versioning).
+Status: **agreed v1** between Phase 3 (writes) and Phase 4 (owns the format and the engine reader),
+2026-11-22. Engine reader: fork branch `claude/sherlock-engine-phase4`. Reference validator:
+`uv run python -m remaster.sidecars <pack>` (from `tools/`). Changes bump `version` (see Versioning).
 
 This adds three kinds of JSON sidecar to an override pack such as
 `generated/playable-overrides-2x-remaster-it9/`. A pack without any sidecar renders exactly as today.
@@ -45,7 +46,7 @@ Fields (per frame, falling back to `defaults`, then to the built-in defaults sho
 |---|---|---|
 | `origin` | `[x, y]` native px | Position of the override image's top-left **relative to the native frame's top-left** (the point the engine already draws the native frame at, after the frame's own `_offset`). Negative = the redraw extends left/up. Default `[0, 0]`. With a horizontally flipped draw the engine mirrors it: `x' = nativeW - (x + assetW/scale)`. |
 | `alpha` | `"native"` or `"own"` | `"native"` (default, today's behaviour): the override is clipped to the pixels the native sprite owns in the native framebuffer. `"own"`: the PNG's alpha is the shape; the engine composites the frame in true colour in draw order, and foreground occlusion comes from the hires layers drawn later, not from the native mask. |
-| `graded` | bool | `true`: the frame is a neutral-lit master; the engine applies the current room's grade (section 3). Default `false` (frame is already in final colours). |
+| `graded` | bool | `true`: the frame is a neutral-lit master; the engine applies the current room's grade (section 3). Default `false` (frame is already in final colours). Graded person frames **bypass the palette-qualified variant matcher** (`palette.bin`), so they are drawn in every room, with or without a projection. |
 | `pivot` | `[x, y]` native px, optional | Foot/contact point inside the override image's native-px frame, for Phase 5 interpolation and the debug overlay. Not used for drawing. |
 
 The PNG may be **any size** when a `frames.json` entry exists for that frame (today's loader rejects a
@@ -86,7 +87,9 @@ palette projection (LMY-62).
   room with no `grade.json` (or no matching key) is drawn ungraded.
 - `matrix`: 3 rows x 4 columns, `out_c = m[c][0]*R + m[c][1]*G + m[c][2]*B + m[c][3]` on sRGB-encoded
   0..1 values, clamped to 0..1. Applied to straight (not premultiplied) RGB; alpha untouched.
-- `lut` (optional, applied after `matrix`): path relative to `scene_NNN/` of a **16x16x16** 3D LUT as a
+- Keys are per resource on purpose: Holmes and Watson use different palette index ranges and get
+  different grades in the same room.
+- `lut` (optional, applied after `matrix`, trilinear, on straight (un-premultiplied) sRGB): path relative to `scene_NNN/` of a **16x16x16** 3D LUT as a
   256x16 RGB PNG: blue picks the 16-px-wide tile (`x / 16`), red is `x % 16`, green is `y`. Trilinear.
 - `strength` (optional, 0..1, default 1): blend between ungraded and graded.
 - Grades apply to sprites only, never the background. Palette fades (Phase 4) are applied after the
