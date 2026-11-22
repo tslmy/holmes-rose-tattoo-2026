@@ -39,6 +39,17 @@ def copy_room_overrides(background_dir: Path, pack: Path) -> int:
     return count
 
 
+def copy_room_geometry(background_dir: Path, pack: Path) -> list[int]:
+    """Copy each room's geometry.json (picture-space redraw, LMY-72) to <pack>/scene_NNN/; returns the scenes."""
+    scenes = []
+    for src in sorted(background_dir.glob("scene_*/geometry.json")):
+        target = pack / src.parent.name / "geometry.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, target)
+        scenes.append(int(src.parent.name[6:]))
+    return scenes
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--background-dir", type=Path, default=ROOT / "work/assemble/backgrounds")
@@ -50,6 +61,7 @@ def main() -> None:
                     "--background-dir", str(args.background_dir), "--sprite-dir", str(args.sprite_dir),
                     "--output-dir", str(args.output_dir)], check=True)
     count = copy_room_overrides(args.background_dir, args.output_dir)
+    geometry_scenes = copy_room_geometry(args.background_dir, args.output_dir)
     if args.map:
         target = args.output_dir / "sprites" / "map_vgs" / "frame_000@2x.png"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -59,8 +71,11 @@ def main() -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["room_override_frames_copied"] = count
     manifest["map_redraw"] = str(args.map) if args.map else None
+    manifest["room_geometry"] = geometry_scenes
+    if geometry_scenes:
+        manifest["sidecar_format"] = 1
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"room/canim override frames: {count}")
+    print(f"room/canim override frames: {count}; rooms with geometry.json: {len(geometry_scenes)}")
 
 
 if __name__ == "__main__":

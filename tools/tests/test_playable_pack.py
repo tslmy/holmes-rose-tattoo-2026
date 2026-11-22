@@ -17,7 +17,7 @@ class PlayablePackTest(unittest.TestCase):
             bg, temporal, out = tmp / "bg", tmp / "temporal", tmp / "pack"
             for rel in ("scene_029/background@2x.png", "scene_029/room_004/frame_000@2x.png",
                         "scene_029/canim_002/frame_001@2x.png", "scene_028/background@2x.png",
-                        "scene_029/pick.json"):
+                        "scene_029/pick.json", "scene_029/geometry.json"):
                 (bg / rel).parent.mkdir(parents=True, exist_ok=True)
                 (bg / rel).write_bytes(b"x")
             (temporal / "scene_029" / "room_004").mkdir(parents=True)
@@ -36,6 +36,11 @@ class PlayablePackTest(unittest.TestCase):
             self.assertTrue((out / "sprites/scene_029/canim_002/frame_001@2x.png").is_file())
             manifest = json.loads((out / "manifest.json").read_text())
             self.assertEqual(manifest["room_override_frames_copied"], 2)
+            # picture-space rooms carry their warp to scene_NNN/geometry.json (LMY-72)
+            self.assertTrue((out / "scene_029/geometry.json").is_file())
+            self.assertFalse((out / "scene_028/geometry.json").exists())
+            self.assertEqual(manifest["room_geometry"], [29])
+            self.assertEqual(manifest["sidecar_format"], 1)
 
 
 if __name__ == "__main__":
