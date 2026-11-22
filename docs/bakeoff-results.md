@@ -1,5 +1,40 @@
 # Phase 1 bake-off results
 
+## Iteration 8: Phase 2 closes: 65 of 80 redrawn, leftovers fixed (2026-11-21)
+
+- **Room-object overrides never reached the game.** The runtime reads every scene sprite from
+  `sprites/<resource>/`, but since iteration 2 the pack recipe copied room objects (`scene_NNN/room_NNN`)
+  next to the background, so every room object drew its 1996 frame over the redraw. In-game pixels in rooms 29
+  and 61 matched the 1996 frames exactly. `tools/build_remaster_pack.py` now builds the pack and puts room and
+  cAnim overrides under `sprites/`. This alone fixed the room 1 wall cover, room 44's fan box and room 29's
+  railing, bushes and bench (LMY-16, 17, 53).
+- **Objects of other story states** (not in the plate) are re-based on the redraw like animated ones
+  (`ambience_sprites`).
+- **Objects gate:** objects the detector misses in the 1996 room itself are listed as unjudgeable and never
+  count as missing, so the original passes the gate it is judged by.
+- **Room 81** takes the original's red cast (`[assemble] tint_rooms`); its natural-colour card inset keeps the
+  redraw's colours. Its sign reads an invented "MRS. MONTAGUE'S ARII CARD ROM" (LMY-44, sign handling).
+- **Map** (LMY-19): `tools/redraw_rosetattoo_map.py` redraws MAP.VGS in 4x3 overlapping tiles on the 9B,
+  colour-matches each tile to its source and blends them (`remaster/maptiles.py`, delegated to OpenCode;
+  its neighbour lookup was fixed after review). In game, icons, scrolling and travel work.
+- **Rooms:** QA re-run on the 11 rooms affected by the gate change (+2, 16, 21, 22, 39, 41), then two more
+  repair seeds (`L2-repair-s19`, `-s31`) for the rooms still on the baseline (+2, 20). Room 2 failed by eye
+  every time (the bearskin rug becomes a live animal; the bullet holes sit in a pasted patch) and is rejected.
+  **65 of 80 redrawn.** The last round added one room, so Phase 2 stops here.
+- **Rooms that keep the ESRGAN baseline, with reasons:**
+
+  | Rooms | Reason |
+  | --- | --- |
+  | 7, 8, 18, 53, 68 | haze rooms: the engine shows native pixels under the haze (Phase 4, LMY-27) |
+  | 92 | the 1996 close-up is already photographic; faithful redraws change it too little (decision, LMY-54) |
+  | 2 | every passing redraw fails by eye (bearskin rug becomes an animal; pasted bullet holes) |
+  | 4, 33, 91 | still fail the VLM gate (people added or removed) after 8 seeds and 3 repairs |
+  | 5, 24, 25, 54, 71 | still add an object on the walkable floor (obstacles gate) after 8 seeds and 3 repairs; the 1996 rooms pass that gate |
+
+- **In game** (pack `generated/playable-overrides-2x-remaster-it8`, rebuilt engine in
+  `work/engine/scummvm-playtest`): all 80 scenes load; a dump of every room (`work/playtest/it8-survey/`) shows
+  no old-art rectangles. Minor leftovers: a blurry rubble patch in room 6, a blurry smoke plume in room 74.
+
 ## Iteration 7: objects-gate calibration (2026-11-21)
 
 - **Calibration** (`qa.partial_match`): a redraw detection that misses the IoU 0.3 match still finds the
