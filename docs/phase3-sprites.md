@@ -156,3 +156,25 @@ Records: `work/sprite-test/<character>/remote-flux2-klein-4b[-chained|-chained-s
 Next round: chained with an **anchor** (frame 24's redraw warped onto each frame, plus the cast sheet) to stop
 the drift and close the loop; and a prior that fills untrusted areas from the previous redraw rather than the
 original frame.
+
+## Bake-off round 2: anchor and loop closure (2026-11-22)
+
+`chained-anchor`: each later frame also sees the first frame's redraw warped onto it (where that warp is
+untrusted, the chained prior), to stop colours drifting along the chain and to close the loop (35 -> 24).
+
+| Character | Variant | Crawl ratio | Pose IoU min | Drift excess | Extra figure max |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Holmes | 4 images: frame, prior, anchor, cast | 2.14 | 0.94 | 0.038 | **0.166** |
+| Watson | 4 images | 2.56 | 0.89 | -0.013 | **0.152** |
+| Holmes | **3 images: frame, anchor (prior inside), cast** | 2.48 | 0.93 | -0.024 | 0.006 |
+| Watson | **3 images** | 2.90 | 0.89 | -0.020 | 0.014 |
+
+- **Four reference images make the model draw a second, smaller copy of the character** beside the first in
+  half the frames. The scores did not catch it, so there is a new gate: `extra_figure` = share of canvas
+  pixels away from the original silhouette (dilated 15 px) that are not background grey. Clean frames score
+  at most 0.015, doubled ones 0.10-0.17; threshold `sprite_max_extra_figure` = 0.05.
+- **Three images fix the drift.** Watson keeps the orange/blue scarf through frame 35, where plain chained
+  faded to beige, and the last frame matches the first. Crawl per pair is the same as plain chained
+  (the metric does not see slow drift), so the gain shows by eye, not in the ratio.
+- Chosen route for the hero walk sheets: **chained-anchor, three images**. The 4-image run is kept as
+  `...-chained-anchor4`.

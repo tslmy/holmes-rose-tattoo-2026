@@ -15,6 +15,13 @@ independent mode, work/sprite-test/<character>/<backend>-<mode>/ for the others:
 Modes ([bakeoff.sprite_test] modes, default ["independent"]):
   independent        every frame: images = [frame on grey, cast sheet]
   chained            later frames: images = [frame, prior, cast sheet] (keep the prior's fabric)
+  chained-anchor     later frames: images = [frame, anchor, cast sheet]; the anchor is the first frame's
+                     redraw warped onto this frame, with the prior where that warp is untrusted, so
+                     colours and patterns cannot drift along the chain and the last frame matches the
+                     first (loop). Four images made the model draw a second figure; three do not.
+
+Extra-figure check: share of canvas pixels outside the original silhouette (dilated 15 px) that differ
+from the grey background by more than 40; a second person drawn beside the figure fails it.
   chained-strength   later frames: img2img on the prior alone at chain_strength (default 0.45);
                      the server refuses `strength` with extra reference images
 The chained modes reuse the independent job's cast sheet when it exists.
@@ -50,7 +57,7 @@ from . import baseline, common, geometry, prepare
 NAME = "sprite-test"
 SUMMARY = "Identity-conditioned cast sheet + walk redraw on Holmes and Watson, flicker and drift scores"
 CODE = [Path(__file__), Path(imagegen.__file__), Path(propagate.__file__)]
-MODES = ("independent", "chained", "chained-strength")
+MODES = ("independent", "chained", "chained-strength", "chained-anchor")
 GREY = (128, 128, 128)
 
 CAST_PROMPT = ("A photoreal casting reference sheet for a period drama: the same actor shown three times side "
@@ -68,7 +75,6 @@ CHAIN_PROMPT = ("Photograph of the actor from the third image, in exactly the po
 STRENGTH_PROMPT = ("Photograph of this actor walking, on a plain mid-grey background. "
                    "Repair any smeared, torn or doubled areas so the body, coat and limbs are whole, and keep "
                    "everything else exactly as it is. {description} A real person, real fabric, soft light.")
-
 
 def settings(cfg: Config) -> dict:
     return cfg.section("bakeoff").get("sprite_test", {})
@@ -96,6 +102,8 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
             reason = imagegen.availability(cfg, backend)
             for mode in modes:
                 extra = [mode, CHAIN_PROMPT, STRENGTH_PROMPT] if mode != "independent" else []
+                if mode == "chained-anchor":
+                    extra.append("anchor-3")
                 if mode == "chained-strength":
                     extra.append(strength_settings(cfg))
                 fp = common.fingerprint(spec, common.read_stamp(base).get("fingerprint"),
@@ -233,6 +241,15 @@ def identity_scores(images: list[Image.Image], cast: Image.Image | None) -> dict
     return out
 
 
+def extra_figure(redraw: np.ndarray, seed_alpha: np.ndarray, margin: int = 15, tol: int = 40) -> float:
+    """Share of canvas pixels away from the original silhouette that are not background grey."""
+    import cv2
+
+    near = cv2.dilate((seed_alpha > 127).astype(np.uint8), np.ones((2 * margin + 1, 2 * margin + 1), np.uint8))
+    diff = np.abs(redraw.astype(np.int16) - np.array(GREY, np.int16)).max(axis=2) > tol
+    return round(float((diff & (near == 0)).sum() / diff.size), 4)
+
+
 def on_grey(rgba: Image.Image) -> Image.Image:
     canvas = Image.new("RGBA", rgba.size, GREY + (255,))
     canvas.alpha_composite(rgba.convert("RGBA"))
@@ -293,7 +310,7 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
 
     # 2. walk frames: edit conditioned on the frame and the cast sheet
     (out / "frames").mkdir()
-    red_cut, red_alpha, base_cut, base_alpha, ious = [], [], [], [], []
+    red_cut, red_alpha, base_cut, base_alpha, ious, extras = [], [], [], [], [], []
     for k, index in enumerate(spec["walk"]):
         base_frame = Image.open(base_dir / f"frame_{index:03d}.png").convert("RGBA")
         canvas, (x, y, fw, fh) = fit_canvas(base_frame, frame_size)
@@ -310,7 +327,15 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
                                                   [base_alpha[-1], seed_alpha.astype(np.float32) / 255], [0],
                                                   lowfreq_sigma=0.0)
             Image.fromarray(warped[1]).save(prior)
-            if mode == "chained":
+            if mode == "chained-anchor":
+                anchor = out / "frames" / f"{index:03d}_anchor.png"
+                anch, _ = propagate.propagate_cycle([base_cut[0], cur], [red_cut[0], warped[1]],
+                                                    [base_alpha[0], seed_alpha.astype(np.float32) / 255], [0],
+                                                    lowfreq_sigma=0.0)
+                Image.fromarray(anch[1]).save(anchor)
+                request = {"prompt": CHAIN_PROMPT.format(description=description),
+                           "images": [inp, anchor, out / "cast.png"]}
+            elif mode == "chained":
                 request = {"prompt": CHAIN_PROMPT.format(description=description),
                            "images": [inp, prior, out / "cast.png"]}
             else:
@@ -333,6 +358,7 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
         inter = np.logical_and(alpha > 0.5, seed_b).sum()
         union = np.logical_or(alpha > 0.5, seed_b).sum()
         ious.append(round(float(inter / max(union, 1)), 3))
+        extras.append(extra_figure(np.asarray(redraw), seed_alpha))
 
     # 3. scores against the baseline
     red_seq, base_seq = sequence_scores(red_cut, red_alpha), sequence_scores(base_cut, base_alpha)
@@ -357,6 +383,7 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
                "drift_excess": round(red_id["drift"] - base_id["drift"], 4),
                "cos_to_cast_mean": red_id.get("cos_to_cast_mean"),
                "pose_iou_mean": round(float(np.mean(ious)), 3), "pose_iou_min": min(ious),
+               "extra_figure_max": max(extras), "extra_figure": extras,
                "seconds_per_image": round(float(np.mean(seconds)), 1),
                "peak_memory_gb": max(peaks) if peaks else None}
     if mode == "chained-strength":
@@ -370,7 +397,8 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
                            and summary["twe_ratio"] is not None
                            and summary["twe_ratio"] <= float(limits.get("sprite_max_twe_ratio", 1.5))
                            and summary["drift_excess"] <= float(limits.get("sprite_max_drift_excess", 0.1))
-                           and summary["pose_iou_min"] >= float(limits.get("sprite_min_pose_iou", 0.7)))
+                           and summary["pose_iou_min"] >= float(limits.get("sprite_min_pose_iou", 0.7))
+                           and summary["extra_figure_max"] <= float(limits.get("sprite_max_extra_figure", 0.05)))
     # contact strip: baseline row over redraw row
     strip_w = frame_size[0] // 2
     strip = Image.new("RGB", (strip_w * len(red_cut), frame_size[1]), GREY)

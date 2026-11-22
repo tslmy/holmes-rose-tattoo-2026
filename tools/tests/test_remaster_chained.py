@@ -241,6 +241,44 @@ class ChainedTest(unittest.TestCase):
         self.assertEqual(server.calls[0]["out"].name, "cast.png")
         self.assertEqual(rec["images"][0]["what"], "cast")
 
+    def test_chained_anchor_requests(self):
+        cfg = self.cfg(modes='["independent", "chained-anchor"]')
+        seen = []
+        real = propagate.propagate_cycle
+
+        def spy(inputs, redraws, alphas, keys, **kw):
+            seen.append((inputs, redraws))
+            return real(inputs, redraws, alphas, keys, **kw)
+
+        with mock.patch.object(propagate, "propagate_cycle", spy):
+            rec, server, out = self.run_mode(cfg, "chained-anchor")
+        frame_calls = [c for c in server.calls if c["out"].parent.name == "frames"]
+        self.assertEqual([p.name for p in frame_calls[0]["images"]], ["024_input.png", "cast.png"])
+        for c, i in zip(frame_calls[1:], WALK[1:]):
+            self.assertEqual([p.name for p in c["images"]],
+                             [f"{i:03d}_input.png", f"{i:03d}_anchor.png", "cast.png"])
+            self.assertEqual(c["prompt"], sprite_test.CHAIN_PROMPT.format(description="a test man"))
+        # two warps per later frame: prior from the previous frame, anchor from the first frame whose
+        # untrusted areas show the prior
+        self.assertEqual(len(seen), 2 * (len(WALK) - 1))
+        inp24 = np.asarray(Image.open(out / "frames" / "024_input.png").convert("RGB"))
+        for n in range(1, len(seen), 2):
+            np.testing.assert_array_equal(seen[n][0][0], inp24)
+            np.testing.assert_array_equal(seen[n][1][1], np.asarray(Image.open(
+                out / "frames" / f"{WALK[(n + 1) // 2]:03d}_prior.png")))
+        self.assertEqual(rec["summary"]["mode"], "chained-anchor")
+
+    def test_extra_figure(self):
+        seed = np.zeros((128, 96), np.uint8)
+        seed[30:110, 20:50] = 255
+        img = np.full((128, 96, 3), 128, np.uint8)
+        img[30:110, 20:50] = (40, 30, 20)
+        self.assertEqual(sprite_test.extra_figure(img, seed), 0.0)
+        img[60:110, 70:90] = (40, 30, 20)          # a second figure beside the first
+        self.assertGreater(sprite_test.extra_figure(img, seed), 0.05)
+        rec, _, _ = self.run_mode(self.cfg(), "chained")
+        self.assertIn("extra_figure_max", rec["summary"])
+
     # --- loop handling ---------------------------------------------------------------------------------------
 
     def test_loop_flag_reaches_warp_error(self):
