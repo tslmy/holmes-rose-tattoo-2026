@@ -56,13 +56,21 @@ def out_root(cfg: Config) -> Path:
 # reproduce the original lookup table, so wherever the haze mask applies it shows the
 # native 1996 pixels (scummvm-src engines/sherlock/README-haze-reference.md). Over a
 # redraw those show as old-art streaks; over the ESRGAN baseline they blend in.
+# The Phase 4 engine (fork branch claude/sherlock-engine-phase4) draws the haze in true colour, so
+# with that engine these rooms can take a redraw: set [assemble] haze_baseline = [] in remaster.toml.
 HAZE_ROOMS = frozenset({7, 8, 18, 53, 68})
+
+
+def haze_baseline_rooms(cfg: Config) -> frozenset:
+    """Haze rooms kept on the baseline: [assemble] haze_baseline, default all of HAZE_ROOMS."""
+    value = cfg.section("assemble").get("haze_baseline")
+    return HAZE_ROOMS if value is None else frozenset(int(v) for v in value)
 
 
 def pick_room(cfg: Config, scene: int) -> dict:
     """Choose the room's source: the most ambitious QA-passing redraw that changes the
-    picture, or the ESRGAN baseline when none qualifies or the room is a haze room."""
-    if scene in HAZE_ROOMS:
+    picture, or the ESRGAN baseline when none qualifies or the room is a haze room kept on it."""
+    if scene in haze_baseline_rooms(cfg):
         return {"scene": scene, "source": "baseline", "backend": None, "level": None, "score": None,
                 "why": "haze room: the engine shows native 1996 pixels under the haze; keep the ESRGAN baseline"}
     min_change = cfg.threshold("bakeoff_min_change", 20.0)

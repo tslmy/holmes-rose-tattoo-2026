@@ -146,6 +146,10 @@ sprite_max_drift_excess = 0.1  # DINOv2 drift beyond the baseline's own pose var
 sprite_min_pose_iou = 0.7
 
 [assemble]
+# Haze rooms (7, 8, 18, 53, 68) kept on the ESRGAN baseline; default all five. The Phase 4 engine
+# (fork branch claude/sherlock-engine-phase4) draws the haze in true colour: with it, set
+# haze_baseline = [] so these rooms take their QA-passing redraws (pack ...-it9-haze was built so).
+# haze_baseline = []
 # Upscaled cAnim frames (2x RGBA, October iteration-1 pilot; read-only): figure pixels of each cutscene
 # animation frame come from here when the file matches the frame's 2x size, background pixels from the room.
 canim_upscaled = "enhanced/canimations-remaster-20261031"

@@ -175,6 +175,19 @@ class PickTest(unittest.TestCase):
             self.assertIn("haze", pick["why"])
             self.assertEqual(assemble.HAZE_ROOMS, {7, 8, 18, 53, 68})
 
+    def test_haze_baseline_setting_releases_haze_rooms(self):
+        # With an engine that draws the haze in true colour, [assemble] haze_baseline = [] lets a haze
+        # room take its redraw; rooms listed there stay on the baseline.
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = make_cfg(tmp)
+            write_room(cfg, 18, "web", "L2-fix-s47", passed=True, score=0.95)
+            write_room(cfg, 8, "web", "L2-fix-s47", passed=True, score=0.95)
+            orig = cfg.section
+            cfg.section = lambda name: {**orig(name), "haze_baseline": [8]} if name == "assemble" else orig(name)
+            with mock.patch.object(bakeoff, "change_from_original", return_value=40.0):
+                self.assertEqual(assemble.pick_room(cfg, 18)["source"], "redraw")
+                self.assertEqual(assemble.pick_room(cfg, 8)["source"], "baseline")
+
 
 class WarpBackTest(unittest.TestCase):
     def test_warp_back_restores_original_layout(self):
