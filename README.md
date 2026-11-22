@@ -110,7 +110,8 @@ This repo treats ScummVM as an external dependency, built from a personal
 fork tracked as a Git submodule at `scummvm-src/`:
 
 - Fork: <https://github.com/tslmy/scummvm>
-- Branch: `rosetattoo-hires-mod` (based on upstream ScummVM's `master`)
+- Branch: `claude/sherlock-playtest-input` (since 2026-11-22; based on upstream ScummVM's `master`; it
+  carries every change of the older `rosetattoo-hires-mod` plus the October and November engine work)
 
 Engine development has grown past a handful of one-off changes into a
 substantial set of hires-rendering features/fixes (true-color compositor,
