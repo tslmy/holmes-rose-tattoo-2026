@@ -238,6 +238,13 @@ class QaGateTest(unittest.TestCase):
                                  allow_partial=False)
         self.assertEqual(strict["found"], 0)
         self.assertEqual(sorted(strict["missing_confident"]), ["bottle", "chair", "door", "rod", "speck"])
+        # objects the detector misses in the 1996 room itself are not held against the redraw
+        held = qa.object_gates(sidecar_with(anchors, GridWarp.identity(640, 480, (1, 1))), 0.2,
+                               unjudgeable={"bottle", "chair", "door"})
+        self.assertEqual(sorted(held["missing_confident"]), ["speck"])
+        self.assertEqual(held["detectable"], 3)
+        self.assertEqual(held["found"], 2)  # the door was found anyway and still counts
+        self.assertEqual({r["label"] for r in held["objects"] if r["unjudgeable"]}, {"bottle", "chair"})
 
     def test_swapped_people_fail_depth_order_but_walls_do_not(self):
         # two people, one 12 px further forward; each is found near where expected, but swapped in depth

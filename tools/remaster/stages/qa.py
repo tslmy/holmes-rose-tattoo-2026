@@ -161,9 +161,11 @@ def partial_match(det: list[float], expect: list[float], grow: float = 0.25,
     return inside and centre <= max_centre and min_area <= ratio <= max_area
 
 
-def object_gates(sidecar: dict, confident: float, allow_partial: bool = True) -> dict:
-    """allow_partial: count partial_match detections as found. Callers pass False when the
-    original itself fails the calibrated gate (the calibration then has no footing there)."""
+def object_gates(sidecar: dict, confident: float, allow_partial: bool = True,
+                 unjudgeable: frozenset | set = frozenset()) -> dict:
+    """allow_partial: count partial_match detections as found (callers pass False when the original's
+    own check is unavailable). unjudgeable: labels the detector misses in the 1996 room itself
+    (original_objects); a redraw cannot be held to them, so they are listed but never missing."""
     warp = GridWarp.from_json(sidecar["warp"])
     found, missing, weak_missing, rows = [], [], [], []
     for a in sidecar.get("anchors", []):
@@ -176,15 +178,19 @@ def object_gates(sidecar: dict, confident: float, allow_partial: bool = True) ->
         matched = bool(det and brief.iou(det, expect) >= 0.3)
         partial = allow_partial and bool(det) and not matched and partial_match(det, expect)
         ok = matched or partial
+        skip = not ok and a["label"] in unjudgeable
         rows.append({"id": a["id"], "label": a["label"], "orig_score": a["orig_score"],
-                     "redraw_score": a.get("redraw_score"), "found": ok, "partial": partial})
+                     "redraw_score": a.get("redraw_score"), "found": ok, "partial": partial,
+                     "unjudgeable": skip})
+        if skip:
+            continue
         if ok:
             found.append((a, det))
         elif a["orig_score"] >= confident:
             missing.append(a["label"])
         else:
             weak_missing.append(a["label"])
-    detectable = len(rows)
+    detectable = len([r for r in rows if not r["unjudgeable"]])
     inversions = []
     for i in range(len(found)):
         for j in range(i + 1, len(found)):
@@ -445,7 +451,9 @@ def evaluate(cfg: Config, scene: int, level: str, sidecar: dict, src: Path, out:
     geo = sidecar["summary"]
     gates: dict = {"warp": geo["warp_ok"]}
     orig_objs = original_objects(cfg, scene, confident)
-    objs = object_gates(sidecar, confident, allow_partial=bool(orig_objs and orig_objs["ok"]))
+    # the gate is held only to objects the detector also finds in the 1996 room (the original passes it)
+    objs = object_gates(sidecar, confident, allow_partial=orig_objs is not None,
+                        unjudgeable=set(orig_objs["missing"]) if orig_objs else set())
     objs["original"] = orig_objs
     gates["order"] = objs["order_ok"]
     if redraw_bg.base_level(cfg, level) == "L1":
