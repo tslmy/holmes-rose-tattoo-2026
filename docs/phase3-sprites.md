@@ -127,3 +127,32 @@ directories in `work/assemble/backgrounds/scene_NNN/` (2026-11-22):
 | --- | --- |
 | `p3-1-propagate` (`remaster/propagate.py`) | OpenCode on qwen3.8-27b: passed on attempt 1 in 340 s. Review changed one line: the `sprite_test` import moved into the CLI function to avoid an import cycle once `sprite_test` imports `propagate`. |
 | `p3-2-chained` (modes in `stages/sprite_test.py`) | **Local model failed**: three attempts each hit the 3,000 s timeout with no edit saved to the file (OpenCode logged ~500 tool processes; the LLM endpoint answered normally afterwards). Likely cause: an edit task inside a 320-line existing module with many exact-string anchors. Implemented by Opus against the same acceptance test. Next time: split such changes into smaller tasks or add new functions in a new module. |
+
+## Bake-off round 1: chained edits (2026-11-22)
+
+Holmes and Watson, walk loop 24-35 with the loop pair 35 -> 24, `remote-flux2-klein-4b`, seed 7, one cast
+sheet per character shared by all modes. Ratio = high-pass temporal warp error / SR floor (gate 1.5).
+Records: `work/sprite-test/<character>/remote-flux2-klein-4b[-chained|-chained-strength]/` (Phase 1's
+8-frame records were copied to `...-phase1`).
+
+| Character | Mode | Crawl ratio | Flicker | Pose IoU min | Drift excess | Cos to cast | s/image |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Holmes | independent | 3.30 | 1.03 | 0.90 | 0.074 | 0.70 | 7.8 |
+| Holmes | **chained** | **2.41** | 0.94 | **0.93** | -0.018 | 0.71 | 8.5 |
+| Holmes | chained-strength | 3.99 | 1.25 | 0.88 | 0.289 | 0.65 | 3.8 |
+| Watson | independent | 4.06 | 1.00 | 0.88 | -0.060 | 0.73 | 7.7 |
+| Watson | **chained** | **2.87** | 0.95 | 0.89 | -0.014 | 0.71 | 9.1 |
+| Watson | chained-strength | 4.37 | 1.10 | 0.85 | 0.110 | 0.70 | 3.1 |
+
+- **Chained is the best mode:** 27-29% less crawl than independent, with equal or better pose and identity.
+  By eye, Holmes is one man in one coat across the loop. Nothing passes the 1.5 gate yet.
+- **Watson's scarf drifts along the chain:** orange/blue stripes fade to the 1996 beige by frames 33-35. Each
+  step copies the prior a little imperfectly, and where the warp is untrusted the prior shows the original
+  frame's colours. The loop seam (35 -> 24) then jumps.
+- **chained-strength is worse:** the server refuses `strength` together with reference images, so this mode
+  is img2img on the prior alone, without the cast sheet; identity drifts (drift excess 0.11-0.29).
+- Cost: about 100 s per 12-frame loop.
+
+Next round: chained with an **anchor** (frame 24's redraw warped onto each frame, plus the cast sheet) to stop
+the drift and close the loop; and a prior that fills untrusted areas from the previous redraw rather than the
+original frame.

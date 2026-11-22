@@ -40,7 +40,7 @@ warped onto the current pose.
        FRAME_PROMPT, no settings argument change).
      * chained, later frames: images = [out/frames/NNN_input.png, out/frames/NNN_prior.png, out/cast.png],
        prompt CHAIN_PROMPT.format(description=...), no `settings` argument (pass nothing, so it stays None).
-     * chained-strength, later frames: images = [out/frames/NNN_prior.png, out/cast.png], prompt
+     * chained-strength, later frames: images = [out/frames/NNN_prior.png] (the server refuses strength with extra references), prompt
        STRENGTH_PROMPT.format(description=...), settings={"strength": float(settings(cfg).get("chain_strength",
        0.45)), "steps": int(settings(cfg).get("chain_steps", 8))}.
    - The prior of frame k (k >= 1 in walk order): with p = the previous walk frame,
@@ -59,7 +59,7 @@ warped onto the current pose.
                    "image shows the same actor a moment earlier in the same walk: keep exactly the same coat, "
                    "fabric texture, folds, buttons, scarf stripes and lighting as in the second image, moved "
                    "with the body. {description} A real person, real fabric, soft light.")
-   STRENGTH_PROMPT = ("Photograph of the actor from the second image, walking, on a plain mid-grey background. "
+   STRENGTH_PROMPT = ("Photograph of this actor walking, on a plain mid-grey background. "
                       "Repair any smeared, torn or doubled areas so the body, coat and limbs are whole, and keep "
                       "everything else exactly as it is. {description} A real person, real fabric, soft light.")
    Update the module docstring: the three modes and the new files (NNN_prior.png, NNN_seed_alpha.png).

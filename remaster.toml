@@ -235,6 +235,10 @@ L1-s85 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.85 }
 L1-s90 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.9 }
 
 [bakeoff.sprite_test]
-backends = ["remote-flux2-klein-4b", "remote-flux2-klein-9b"]
-characters.holmes = { resource = "SVGAWALK.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31], description = "Sherlock Holmes: a tall, lean man with a sharp profile, grey deerstalker cap, grey Inverness cape coat over a black frock coat and waistcoat, white shirt, black trousers and shoes." }
-characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31], description = "Dr John Watson: a sturdy man with a moustache, black bowler hat, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }
+# Phase 3 bake-off (2026-11-22): 4B only, a whole walk loop (24-35 loops back to 24), three modes.
+# Phase 1's 8-frame records are kept as work/sprite-test/<character>/remote-flux2-klein-4b-phase1.
+backends = ["remote-flux2-klein-4b"]
+modes = ["independent", "chained", "chained-strength"]
+chain_strength = 0.45
+characters.holmes = { resource = "SVGAWALK.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, description = "Sherlock Holmes: a tall, lean man with a sharp profile, grey deerstalker cap, grey Inverness cape coat over a black frock coat and waistcoat, white shirt, black trousers and shoes." }
+characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, description = "Dr John Watson: a sturdy man with a moustache, black bowler hat, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }

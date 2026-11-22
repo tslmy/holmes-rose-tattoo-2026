@@ -15,7 +15,8 @@ independent mode, work/sprite-test/<character>/<backend>-<mode>/ for the others:
 Modes ([bakeoff.sprite_test] modes, default ["independent"]):
   independent        every frame: images = [frame on grey, cast sheet]
   chained            later frames: images = [frame, prior, cast sheet] (keep the prior's fabric)
-  chained-strength   later frames: img2img on [prior, cast sheet] at chain_strength (default 0.45)
+  chained-strength   later frames: img2img on the prior alone at chain_strength (default 0.45);
+                     the server refuses `strength` with extra reference images
 The chained modes reuse the independent job's cast sheet when it exists.
 
 Scores, each also computed for the de-dithered ESRGAN baseline of the same frames:
@@ -64,7 +65,7 @@ CHAIN_PROMPT = ("Photograph of the actor from the third image, in exactly the po
                 "image shows the same actor a moment earlier in the same walk: keep exactly the same coat, "
                 "fabric texture, folds, buttons, scarf stripes and lighting as in the second image, moved "
                 "with the body. {description} A real person, real fabric, soft light.")
-STRENGTH_PROMPT = ("Photograph of the actor from the second image, walking, on a plain mid-grey background. "
+STRENGTH_PROMPT = ("Photograph of this actor walking, on a plain mid-grey background. "
                    "Repair any smeared, torn or doubled areas so the body, coat and limbs are whole, and keep "
                    "everything else exactly as it is. {description} A real person, real fabric, soft light.")
 
@@ -314,7 +315,8 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
                            "images": [inp, prior, out / "cast.png"]}
             else:
                 request = {"prompt": STRENGTH_PROMPT.format(description=description),
-                           "images": [prior, out / "cast.png"], "settings": dict(strength)}
+                           "images": [prior], "settings": dict(strength)}   # the server takes no
+                # references with `strength`: img2img on the prior alone
         rec = imagegen.generate(cfg, backend, **request, size=frame_size, seed=seed,
                                 out=out / "frames" / f"{index:03d}.png", log_dir=out / "logs")
         images.append({"what": f"frame {index}", **rec})

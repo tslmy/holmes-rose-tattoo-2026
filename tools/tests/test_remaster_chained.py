@@ -8,8 +8,8 @@ Why: each walk frame redrawn independently gets its own cloth folds, so texture 
 chained modes each frame after the first also sees the previous frame's redraw, warped onto the current pose
 by optical flow (remaster.propagate), so the model can keep the same fabric:
   chained           images = [current frame, warped previous redraw, cast sheet], free edit
-  chained-strength  images = [warped previous redraw, cast sheet] as img2img with a `strength` (the model only
-                    repairs what the warp could not explain)
+  chained-strength  images = [warped previous redraw] as img2img with a `strength` (the model only repairs
+                    what the warp could not explain; the server refuses `strength` with extra references)
 """
 
 import json
@@ -213,7 +213,7 @@ class ChainedTest(unittest.TestCase):
         frame_calls = [c for c in server.calls if c["out"].parent.name == "frames"]
         self.assertEqual([p.name for p in frame_calls[0]["images"]], ["024_input.png", "cast.png"])
         for c, i in zip(frame_calls[1:], WALK[1:]):
-            self.assertEqual([p.name for p in c["images"]], [f"{i:03d}_prior.png", "cast.png"])
+            self.assertEqual([p.name for p in c["images"]], [f"{i:03d}_prior.png"])
             self.assertEqual(c["settings"], {"strength": 0.45, "steps": 8})
             self.assertEqual(c["prompt"], sprite_test.STRENGTH_PROMPT.format(description="a test man"))
         self.assertEqual(rec["summary"]["mode"], "chained-strength")
