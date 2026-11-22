@@ -234,6 +234,14 @@ L1-s75 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.75 }
 L1-s85 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.85 }
 L1-s90 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.9 }
 
+[sprites.hero_walks]
+# Phase 3: every frame of the hero walk resources, one chained-anchor sequence per run (walk .SEQ data:
+# five 12-frame walk loops, five 7-frame stop runs; the other three directions are engine mirrors).
+backend = "remote-flux2-klein-4b"
+characters = ["holmes", "watson"]
+cycles = [[0, 11, true], [12, 23, true], [24, 35, true], [36, 47, true], [48, 59, true],
+          [60, 66, false], [67, 73, false], [74, 80, false], [81, 87, false], [88, 94, false]]
+
 [bakeoff.sprite_test]
 # Phase 3 bake-off (2026-11-22): 4B only, a whole walk loop (24-35 loops back to 24), three modes.
 # Phase 1's 8-frame records are kept as work/sprite-test/<character>/remote-flux2-klein-4b-phase1.
