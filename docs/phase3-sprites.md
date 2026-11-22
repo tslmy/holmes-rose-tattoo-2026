@@ -178,3 +178,47 @@ untrusted, the chained prior), to stop colours drifting along the chain and to c
   (the metric does not see slow drift), so the gain shows by eye, not in the ratio.
 - Chosen route for the hero walk sheets: **chained-anchor, three images**. The 4-image run is kept as
   `...-chained-anchor4`.
+
+## Sprite iteration 1: candidate pack with redrawn hero walks (2026-11-22)
+
+`hero-walks` stage (`tools/remaster/stages/hero_walks.py`, delegated): every frame of `SVGAWALK.VGS` and
+`WATSON.VGS` (95 each), one chained-anchor sequence per walk loop or stop run (20 sequences, 190 server
+images plus the shared cast sheets), mapped back onto the 2x sprite canvas (same size as the baseline, so hit
+boxes are unchanged). Frames: `work/hero-walks/<resource>/`; per-cycle records: `work/hero-walks/jobs/`.
+
+**Candidate pack: `generated/playable-overrides-2x-sprites-p3c1`** = it9 (APFS clone) + the 190 frames +
+`sprites/{svgawalk_vgs,watson_vgs}/frames.json` (Phase 4 sidecar v1: origin [0,0], alpha "own",
+graded true, so the palette-safe renderer draws them in every room; no `grade.json` yet, so they draw
+ungraded). This is the LMY-71 provisional default: a pack to judge by eye; the shipped default stays it9.
+
+| Check | Result |
+| --- | --- |
+| Sidecar validator (`python -m remaster.sidecars <pack>`) | clean |
+| Scene-start smoke, all 80 scenes, Phase 4 frozen engine `work/engine/p4-tests/frozen/scummvm-phase4-quy` | 80/80 rendered (`work/smoke/p3c1-parent/all`) |
+| Walk play-test, rooms 1 and 26 (`tools/playtest_scripts/p3_hero_walk.txt`, `--env SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SETUP=1`), candidate vs it9 | heroes walk with the new frames in both rooms; dumps in `work/playtest/p3c1/` |
+
+Crawl per cycle (ratio to SR floor; gate 1.5, none pass):
+
+| Cycle (frames) | Holmes | Watson |
+| --- | ---: | ---: |
+| walk 0-11 (front) | 5.13 | 7.97 |
+| walk 12-23 | 4.26 | 3.01 |
+| walk 24-35 | 2.48 | 2.90 |
+| walk 36-47 | 2.30 | 2.75 |
+| walk 48-59 | 2.87 | 3.10 |
+| stop 60-66 | 5.31 | 10.31 |
+| stop 67-73 | 3.97 | 7.72 |
+| stop 74-80 | 2.09 | 5.22 |
+| stop 81-87 | 2.44 | 3.52 |
+| stop 88-94 | 2.40 | 3.46 |
+
+- Stop runs move little, so their floor is small and the ratio inflates; by eye they are steady.
+- **By eye:** Holmes is one actor in one coat across all 95 frames; in game both heroes now match the photoreal
+  rooms (room 26: Watson's striped scarf and Holmes's cape read as cloth), where it9 shows upscaled pixel art.
+- **Known defect, Watson's scarf across cycles:** orange/blue in some cycles, plain beige in others (walk
+  36-47, stops 60-66 and 88-94). Inside a cycle the anchor holds it; the first frame of each cycle is a fresh
+  edit that sometimes follows the 1996 beige instead of the cast sheet, so the colour changes when he turns.
+  Fix next: pick each cycle's first frame from a few seeds by colour agreement with the cast sheet's scarf,
+  or recolour the input's scarf before the edit.
+- One extra-figure value above the gate (Watson stop 74-80, 0.073): check those frames by eye before
+  shipping.
