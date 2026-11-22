@@ -1,0 +1,122 @@
+# Phase 3: Sprites
+
+Results and decisions for Phase 3 (Linear milestone "Phase 3: Sprites"). The plan is the Linear document
+"Remaster plan"; this file holds the numbers. Earlier sprite work: `bakeoff-results.md` ("Sprite test",
+Phase 1b item 8), `pack-archive.md` (August `sprites-lifelike*`, October SR/contour trees), and the research
+notes `sprite-consistency-research.md` and `face-detail-research.md` in the coordinator's session notes.
+
+## Starting point (2026-11-22)
+
+- **Pack:** `generated/playable-overrides-2x-remaster-it9` (Phase 2, 65 of 80 rooms redrawn). Shared and walk
+  sprites come from `enhanced/sprites-temporal` (184 resources, one palette projection each); room objects
+  and cAnims from `work/assemble/backgrounds` (37,493 frames under `sprites/scene_NNN/`).
+- **Characters** are the de-dithered SR sprites (LMY-42, provisional default `sr-baseline`).
+- **Phase 1 sprite test** (Holmes and Watson, frames 24-31, cast sheet passed in `images`): pose IoU
+  0.90-0.93, identity steady by eye, but texture crawl (temporal warp error, high-pass) is 2.8-3.2x the SR
+  floor (Phase 1b measured 3.3-4.0 with the loop pair), against a gate of 1.5.
+
+## Walk data
+
+Each hero has a `.SEQ` file in `walk.lib` (parsed by `WalkSequence::load`: 9-byte VGS name, flip byte,
+uint16 length, 4 skipped bytes, then frame bytes; 1-based frames, `196` means "range from the previous
+number to the next", `0` ends a run, `129`/`130` are control codes). `SVGAWALK.SEQ` and `WATSON.SEQ` have the
+same layout, 28 sequences:
+
+| Sequences | Frames (0-based) | What |
+| --- | --- | --- |
+| 0-4 | 0-11, 12-23, 24-35, 36-47, 48-59 | five walk loops of 12 frames; 5-7 are 3-1 mirrored |
+| 8-12 | 60-66, 67-73, 74-80, 81-87, 88-94 | five stop runs (6 frames + a held stand frame); 13-15 mirrored |
+| 16-27 | other resources (`TUPRIGHT`, `TRIGHT`, `TDOWNRG`; Watson `TW*`) | turns and talk poses |
+
+So each hero needs 95 frames redrawn in `SVGAWALK`/`WATSON` (10 cycles), plus the turn/talk resources. The
+Phase 1 frames 24-31 are two-thirds of walk loop 2 (24-35), which loops 35 -> 24 in game.
+
+## Research (LMY-21)
+
+What exists, and whether it fits a 1996 walk cycle redrawn photoreal at ~370 px tall, frame by frame:
+
+| Family | Examples | Runs where | Fit |
+| --- | --- | --- | --- |
+| Identity-conditioned edit (current) | FLUX.2 klein 4B/9B with `images` = [frame, cast] | image server (mflux) | Pose and identity hold; texture crawls 3x floor. The base route. |
+| Joint/grid generation | 4x2 sheet of frames in one edit; [CharacterSheet](https://huggingface.co/smgll/CharacterSheet) (klein 9B, 3-4 views) | server | Steadier identity, worse pose; no temporal gain measured (research note). |
+| Sprite-sheet LoRAs | [LPC four-direction walk, klein 9B base](https://huggingface.co/Baragi-AI/LPC-FourDirection-Walk-Flux-Klein-9B) (propagates one dressed frame to 7, rank 16, little data), [Mystic07 sprite sheet](https://huggingface.co/Mystic07/flux-lora-spritesheet), [pixel 4-walk klein 4B base](https://huggingface.co/svntax-dev/pixel_spritesheet_4walk_small_lora_v1), [2x2 object angles klein 4B](https://huggingface.co/xocialize/spritesheet-FLUX.2-klein-4B-lora) | needs a LoRA field on the server; mflux loads LoRAs | All pixel-art/LPC, trained on the base (not distilled) models, at 512-1024 sheet sizes. None is photoreal. The LPC "propagate one frame's appearance to the others" task is the right idea; it would need our own training data. |
+| Pose transfer on an edit model | [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) (better identity preservation) + [AnyPose](https://huggingface.co/lilylilith/AnyPose) LoRA (pose from a reference image) | mflux has Qwen edit (`mlx-community/qwen-image-edit-2511-8bit`); not on the server | Our pose already comes from the frame itself, so a pose LoRA adds little. 2511 is a candidate backend for identity; ~20 GB at 8 bit. |
+| Video character animation | [Wan2.2-Animate-14B](https://huggingface.co/Wan-AI/Wan2.2-Animate-14B) (Apache-2.0): reference image + driving video -> animated character; LTX-2 IC-LoRA; Wan VACE | CUDA only; no MLX port found ([mlx-video](https://github.com/Blaizzy/mlx-video) has no V2V/pose control) | Conceptually the best fit (cast sheet as reference, the original cycle as driving video, cloth carried through time), but 10 fps big-step walk cycles are off its training distribution and no host here can run it. Deferred until a CUDA host exists. |
+| Per-character LoRA | klein 4B base, `mflux-train` (Apple Silicon) | this Mac or server, hours per character | Fixes costume identity, not crawl. After a consistent pipeline exists, to train on its output. |
+| Flow propagation (EbSynth-style) | keyframes + optical flow on the originals | CPU on this Mac | Tested below. |
+
+Licences: klein 4B Apache-2.0 (preferred); klein 9B and FLUX 3 Klein non-commercial; Wan 2.2 Apache-2.0;
+Qwen-Image-Edit Apache-2.0. LoRA licences vary per author (check before use).
+
+## Bake-off pilot: keyframe + flow propagation (CPU, 0 server images)
+
+On the existing Phase 1 redraws of frames 24-31, keys 24/26/28/30, flow (OpenCV DIS) on the de-dithered
+inputs, a confidence mask from the photometric residual of the warped input and forward-backward
+consistency, nearest key wins, low frequencies from the frame's own redraw. A throwaway reference
+implementation written to check the acceptance test (`tools/tests/test_remaster_propagate.py`); the real
+module is delegated (`p3-1-propagate`). Ratio = high-pass temporal warp error / SR floor, no loop pair:
+
+| Character, backend | independent | propagated (tol 12, fb 1.5) | coverage | propagated (tol 40, fb 8) | coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Holmes 4B | 3.19 | 2.81 | 0.08 | 1.71 | 0.64 |
+| Holmes 9B | 2.84 | 2.50 | 0.08 | | |
+| Watson 4B | 3.00 | 2.43 | 0.17 | | |
+| Watson 9B | 2.99 | 2.52 | 0.18 | | |
+
+- With the strict mask only 8-20% of in-between pixels are propagated (legs and coat edges fail the flow
+  check), so crawl drops only ~15%.
+- With every pixel propagated, the ratio is still 1.72, and the in-betweens tear (broken coat edges where
+  the flow is wrong). The floor is not reachable this way because **the keys themselves differ**: each
+  in-between matches its source key but jumps to the next key.
+- Sharpness is kept (0.96-0.99 of the independent redraw).
+
+**Conclusion:** propagation is a building block, not the answer. The keys must be consistent with each
+other. Next candidates (need the server, so they wait for disk):
+
+1. **Chained edit:** redraw frame t with `images` = [original frame t, the previous redraw warped onto t,
+   cast sheet], prompt to keep the fabric and folds of the second image. Walk the loop in order; close the
+   loop by also checking 35 -> 24.
+2. **Warped prior + low strength:** img2img (`strength` ~0.45, the server field exists) on the warped
+   previous redraw, so the model only repairs disocclusions.
+3. **Propagation + low-strength cleanup** of the in-betweens.
+4. **Grid sheet** of a whole loop with a cast cell (research note: identity steadier, pose worse).
+
+Each is scored on full 12-frame loops with the loop pair, pose IoU, sharpness and identity drift.
+
+## Contour folders (LMY-56)
+
+`mods/rosetattoo-contour-candidate-20261031` and `enhanced/*-contour-staging-20261031` are **not needed by
+Phase 3**. Nothing reads them (no tool, config or engine path); Phase 3 cuts alpha from the redrawn art; the
+sprite fallback is the SR baseline (`enhanced/sprites`, `enhanced/sprites-temporal`, the kept
+`*-remaster-20261031` trees), and the staging trees are a deterministic alpha-only pass over those
+(`refine_rosetattoo_sprite_alpha.py --method scale4-box --radius 0.35 --thin-guard --preserve-support`), so
+they can be rebuilt. Keep `palette-walk-remaster-20261031` and the other `*-remaster-20261031` baselines.
+
+## Disk
+
+2026-11-22 16:00: 8.4 GB free; the runner's floor is 15 GB, so no runner job (delegate included) starts
+until the Time Machine local snapshot is deleted (LMY-56).
+
+## Static cut-outs audit (LMY-58)
+
+Phase 2's assemble stage already cuts room objects out of the redrawn plate (`room_sprites`) and re-bases
+background-like animated objects and every cAnim's background (`ambience_sprites`, `canim_sprites`). Room
+image resources per category, from `work/extract/room-sprites/*/metadata.json` against the override
+directories in `work/assemble/backgrounds/scene_NNN/` (2026-11-22):
+
+| Rooms | Override written | 1 frame | 2-8 frames | 9+ frames | Frames |
+| --- | --- | ---: | ---: | ---: | ---: |
+| redrawn (65) | yes | 590 | 182 | 47 | 3,095 |
+| redrawn (65) | **no (1996 art)** | **376** | **71** | **425** | **22,495** |
+| baseline (15) | yes | 149 | 30 | 42 | 1,209 |
+| baseline (15) | no | 109 | 19 | 135 | 5,898 |
+
+- The 425 long resources in redrawn rooms are character animations (`01VPITCH`, `06COP`, `13NURSE`,
+  `13MATRON`, ...): people, plus a few animals (`01PIGEON`, `01CAT1`). They go to the NPC task (LMY-60),
+  with the same route as the heroes.
+- The 447 one- to eight-frame resources are props of other story states (papers, notes, a sword, open
+  doors, bodies) that are cut-out sprites rather than patches of the room, so Phase 2 kept them as old art.
+  They need a prop redraw: a single edit per frame on grey, conditioned on the room's redraw for light and
+  material, alpha cut from the original mask. Tracked as a follow-up of LMY-58. Bodies (`15FDEAD`,
+  `15MDEAD`) are people and go with the NPCs.
+- Full list (scene, resource directory, name, frame count): `work/phase3/cutout-audit.txt` (not tracked).
