@@ -1,5 +1,38 @@
 # Phase 1 bake-off results
 
+## Iteration 9: engine warp and haze rooms, pack it10 (2026-11-22)
+
+- **Redraws ship in picture space (LMY-72).** `assemble` used to warp each redraw back to the 1996
+  layout. With `[assemble] picture_space = true` it now ships the redraw as drawn, resized to exactly
+  2x the room, plus `scene_NNN/geometry.json` (`docs/sidecar-format.md` §4): the warp grid on a 16 px
+  lattice, points p + d(p) in the picture's native px. The Phase 4 engine draws world layers through
+  it and maps the mouse back. Room-object and cAnim sprites are still cut from the warped-back image,
+  because the engine composes world layers in logic space. A grid that folds falls back to warp-back
+  (none did). Tinted rooms (81) and `warp_back_rooms` keep the warped-back background.
+  `tools/remaster/roomgeom.py` was delegated to OpenCode (task `p2-roomgeom`, passed on attempt 1, 139 s).
+- **Warp size** over the 65 rooms redrawn so far: 95th-percentile displacement 1-24 native px,
+  max stretch 1.01-1.50 (room 22).
+- **Haze rooms (LMY-73).** With `[assemble] haze_baseline = []` (Phase 4, commit vxo) rooms 7, 18 and 53
+  take their QA-passing redraws (seeds 47, 29, 47). The haze render defects Phase 4 found belong to
+  Phase 4 (LMY-74); room 18's water and room 53's hookah are old animated frames (LMY-75).
+  Repair round for the other two:
+  - Room 8: L2-repair fails the floor gate; L2-repair-s19 and -s31 pass QA but fail by eye. A warm,
+    lit library (chandelier and desk lamp lit, a globe, red armchairs) replaces the dark bombed-out room,
+    with smeared pasted patches by the pillars. Rejected; the room keeps its baseline, pending the
+    user's call. Sheet: `work/assemble/room8-repairs.jpg` (1996 top left, s19 top right, s31 bottom left,
+    clean s47 bottom right).
+  - Room 68: no near-miss to repair (the repair stage reports "no near-miss redraw to repair"). Its one
+    QA pass (clean s47) changes the picture too little, and the other seeds add a figure (VLM gate).
+    Baseline.
+- **Pack `generated/playable-overrides-2x-remaster-it10`**: 68 rooms redrawn, 67 of them with
+  geometry.json, plus the map. Smoke test on the frozen Phase 4 binary `scummvm-phase4-haze2`: 80/80
+  rendered, and no warp rejected. Overlay check (`SCUMMVM_SHERLOCK_TATTOO_WARP_OVERLAY=1`) by eye on all
+  67 warped rooms: hotspots and walk zones follow the redrawn objects. Sheets:
+  `work/playtest/it10-overlay/sheet-01..12.jpg`.
+- **Baseline rooms (12):** 2, 92 and 8 (by eye or the user's decision); 4, 33, 91 (VLM gate) and
+  5, 24, 25, 54, 71 (obstacles gate) after 8 seeds plus repairs; 68 (too little change or an added
+  figure, nothing to repair).
+
 ## Iteration 8: Phase 2 closes: 65 of 80 redrawn, leftovers fixed (2026-11-21)
 
 - **Room-object overrides never reached the game.** The runtime reads every scene sprite from
