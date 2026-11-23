@@ -14,6 +14,13 @@
   links to them.
 - Never upload game files, game-derived images or extracted text to Linear;
   describe and point to local paths instead. No secrets in Linear.
-- Existing rules still apply: GitButler for version control, no push/PR unless
-  asked, delegate implementation to OpenCode on local models via
-  `uv run remaster delegate`, don't delete old pilot trees or model caches.
+- Version control is plain git (GitButler was dropped on 2026-11-23). The main
+  checkout stays on branch `claude/integration`; sessions working in it commit
+  there, staging only their own files or hunks (`git add <paths>`, or
+  `git apply --cached` for part of a file), never `git add -A`, `git stash`,
+  `git reset --hard` or `git checkout -- <file>` on others' work. Sessions in
+  their own worktree commit on their own branch and merge it into
+  `claude/integration` when done. Commit messages: `type(scope): summary`.
+- Existing rules still apply: no push/PR unless asked, delegate implementation
+  to OpenCode on local models via `uv run remaster delegate`, don't delete old
+  pilot trees or model caches.
