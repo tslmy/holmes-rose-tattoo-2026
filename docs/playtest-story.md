@@ -56,6 +56,48 @@ water in 14, gurney in 13, portraits in 7); the Watson walk-cycle redraw loads a
 animates in Baker Street; the lab close-ups (92-98) are unchanged original
 photographs (the tiny hero in them is shown in the original too).
 
+## Second pass (natural play past Wiggins)
+
+Pack: it12 backgrounds + p3c7 sprite layers (rebuilt `work/playtest/story-setup/pack`; p3c7 differs from p3c6 only in the 20 frames of the scene 67 animation). Same engine.
+
+### The Wiggins block, found
+
+Not a bug and not the pack (same without it). The stuck point was hotspot positions and story order, read from the room file (`work/extract/rooms/scene_01/metadata.json`):
+
+1. **Look at the scarf** (238,310), **then Look at the kiosk** (60,250). Only then does a hidden object `Wigg` (Wiggins, "Wake") become clickable, at native (102,265)-(153,359), i.e. the red lower part of the stall, not where the dark figure seems to be.
+2. **Wake** him (`01IWAKE` plays), then he stands by Watson. His verbs are Look and **Talk**, at about (246,280).
+3. Talk topics 1 and 2 (the topic box is drawn near the speaker; first line at about y=172). Wiggins ends up holding the scarf and the fence scarf is gone (story state works). The door of 221B then offers **Open** (it needs the Wiggins flag) and leads into scene 2.
+4. **The map hides most icons off screen**: it is 1280x960 and scrolls when the mouse touches an edge. After the Wiggins talk the Scotland Yard icon is already unlocked (flags 1 and 4 were set at the start), at map (160,612); scroll to the bottom-left, hover, click.
+
+### Played naturally in pass 2
+
+| Step | Result |
+|---|---|
+| Baker Street: Look scarf and kiosk, Wake, Talk x2 | works; scarf moves to Wiggins; description and dialogue boxes readable |
+| Map to Scotland Yard (scene 4) | works; icon tooltip, old photograph close-up, arrival |
+| Scotland Yard: Talk to the constable (Burn04a), Look at Augie | works; the grey-coated man leaves after the talk; signs legible. Augie never offered Talk in 7 probes (Holmes's cards scene is later) |
+| Diogenes Club exterior (6) via the map | **flag edited**: the map did not show Diogenes Club or St Bart's (they unlock after story steps I could not find: the constable had only one topic). I set flags 6 and 13 in a copy of the save (flags are the last 3,200 bytes of the gunzipped save) and clicked them on the map. Damage, fire wagon, debris, torches and the constable are all there; Daley's talk topic reads correctly |
+| St Bart's entrance hall (13) via the map | matron at her desk, patient on the gurney, two people on the balcony, MORGUE sign legible, dialogue "Matron, might I look in on one of your recent arrivals" and the Watson line display correctly |
+| Inventory | opens from the verb menu, items render (coins, card, pipe, photograph, papers), closes on an outside click |
+
+Not reached: morgue and ward, the signet ring, the Club interior, the lab analysis and Holmes's part (the whole chain needs about 40 more scripted puzzle steps at 40-100 s each; each costs a full dialogue replay because saves were slot-limited), and the **journal**, which is only reachable through Watson's verb menu and the hero here *is* Watson.
+
+### Pass 2 findings
+
+| # | Where | What | Sev | Evidence (`work/playtest/story-2/keep/`) | Owner | Linear |
+|---|---|---|---|---|---|---|
+| F10 | Everywhere, default options | "Voices On" with no voice data: **no dialogue text appears at all**; talk scenes (the Wiggins wake, constable, cutscenes) run silently and nothing says why. With Voices Off (or `speech_mute=true`) text windows appear. A player without speech files sees mute conversations | medium | `dialogue_text.jpg` (voices off); mute case is in the run logs only | Phase 4 / release config | LMY-88 |
+| F11 | Idle vs talk/walk poses | confirms F3: in Baker Street the hero is photoreal in talk and walk poses and pixelated when idle, and NPCs (Wiggins, Augie, matron, patient, balcony visitors) are all low-res | (F3) | `wiggins_scarf.jpg`, `bart_matron.jpg` | Phase 3 | LMY-83 |
+
+Counts after pass 2: high 0, medium 4 (Phase 2: 2, Phase 3: 1, Phase 4: 1), low 6 (F4-F9). The Scotland Yard sign lettering looked mangled but is the same ornate font in the unpatched game (`keep/sign_pack_vs_orig.jpg`): not a finding; the redraw keeps it legible and unchanged.
+
+### Notes for later passes
+
+- `map.txt` (in `WALK.LIB`, extract with `strings` or the Python in this pass) is the authority for scene names, so the story guide's room numbers need one more look: 6 Diogenes Club exterior, 7 entrance hall, 8 inside the Club, 9 **Strangers Room**, 10 Mycroft's flat (the Dorchester Arms), 13 St Bart's, 14 patient ward, 15 morgue, 16 Dewar's lab, 17 Old Sherman's, 18 Cleopatra's Needle, 20 Ministry of Defence, 26 St Bernard's Billiard Academy, 29/30 St James Park, 34/35 Neville's Baths, 36 Spitalfields (37 greengrocer, 38 phrenologist, 39 Ratchet house), 48 Croydon, 52/53 Weary Punt and opium den. In the opening state scene 9 (the Strangers Room) is shown intact in the original and in the redraw; the guide says it is wrecked and dark. I could not tell whether that changes with the story (bomb) or comes from objects, so the earlier correction about scene 9 should be treated as unverified.
+- `tools/playtest_exits.py N...` prints a room's exit zones; exits covered by objects must be clicked at a free point (Scotland Yard's right-edge exit needs y<238, Diogenes's bottom-left needs y>446).
+- Probing a hotspot's verbs: `rclick X Y`, `verb Zzz` fails and prints the menu. The `tools/playtest_story_gen.py` helpers build talk/save macros.
+- Saves from this pass (not committed): `work/playtest/story-saves/{woke,talked,yard,yard_flags,club}.000`.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not

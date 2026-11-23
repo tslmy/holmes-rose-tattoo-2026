@@ -20,6 +20,7 @@ ap.add_argument("--save"); ap.add_argument("--slot", default="0")
 ap.add_argument("--pack", default=str(PACK)); ap.add_argument("--no-pack", action="store_true")
 ap.add_argument("--autosave", default="0", help="ScummVM autosave_period seconds (0=off)")
 ap.add_argument("--origsave", action="store_true", help="use the engine's own save/load dialogs (scriptable)")
+ap.add_argument("--text", action="store_true", help="speech_mute + subtitles so dialogue text is shown")
 ap.add_argument("--timeout", type=float, default=300)
 ap.add_argument("--env", action="append", default=[])
 a = ap.parse_args()
@@ -30,7 +31,8 @@ for d in (saves, dumps): d.mkdir(parents=True, exist_ok=True)
 if a.save: shutil.copyfile(a.save, saves / f"rosetattoo.{int(a.slot):03d}")
 (run / "scummvm.ini").write_text(
     f"[scummvm]\nautosave_period={a.autosave}\nupdates_check=0\n[rosetattoo]\nengineid=sherlock\ngameid=rosetattoo\n"
-    f"path={DATA}\nplatform=pc\nlanguage=en\nextra=CD\nfade_style=false\noriginalsaveload={'true' if a.origsave else 'false'}\n")
+    f"path={DATA}\nplatform=pc\nlanguage=en\nextra=CD\nfade_style=false\noriginalsaveload={'true' if a.origsave else 'false'}\n"
+    + ("subtitles=true\nspeech_mute=true\n" if a.text else ""))
 env = {k: v for k, v in os.environ.items() if not k.startswith(("SCUMMVM_", "SDL_", "XDG_"))}
 env.update({"HOME": str(run), "XDG_CONFIG_HOME": str(run/"config"), "XDG_DATA_HOME": str(run/"data"),
   "XDG_CACHE_HOME": str(run/"cache"), "TMPDIR": str(run),

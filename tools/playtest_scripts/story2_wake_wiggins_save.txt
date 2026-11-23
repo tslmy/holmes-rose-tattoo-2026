@@ -1,0 +1,46 @@
+waitidle 30000
+rclick 238 310
+waitframes 25
+verb Look
+waitframes 300
+click 200 385
+waitframes 60
+click 200 385
+waitframes 150
+rclick 60 250
+waitframes 25
+verb Look
+waitframes 300
+click 200 385
+waitframes 60
+click 200 385
+waitframes 150
+rclick 125 310
+waitframes 25
+verb Wake
+waitframes 500
+click 330 300
+waitframes 70
+click 330 300
+waitframes 70
+click 330 300
+waitframes 70
+waitidle 20000
+rclick 560 420
+waitframes 20
+verb Options
+waitframes 30
+click 500 306
+waitframes 60
+click 260 302
+waitframes 30
+key w
+key a
+key k
+key e
+waitframes 10
+key return
+waitframes 90
+dump saved
+log saved
+quit

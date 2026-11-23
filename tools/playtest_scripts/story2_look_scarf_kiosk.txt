@@ -1,0 +1,17 @@
+waitidle 30000
+rclick 238 310
+waitframes 25
+verb Look
+waitframes 300
+click 200 385
+waitframes 60
+click 200 385
+waitframes 150
+rclick 60 250
+waitframes 25
+verb Look
+waitframes 300
+click 200 385
+waitframes 60
+click 200 385
+waitframes 150

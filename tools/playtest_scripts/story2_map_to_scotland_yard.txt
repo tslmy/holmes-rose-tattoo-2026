@@ -1,0 +1,21 @@
+waitidle 30000
+click 610 400
+waitframes 240
+move 320 240
+waitframes 30
+move 4 476
+waitframes 90
+move 320 240
+waitframes 10
+dump m_scrolled
+move 160 132
+waitframes 10
+dump m_hover
+click 160 132
+waitframes 60
+dump m_closeup
+waitscene 4 60000
+waitidle 30000
+dump sy_arrive
+log sy
+quit
