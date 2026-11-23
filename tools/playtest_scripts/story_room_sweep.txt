@@ -1,0 +1,6 @@
+waitframes 40
+waitidle 15000
+waitframes 20
+log room
+dump f
+quit

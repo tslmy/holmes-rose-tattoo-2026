@@ -1,0 +1,59 @@
+waitframes 60
+key return
+waitframes 6700
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+waitidle 30000
+log booted
+waitframes 300
+rclick 500 420
+waitframes 20
+verb Options
+waitframes 30
+click 500 306
+waitframes 60
+click 260 290
+waitframes 30
+dump sv1
+key s
+key t
+key a
+key r
+key t
+waitframes 10
+dump sv2
+key return
+waitframes 90
+dump sv3
+log sv3
+quit

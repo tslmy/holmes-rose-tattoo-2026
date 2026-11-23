@@ -1,0 +1,37 @@
+waitframes 60
+key return
+waitframes 6700
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+click 320 300
+waitframes 45
+waitidle 30000
+log booted

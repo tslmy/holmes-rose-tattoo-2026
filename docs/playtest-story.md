@@ -1,0 +1,86 @@
+# Story play-test, first pass (LMY-80)
+
+Headless run of the remastered game by scripted input. Engine
+`work/engine/p4-tests/frozen/scummvm-phase4-haze2`; pack = it12 backgrounds plus
+the p3c6 sprite layers (built into `work/playtest/story-setup/pack`: it12 clone,
+then every file of p3c6 that differs from it10; p3c6 itself sits on it10, so it
+has older backgrounds). Evidence is under `work/playtest/story-1/keep/` and
+`work/playtest/story-sweep/keep/` (contact sheets `sheet_*.jpg` in the sweep
+folder were deleted after review; rerun the sweep to rebuild them).
+
+## What was covered
+
+| Part | How | Result |
+|---|---|---|
+| New game to Baker Street | natural: title (91), 221B (67), Diogenes Club (9, 59, 57), explosion (57, 80), 221B (80), Baker Street (1) by scripted clicks, no jumps | plays through with no hang or crash; about 7,600 frames (about 5.5 min wall clock) |
+| Baker Street interaction | natural, from a save made through the engine's own save dialog | Look on the scarf and stall works (description boxes, Watson walks over); the map opens from the right edge (scene 100) |
+| Wiggins (wake, talk, unlock Scotland Yard) | tried | **not reached**: the stall and Wiggins hotspots only offered Look, Inventory, Options in 7 tries, and identically without the pack, so this is game logic I did not solve, not a remaster regression |
+| Scotland Yard, Diogenes, St Bart's, lab, investigation | **post-load scene jumps** (LMY-52: skip room setup), static first frame, with and without pack, all 78 loadable scenes | semantic review below; nothing beyond Baker Street was played naturally |
+| Hotspot overlay | `SCUMMVM_SHERLOCK_TATTOO_WARP_OVERLAY=1` on 24 clue rooms (1, 4-7, 9, 13-17, 19, 26, 31, 32, 34-39, 53, 59, 61) | boxes sit on the objects (lamp, door, scarf, hookah, clock, beds, gurney); no gross mismatch seen. Not a pixel check |
+
+Scenes 60 and 83 do not load by jump: 60 is a cutscene that never idles (not a
+fault); 83 aborts (F9).
+
+Corrections to `docs/story-guide.md`: scene 9 and 59 are the Club rooms
+**before** the bomb (the sweep and the prologue show the upright clock and a
+seated member in the original too); the wrecked versions are scenes 6 (exterior,
+soot and broken glass kept), 7 (bar room, fallen portraits kept) and 8 (dark
+ruin, unlit as decided in LMY-77). Cleopatra's Needle (18, 68) is a bright fog
+scene in the original as well as in the redraw, not night.
+
+## Findings
+
+Severity: high = blocks play or breaks the story; medium = visible to every
+player; low = cosmetic or needs a check.
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/...`) | Owner | Linear |
+|---|---|---|---|---|---|---|
+| F1 | Title, scene 91 (first frame) | Redraw has horizontal tearing in the sky and along roof lines; original is clean | medium | `story-sweep/keep/pack_s91.jpg`, `nopack_s91.jpg` | Phase 2 | LMY-81 |
+| F2 | Map, scene 100, after leaving Baker Street | Aerial city with glass towers, road bridges and park layouts that read as modern; story guide requires late-Victorian London | medium | `story-1/keep/map_it12.jpg` | Phase 2 | LMY-82 |
+| F3 | Baker Street, hero standing vs walking | Standing hero is the old low-res sprite (bowler, pixel face); walking hero is the redraw (flat cap, photoreal face, striped scarf). Look changes when he moves. NPCs and idle hero are low-res against photoreal rooms | medium | `story-1/keep/baker_pack.jpg`, `watson_foreground.jpg` | Phase 3 | LMY-83 |
+| F4 | Baker Street lamp and pavement | Lamp glass shows speckle where the flame animates (original clean); two pairs of boots on the pavement exist in neither original nor baseline plate. Needs owner check | low | `story-1/keep/baker_pack.jpg` vs `baker_nopack.jpg` | Phase 3 (else 2) | LMY-84 |
+| F5 | Baker Street stall (Wiggins sleeps inside) | Dark interior is a posterised block pattern | low | `story-1/keep/stall_crop.png` | Phase 2 | LMY-85 |
+| F6 | Scenes 9, 59 (Club, prologue) | About 2x brighter than the original (mean luma 54 vs 23 in scene 9); 59's window shows daylight where the original is night. Scene 9 is "dark room" in `remaster.toml` | low | `story-sweep/keep/pack_s9.jpg`, `nopack_s9.jpg`, `*_s59.jpg` | Phase 2 | LMY-85 |
+| F7 | Scenes 71, 81 (card close-ups at Scotland Yard) | Old red tint remains (81 known; 71 not on the list) | low | `story-sweep/keep/pack_s71.jpg`, `pack_s81.jpg` | Phase 2 | LMY-85 |
+| F8 | Options and Save dialogs | With transparent menus on, the Save Game panel shows scattered black blocks; Options is clean | low | `story-1/keep/save_dialog.jpg`, `options_menu.jpg` | Phase 4 | LMY-86 |
+| F9 | Post-load jump to scene 83 | Aborts with `idx < _size` assertion, same without pack; likely a jump artefact (LMY-52) | low | this doc | Phase 4 | LMY-87 |
+
+Counts: high 0, medium 3 (Phase 2: 2, Phase 3: 1), low 6 (Phase 2: 3, Phase 3:
+1, Phase 4: 2; F5-F7 share one issue).
+
+Checked and fine: prologue flow and room order; damage kept in 6, 7, 8; Club
+rooms intact in 9 and 59 as in the original; no people added or removed in the
+rooms checked against the unpatched frames; Stranger's Room (8) unlit as decided;
+clue objects visible and under hotspots (scarf, hookah in 34 and 53, bed and
+water in 14, gurney in 13, portraits in 7); the Watson walk-cycle redraw loads and
+animates in Baker Street; the lab close-ups (92-98) are unchanged original
+photographs (the tiny hero in them is shown in the original too).
+
+## Not covered (needs a second pass)
+
+Dialogue text and the journal (dumps taken during the prologue talk were not
+kept); inventory; Wiggins, Scotland Yard, Diogenes interior, St Bart's and the lab
+as natural entries; story-state changes (body removed, door opened);
+writing legibility beyond the Baker Street banner; NPC walks in 33 and 36 under
+natural entry.
+
+## Tooling
+
+- `tools/playtest_story.py SCRIPT OUTDIR [--save F] [--origsave] [--no-pack] [--env K=V]`:
+  like `playtest_rosetattoo.py` but a new game is the default (no save), it prints
+  decoded LOG/OBJECTS lines, and it defaults to the engine and combined pack above.
+- `tools/playtest_sheet.py OUT.jpg COLS frame.png...`: contact sheet (needs Pillow, `uv run --with pillow`).
+- Scripts in `tools/playtest_scripts/`: `story_boot.txt` (new game to Baker
+  Street, about 5.5 min), `story_save_baker.txt` (boot, then save to slot 1 through
+  the Options menu), `story_room_sweep.txt` (jump sweep).
+- Lessons: (1) the cutscenes need many frames: `waitframes 6700` after the
+  title, then a click every 45 frames to advance talk, until scene 1 is idle.
+  (2) A save from the ScummVM dialog hangs under the dummy driver (the scripted
+  hook is not polled inside it); run with `--origsave` so the engine's own dialog
+  is used, then rclick on empty floor, `verb Options`, click Save (500,306), click
+  a slot row (260,290), type a name, `key return`. A save restores in 2 s with
+  `--save F --origsave` (the saved slot is `rosetattoo.000`; saves are in
+  `work/playtest/story-saves/`, not committed). (3) `verb Zzz` fails and lists
+  the open menu, a cheap way to read a hotspot's verbs. (4) `autosave_period`
+  produced nothing. (5) Dismiss description boxes by clicking floor; each click
+  also walks the hero.
