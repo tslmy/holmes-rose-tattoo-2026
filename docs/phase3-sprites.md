@@ -367,3 +367,31 @@ and unscaled. Pilot: 5 default-visible animations, 94 frames, ~6 minutes of serv
 
 Next: route NPC animations through `sprite_test.run_test` in `chained-anchor` mode (with a cast sheet for
 recurring characters, none for one-offs) plus a colour gate against the original, then rerun this pilot.
+
+## NPC pilot 2: the hero method (LMY-60, 2026-11-23)
+
+`npcs` now runs each animation through `sprite_test.run_test` in chained-anchor mode (frames copied to
+`work/baseline/sprites/npc_sNNN_rNNN`), with the original alpha on the 2x canvas, the props drift gate and a
+new **colour gate** (mean colour inside the figure may not move more than 25 per channel from the original).
+Recurring characters are mapped by object name (`[sprites.npcs] characters`) and reuse their cast sheet;
+one-off figures get a cast sheet made from their middle frame. Written by Opus (the change sits inside a
+stage that already existed and is small); tests `test_remaster_npcs.py`.
+
+| Animation | Character | Result | Crawl ratio | Colour shift max | By eye |
+| --- | --- | --- | ---: | ---: | --- |
+| `12WSIT` (Watson sits down) | watson | **ok** | **1.29** | 16 | steady; striped scarf, dark suit throughout |
+| `Wats67a1` (Watson writing) | watson | **ok** | **1.11** | 11 | steady; but adds his bowler hat, which the 1996 frames do not have indoors |
+| `29CAB1` (cab) | one-off | rejected | 6.13 | 29 | |
+| `Whit14a` (patient) | one-off | rejected | 5.31 | 44 | |
+| `Mcca15a` (man in apron) | one-off | rejected | 1.45 | 50 | |
+
+- **With a cast sheet, room animations pass the 1.5x crawl gate**: the first redraws in Phase 3 to do so
+  (the walks crawl more because their per-frame motion is larger).
+- **One-offs fail**: a cast sheet generated from one frame of an unknown figure strays from the original
+  (colour shift 29-50). Options: no cast sheet for one-offs (images = frame, anchor), or the original frame
+  itself as the reference.
+- Costume per scene: the cast sheet carries the outdoor costume (hat). Rooms where a character is hatless
+  need a per-animation description override.
+
+**Candidate pack 6: `generated/playable-overrides-2x-sprites-p3c6`** = candidate 5 + the two Watson
+animations (48 frames). Sidecars clean; rooms 12 and 67 render on haze2.
