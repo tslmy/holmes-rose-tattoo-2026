@@ -1,0 +1,5 @@
+waitidle 30000
+dump start
+waitframes 20
+dump later
+quit

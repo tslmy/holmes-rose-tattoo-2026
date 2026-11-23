@@ -297,3 +297,19 @@ is a faithful result: the 1996 palettes recoloured the walk sprites very little 
 decision 7's intent). That needs a grade measured from the *redrawn* room: for example the colour statistics
 of the redrawn plate along the walk zones against the neutral studio grey of the masters, fitted to a matrix
 with a strength cap. Follow-up issue filed; the palette grades stay in the pack as the baseline.
+
+## Sprite iteration 4: frozen texture objects (LMY-75, 2026-11-23)
+
+`remaster.freeze_objects` (written by Opus: shorter than its spec would be) replaces every frame of a named
+animated room object with the pack's redrawn background under the object's box, keeping the frame's alpha.
+Applied to room 18's `18WTR01`, `18WTR02`, `18FOAM01-03` (10 frames each) and room 53's `53HOOKA` in
+**candidate pack 4: `generated/playable-overrides-2x-sprites-p3c4`** (= candidate 3 + these frames).
+
+- **Room 18: fixed.** The band of 1996 dithered water across the bottom steps is gone; the redrawn quay and
+  water show. The water no longer animates; animating the redraw (flow transfer from the original frames)
+  is later work.
+- **Room 53: not a sprite problem.** The translucent rectangle around the hookah is baked into the background:
+  Phase 4 traced it to the geometry stage pasting the hookah layer back with partial alpha over its whole box
+  (`work/geometry/scene_053/.../L2-clean-s47/final.png`; the redraw itself is clean). Handed to Phase 2;
+  the frozen `53HOOKA` frame is correct and stays.
+- Checks: rooms 18 and 53 render (scene-start smoke on haze2); dumps in `work/playtest/lmy75/`.
