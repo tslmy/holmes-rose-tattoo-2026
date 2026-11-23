@@ -53,7 +53,7 @@ class FakeServer:
         self.calls.append({"prompt": prompt, "images": [Path(p) for p in images], "size": tuple(size),
                            "seed": seed, "out": Path(out), "settings": settings})
         im = np.asarray(Image.open(images[0]).convert("RGB")).copy()
-        im[..., 2] = 200                                   # mark: "redrawn" = blue channel 200
+        im[..., 2] = 60                                    # mark: "redrawn" = blue channel 60
         Image.fromarray(im).resize(tuple(size)).save(out)
         return {"backend": name, "seconds": 0.1, "references_sent": len(images)}
 
@@ -98,7 +98,7 @@ class PropsTest(unittest.TestCase):
         (self.root / "remaster.toml").write_text(CONFIG)
         self.cfg = load_config(self.root / "remaster.toml")
         write_room(self.cfg, 5, [
-            {"name": "05PAPER", "image_index": 1, "x": 10, "y": 12, "type": "hidden"},
+            {"name": "05VASE", "image_index": 1, "x": 10, "y": 12, "type": "hidden"},
             {"name": "05DOOR", "image_index": 2, "x": 30, "y": 4, "type": "active_bg_shape"},
             {"name": "05WALKER", "image_index": 3, "x": 2, "y": 2},            # 9 frames: not a prop
             {"name": "05DONE", "image_index": 4, "x": 2, "y": 2},              # assemble already wrote it
@@ -125,7 +125,7 @@ class PropsTest(unittest.TestCase):
             specs = props.plan(self.cfg, None)
         self.assertEqual([s.key for s in specs], ["scene_005/room_001", "scene_005/room_002"])
         self.assertEqual(specs[0].stage, "props")
-        self.assertEqual(specs[0].params, {"scene": 5, "room": 1, "name": "05PAPER"})
+        self.assertEqual(specs[0].params, {"scene": 5, "room": 1, "name": "05VASE"})
         self.assertEqual(specs[1].params, {"scene": 5, "room": 2, "name": "05DOOR"})
 
     def test_requests(self):
@@ -135,16 +135,13 @@ class PropsTest(unittest.TestCase):
         paper = frames[0]
         self.assertEqual(paper["size"], (160, 128))
         self.assertEqual(paper["seed"], 7)
-        self.assertEqual([p.name for p in paper["images"]], ["000_input.png", "room.png"])
+        self.assertEqual([p.name for p in paper["images"]], ["000_input.png"])
         self.assertEqual(paper["prompt"], props.PROP_PROMPT)
         door = frames[1:]
-        self.assertEqual([p.name for p in door[0]["images"]], ["000_input.png", "room.png"])
+        self.assertEqual([p.name for p in door[0]["images"]], ["000_input.png"])
         for c, i in zip(door[1:], (1, 2)):
-            self.assertEqual([p.name for p in c["images"]], [f"{i:03d}_input.png", f"{i:03d}_prior.png", "room.png"])
+            self.assertEqual([p.name for p in c["images"]], [f"{i:03d}_input.png", f"{i:03d}_prior.png"])
             self.assertEqual(c["prompt"], props.PROP_CHAIN_PROMPT)
-        # the room reference is a crop of the redrawn background around the object, on the canvas size
-        room = Image.open(paper["images"][1])
-        self.assertEqual(room.size, (160, 128))
 
     def test_outputs_on_sprite_canvas_with_original_alpha(self):
         self.run_all()
@@ -156,7 +153,7 @@ class PropsTest(unittest.TestCase):
                                          f"frame_{i:03d}.png"))[..., 3]
             want = np.kron((orig > 0).astype(np.uint8) * 255, np.ones((2, 2), np.uint8))
             np.testing.assert_array_equal(im[..., 3], want)
-            self.assertTrue((im[im[..., 3] > 0][:, 2] >= 150).all())       # the redraw, not the old art
+            self.assertTrue((im[im[..., 3] > 0][:, 2] >= 50).all())        # the redraw, not the old art
         self.assertTrue((props.out_root(self.cfg) / "scene_005" / "room_001" / "frame_000@2x.png").exists())
         self.assertFalse((props.out_root(self.cfg) / "scene_006").exists())
 
@@ -168,6 +165,27 @@ class PropsTest(unittest.TestCase):
         self.assertEqual(props.job_dir(self.cfg, 5, 2), self.cfg.work / "props" / "jobs" / "scene_005" / "room_002")
         _, server2 = self.run_all()
         self.assertEqual(len(server2.calls), 0)
+
+    def test_writing_props_skipped(self):
+        write_room(self.cfg, 7, [{"name": "07SIGN1", "image_index": 1, "x": 3, "y": 3},
+                                 {"name": "07CUP", "image_index": 2, "x": 3, "y": 3}], {1: [(6, 6)], 2: [(6, 6)]})
+        with mock.patch.object(props.imagegen, "availability", lambda *a, **k: None):
+            keys = [s.key for s in props.plan(self.cfg, None)]
+        self.assertNotIn("scene_007/room_001", keys)
+        self.assertIn("scene_007/room_002", keys)
+
+    def test_drift_gate_rejects_whole_prop(self):
+        class Wrong(FakeServer):
+            def __call__(self, cfg, name, *, prompt, images, size, seed, out, level=None, settings=None, log_dir=None):
+                rec = super().__call__(cfg, name, prompt=prompt, images=images, size=size, seed=seed, out=out)
+                if "001" in Path(out).name:      # frame 1 of the door: the model drew something else
+                    Image.new("RGB", tuple(size), (250, 250, 250)).save(out)
+                return rec
+        self.run_all(Wrong())
+        rec = json.loads((props.job_dir(self.cfg, 5, 2) / "record.json").read_text())
+        self.assertEqual(rec["summary"]["status"], "rejected")
+        self.assertFalse((props.out_root(self.cfg) / "scene_005" / "room_002").exists())
+        self.assertTrue((props.out_root(self.cfg) / "scene_005" / "room_001" / "frame_000@2x.png").exists())
 
     def test_copy_into_pack(self):
         self.run_all()

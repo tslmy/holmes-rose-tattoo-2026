@@ -35,13 +35,17 @@ CODE = [Path(__file__), Path(sprite_test.__file__), Path(propagate.__file__)]
 GREY = (128, 128, 128)
 SCALE = 256
 
-PROP_PROMPT = ("Photograph of the same object as in the first image, in exactly its shape, size, position, "
-               "outline and colours, on the same plain mid-grey background. It belongs in the room shown in the second "
-               "image: match that room's materials, colours and light. Real materials; keep any writing as it is.")
-PROP_CHAIN_PROMPT = ("Photograph of the same object as in the first image, in exactly its shape, size, "
-                     "position and outline, on the same plain mid-grey background. The second image shows the same object a "
-                     "moment earlier: keep exactly its materials, colours and details. It belongs in the room shown in the "
-                     "third image: match that room's light. Real materials; keep any writing as it is.")
+PROP_PROMPT = ("Photograph of the same object as in the image, in exactly its shape, size, position, outline "
+               "and colours, on the same plain mid-grey background. Real materials, soft light.")
+PROP_CHAIN_PROMPT = ("Photograph of the same object as in the first image, in exactly its shape, size, position "
+                     "and outline, on the same plain mid-grey background. The second image shows the same object a "
+                     "moment earlier: keep exactly its materials, colours and details. Real materials, soft light.")
+# Pilot (2026-11-23): with a crop of the redrawn room as a second reference the model often drew the room
+# instead of the object, and props carrying writing lost it. So no room reference (light comes from the
+# grades), props named like writing are skipped, and a redraw whose coarse look strays from the original
+# (shape_gate) leaves the prop on old art.
+SKIP_NAMES = ("BAN", "SIGN", "NEWS", "PAPER", "PAPR", "NOTE", "LETTER", "BOOK", "FORMULA", "CLOSED", "RECEIPT",
+              "RECPT", "DOC", "PLAN", "MAP", "LABEL", "CARD", "TICKET", "PEBBLE")
 
 
 def settings(cfg: Config) -> dict:
@@ -50,7 +54,21 @@ def settings(cfg: Config) -> dict:
         "backend": ps.get("backend", "remote-flux2-klein-4b"),
         "canvas": tuple(ps.get("canvas", [512, 512])),
         "seed": int(cfg.section("bakeoff").get("seed", 7)),
+        "skip_names": tuple(n.upper() for n in ps.get("skip_names", SKIP_NAMES)),
+        "max_lf_diff": float(ps.get("max_lf_diff", 45.0)),
     }
+
+
+def lf_diff(redraw: np.ndarray, inp: np.ndarray, alpha: np.ndarray, sigma: float = 6.0) -> float:
+    """Mean abs difference of heavily blurred redraw vs input inside the figure: coarse shape/colour drift."""
+    import cv2
+
+    m = alpha > 0.5
+    if not m.any():
+        return 0.0
+    a = cv2.GaussianBlur(redraw.astype(np.float32), (0, 0), sigma)
+    b = cv2.GaussianBlur(inp.astype(np.float32), (0, 0), sigma)
+    return round(float(np.abs(a - b)[m].mean()), 2)
 
 
 def out_root(cfg: Config) -> Path:
@@ -124,7 +142,10 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
             obj = _prop_object(objects, room)
             if obj is None:
                 continue
-            fp = common.fingerprint(obj, entry, backend, canvas, seed, PROP_PROMPT, PROP_CHAIN_PROMPT, *CODE)
+            if any(k in str(obj.get("name", "")).upper() for k in ps["skip_names"]):
+                continue  # carries writing: never redrawn
+            fp = common.fingerprint(obj, entry, backend, canvas, seed, PROP_PROMPT, PROP_CHAIN_PROMPT,
+                                    ps["max_lf_diff"], *CODE)
             specs.append(JobSpec(NAME, f"scene_{scene:03d}/room_{room:03d}",
                                  {"scene": scene, "room": room, "name": obj.get("name", "")}, fp,
                                  tags=["image-backend-provisional"]))
@@ -165,28 +186,10 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     px, py = int(pos.get("x", 0)), int(pos.get("y", 0))
     target.mkdir(parents=True, exist_ok=True)
     try:
-        # room.png: the redrawn room around the first frame's box, aspect-fit centered on the canvas
-        f0 = frames[0]
-        w0, h0 = int(f0.get("width", 0)), int(f0.get("height", 0))
-        if w0 <= 0 or h0 <= 0:
-            raise RuntimeError(f"scene {scene:03d} room {room:03d}: frame 0 has no size")
-        x0 = px + int(f0.get("offset_x", 0))
-        y0 = py + int(f0.get("offset_y", 0))
-        pad = max(w0, h0)
-        bw, bh = background.size
-        k = 2   # the background is 2x of the room; the box is in 1x room units
-        left = max((x0 - pad) * k, 0)
-        top = max((y0 - pad) * k, 0)
-        right = min((x0 + w0 + pad) * k, bw)
-        bottom = min((y0 + h0 + pad) * k, bh)
-        crop = background.crop((left, top, right, bottom))
-        scale = min(canvas[0] / max(crop.width, 1), canvas[1] / max(crop.height, 1))
-        rw, rh = max(1, round(crop.width * scale)), max(1, round(crop.height * scale))
-        room_img = Image.new("RGB", canvas, GREY)
-        room_img.paste(crop.resize((rw, rh), Image.LANCZOS), ((canvas[0] - rw) // 2, (canvas[1] - rh) // 2))
-        room_img.save(target / "room.png")
-
         seconds: list[float] = []
+        drifts: list[float] = []
+        dest = out_root(cfg) / f"scene_{scene:03d}" / f"room_{room:03d}"
+        shutil.rmtree(dest, ignore_errors=True)
         names: list[str] = []
         prev = None  # (canvas RGB array, redraw RGB array, alpha float array) for the chain
         for i, f in enumerate(frames):
@@ -200,7 +203,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             inp = target / f"{i:03d}_input.png"
             canvas_img.save(inp)
             if i == 0:
-                prompt, images = PROP_PROMPT, [inp, target / "room.png"]
+                prompt, images = PROP_PROMPT, [inp]
             else:
                 cur_arr = np.asarray(canvas_img)
                 warped, _ = propagate.propagate_cycle(
@@ -210,7 +213,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
                     [0], lowfreq_sigma=0.0)
                 prior = target / f"{i:03d}_prior.png"
                 Image.fromarray(np.clip(np.rint(warped[1]), 0, 255).astype(np.uint8)).save(prior)
-                prompt, images = PROP_CHAIN_PROMPT, [inp, prior, target / "room.png"]
+                prompt, images = PROP_CHAIN_PROMPT, [inp, prior]
             out = target / f"{i:03d}.png"
             rec = imagegen.generate(cfg, backend, prompt=prompt, images=list(images), size=canvas,
                                     seed=seed, out=out, log_dir=target / "logs")
@@ -219,6 +222,9 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             if redraw.size != tuple(canvas):
                 redraw = redraw.resize(tuple(canvas), Image.LANCZOS)
             rgb_arr = np.asarray(redraw)
+            drift = lf_diff(rgb_arr, np.asarray(canvas_img),
+                            _alpha_on_canvas(np.asarray(frame.getchannel("A")), placement, canvas))
+            drifts.append(drift)
             prev = (np.asarray(canvas_img), rgb_arr,
                     _alpha_on_canvas(np.asarray(frame.getchannel("A")), placement, canvas))
             # map back onto the 2x frame canvas with the original alpha (binarised, NEAREST)
@@ -232,7 +238,12 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             name = f"frame_{i:03d}@2x.png"
             Image.fromarray(rgba, "RGBA").save(dest / name)
             names.append(name)
-        summary = {"status": "ok", "frames": len(names),
+        status = "ok"
+        if drifts and max(drifts) > ps["max_lf_diff"]:
+            status = "rejected"     # the model drew something else: keep the 1996 art for the whole prop
+            shutil.rmtree(dest, ignore_errors=True)
+            names = []
+        summary = {"status": status, "frames": len(names), "lf_diff": drifts,
                    "seconds": round(sum(seconds), 2) if seconds else 0.0}
         common.write_json(target / "record.json", {
             "scene": scene, "room": room, "name": obj.get("name", ""),
