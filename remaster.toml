@@ -296,3 +296,16 @@ modes = ["chained-anchor"]   # round 2; round 1 ran independent, chained, chaine
 chain_strength = 0.45
 characters.holmes = { resource = "SVGAWALK.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, description = "Sherlock Holmes: a tall, lean man with a sharp profile, grey deerstalker cap, grey Inverness cape coat over a black frock coat and waistcoat, white shirt, black trousers and shoes." }
 characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, first_frame_seeds = 3, description = "Dr John Watson: a sturdy man with a moustache, black bowler hat, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }
+
+# Per-room prompt notes (redraw_bg.prompt_for): appended to the room's redraw prompt; they also replace the brief's
+# "practical lighting from the lamps ..." clause, which otherwise lights dead fixtures. Describe objects, not the
+# absence of light: naming candles, flames or lamps (even "unlit") makes the model draw them lit.
+# Repairs start from this level instead of QA's best near-miss (redraw_bg.repair_source): chosen by eye.
+# 8: s41 is the only seed with every lamp dark; it fails on a red armchair on the floor and added items (LMY-77).
+[bakeoff.repair_from]
+8 = "L2-clean-s41"
+
+[bakeoff.room_notes]
+8 = "This room is an abandoned ruin just after an explosion, at dusk, cold and dim. The hanging brass fixture is a bare, bent, empty frame; the lantern by the window is dark, dusty glass. The only illumination is the faint pink twilight sky through the broken wall and roof, so the interior is in deep shadow, as dark as the original. Keep the dust, rubble and broken wood everywhere; do not turn it into a tidy furnished library."
+6 = "This is the front of a building just after an explosion: the stone facade is blackened with soot and smoke stains, the arched window and the transom glass above the door are smashed to jagged holes, the door is splintered and hangs open, and broken glass and charred wood lie on the steps and pavement. The street lamp heads are cold, with clear unlit glass; the light is the flat grey, smoky light of the original. Keep it as damaged and grim as the original."
+19 = "A shabby, dim attic room in grey daylight from the one window; the walls are bare and stained, the bedside and the right-hand corner hold nothing but shadow. The single small candle on the mantel is the only flame in the room."
