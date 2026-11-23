@@ -77,6 +77,11 @@ ScummVM/SDL/XDG settings. It stops the child at the exact marker, or at a
 bounded per-attempt timeout, using event-driven stdout, not elapsed-time
 screenshots or process survival as evidence.
 
+Pass `--haze-native-fallback` to exercise the patched engine's optional
+native-rendering safety fallback in scenes 7, 8, 18, 53 and 68. This flag
+sacrifices enhanced scene art in those rooms; it does not implement hires haze.
+The selected setting is recorded in the report.
+
 `report.json` records the executable and source-save hashes, pack manifest
 hash if present, settings, selected scene IDs, completion flag, per-scene
 status, and each completed attempt's log and exit code. Check `completed` and compare
@@ -126,3 +131,34 @@ and
 Real-game negative checks also produced no marker with the opt-in variable
 absent, with scene 36's RRM omitted from an isolated game-data directory, and
 with an empty isolated save directory (scene 36 only; no user save was touched).
+
+The later all-80 run used `mods/rosetattoo-contour-candidate-20261031` with
+`--haze-native-fallback` and the combined patched engine. All 80 requested
+initial frames reached the marker; 35 SDL blit-error attempts occurred across
+21 scenes before successful retries. The binary SHA-256 was
+`066622f0907f4b75312ea26a1b8d85c8367f55a3665d5abbade2c59e6911189f`, and the
+pack manifest SHA-256 was
+`e96a33f4f01ea64b26ab94ea0dfd4b213dea8f5f76c40d44950a1db9c974e567`.
+The ignored local report is
+`validation/contour-candidate-scene-smoke-haze-safe-20261031/report.json`.
+This remains a post-load initial-frame check, not a gameplay or visual pass.
+
+## Reported unresponsive window
+
+The user later force-quit the live candidate because its window was stuck; the
+available launch log did not identify when or why it became unresponsive. A
+separate debugger run of the same copied save loaded its natural scene (no
+post-load jump), reached the scene loop and entered `Screen::update` at least
+61 times. After the same load and update count in another run, a debugger-
+injected SDL quit event was accepted and the process exited with status 0.
+Both runs used dummy video/audio and a null music driver. They do **not** test
+the macOS window, actual mouse/keyboard interaction, a long session or the
+conditions that produced the user's freeze, and no freeze fix is established.
+
+The dummy backend also failed before reaching the game with the known SDL blit
+error in separate enhanced and native-mode tests, so that startup failure is
+not unique to the sprite pack. Its cause and its relationship, if any, to the
+reported window freeze are unknown. Local debugger logs are in the ignored
+`validation/freeze-investigation-20261031/` directory. If the freeze recurs,
+capture a short stack sample of the actual stuck process before terminating it;
+do not treat a successful first frame or a dummy-backend run as a GUI pass.

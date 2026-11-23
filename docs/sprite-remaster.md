@@ -37,9 +37,8 @@ The newer renderer uses the installed palette for native indexed fallback
 pixels (including darts' separate palette). When the installed palette is
 entirely black, the presented true-color frame is blackened without discarding
 retained layers; a true-color cursor may remain visible. Intermediate fades
-and arbitrary palette effects still do not recolor cached true-color art. A
-native-only fallback is not yet safe because some text exists only in the
-hires layer; palette effects and their restoration need further engine work.
+and arbitrary palette effects still do not recolor cached true-color art.
+Those effects and their restoration need further engine work.
 
 Shared walk sprites can be palette-dependent even without an animated palette:
 their runtime colors come from the current room, whereas a single extracted
@@ -48,10 +47,13 @@ the actual installed palette against a generated projection and falls back to
 native art when none matches. It does not reconstruct arbitrary palette
 effects after the original indices have been discarded. In addition,
 scenes 7, 8, 18, 53 and 68 apply native haze/mask effects after drawing scene
-sprites; those effects require dedicated validation or a safe native fallback.
-File coverage is not evidence that these cases are visually correct. The
-`native-reference` debug view renders the original indexed scene and UI for
-side-by-side effect testing; it is a diagnostic, not enhanced haze rendering.
+sprites; the hires compositor does not faithfully reproduce them. The opt-in
+`SCUMMVM_SHERLOCK_TATTOO_HAZE_NATIVE_FALLBACK=1` instead renders these five
+rooms with their native scene and bitmap text while leaving other rooms and
+the map enhanced. It preserves the haze rather than modernizing those rooms;
+its targeted transition and UI tests are not a full playthrough. The separate
+`native-reference` debug view renders the original indexed scene and UI across
+the whole game for comparison. File coverage is not proof of visual correctness.
 
 Some shared resource names occur in both `VGS.LIB` and `WALK.LIB`, with
 different frame data in this game copy. For five affected names, the updated
@@ -148,6 +150,16 @@ python tools/audit_rosetattoo_pack.py --pack mods/modernized-new \
   --report validation/modernized-new-audit.json
 ```
 
+When assembling the chosen contour trees, first run the source-backed contour
+audit for each tree. Pass each report to the assembler as
+`--contour-audit REPORT BASELINE CANDIDATE SOURCE`, with `CANDIDATE` also
+listed as a `--sprite-dir`. The assembler revalidates the report's file hashes
+and automatically chooses the baseline for an entire resource when a frame
+changed the measured component/hole count. It rejects other audit errors.
+Keep the input trees unchanged through assembly: the audit and recheck are not
+an atomic filesystem snapshot. Threshold-crossing-only audit results are
+expected for this contour method and still require visual review.
+
 The audit compares file presence, format and dimensions with the supplied
 extraction manifests; `--verify-source` also checks the pixel hash embedded in
 newly generated PNGs. Declared resource sidecars are copied through upscaling
@@ -159,9 +171,12 @@ game: include moving characters, foreground occlusion, scripted animations,
 scrolling rooms, palette transitions, UI, inventory, map and save/load.
 The optional [scene-start smoke test](scene-start-smoke-test.md) launches each
 scene with an isolated save copy and waits for an actual rendered-frame marker.
-All 80 local rooms emitted the marker in a preliminary pilot-pack run, but this
-does not validate their natural entrances, story flags or later gameplay; repeat
-it against the finished pack.
+All 80 local rooms emitted the marker in the candidate-pack run with the haze
+safety fallback enabled. The dummy SDL backend recorded 35 failed startup
+attempts across 21 scenes before successful retries; its cause is unknown.
+The earlier candidate run without fallback rendered 79/80 scenes, and scene 19
+rendered in a separate retry. Neither run validates natural entrances, story
+flags, actual override use in every scene, or later gameplay.
 
 For a manual test with a patched `scummvm-src/scummvm` binary and a **copy**
 of a save in slot 0, for example:
@@ -172,6 +187,7 @@ SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 \
 SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 \
 SCUMMVM_SHERLOCK_TATTOO_PALETTE_SAFE_SPRITES=1 \
 SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge \
+SCUMMVM_SHERLOCK_TATTOO_HAZE_NATIVE_FALLBACK=1 \
 ./scummvm-src/scummvm --path="$PWD/scummvm" \
   --savepath="$PWD/validation/test-saves" --save-slot=0 \
   --themepath="$PWD/scummvm-src/gui/themes" \
@@ -191,6 +207,65 @@ gameplay or hotspot geometry. At 2x, some visible stair-stepping remains.
 The edge filter blends gradually between interpolated and nearest RGB near
 full opacity, avoiding a hard color switch observed in a Holmes shoe frame;
 other source-color and opacity changes can still produce visible variation.
+The optional haze fallback in this example is a correctness-first compromise:
+five rooms revert to native scene art and bitmap text until their indexed
+effects can be reproduced safely over enhanced images.
+
+## Input and rendering responsiveness
+
+The PC Rose Tattoo input path now queues mouse-button transitions and their
+positions until the game consumes them. Previously, a quick press and release
+could both be polled while an animation was drawing and disappear before the
+next input check. An isolated engine fixture reproduced that loss on the old
+build and confirmed ordered press/release delivery for both buttons on the new
+build; a separate map fixture selected an unlocked location with a quick click.
+The queue is cleared wherever the engine explicitly clears input. Other Sherlock
+games and 3DO retain their existing button handling.
+
+An opaque hires-background copy now uses the matching-format bitmap copy rather
+than a general per-pixel alpha blit. A local 1280×960 copy microbenchmark measured
+2.741 ms before versus 0.283 ms after, with identical output; that is **not** an
+in-game FPS measurement. A matched map composite was pixel-identical before
+and after. The combined build passed 461 CxxTest tests, and all 80 local scene
+starts reached their marker with the candidate pack and native haze fallback;
+33 dummy-SDL startup attempts failed before successful retries.
+These tests do not establish that every dialog, drag, cutscene or desktop input
+path is responsive; the reported GUI freeze and actual perceived FPS still need
+in-game confirmation.
+
+For the hires overhead map only, the event loop splits its existing 10 ms
+sleep around a pending frame deadline rather than always presenting at the next
+poll. The requested sleep still totals 10 ms and room animation loops retain
+their existing pacing. In a dummy-SDL map fixture, presentation rose from
+about 26.4 to 28.6 frames/second; eight controlled scrolling traversals took
+2.79–2.96 seconds before and 2.91–2.97 seconds after. These short measurements
+are noisy, do not establish exact timing equivalence, and are not desktop FPS.
+Frame-counter cadence while on the map changes toward its intended rate; GUI
+and map behavior still need real playtesting.
+The local measurements and debugger traces are retained under the ignored
+`validation/responsiveness-evidence-20261031/` directory.
+
+For this machine's assembled candidate, an isolated launch was prepared under
+`validation/contour-candidate-playtest-20261031/`. Its slot 0 was copied from
+the validation save; subsequent saves there are separate from the user's
+original saves. To launch that candidate again from the repository root:
+
+```sh
+SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES="$PWD/mods/rosetattoo-contour-candidate-20261031" \
+SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 \
+SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 \
+SCUMMVM_SHERLOCK_TATTOO_PALETTE_SAFE_SPRITES=1 \
+SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge \
+SCUMMVM_SHERLOCK_TATTOO_HAZE_NATIVE_FALLBACK=1 \
+./scummvm-src/scummvm \
+  --config="$PWD/validation/contour-candidate-playtest-20261031/scummvm.ini" \
+  --path="$PWD/scummvm" \
+  --savepath="$PWD/validation/contour-candidate-playtest-20261031/saves" \
+  --themepath="$PWD/scummvm-src/gui/themes" \
+  --extrapath="$PWD/scummvm-src/gui/themes" \
+  --gui-theme=builtin --aspect-ratio --stretch-mode=pixel-perfect \
+  --no-fullscreen --window-size=1280,960 --save-slot=0 rosetattoo
+```
 
 The existing temporal pass can stabilize high-frequency residuals across
 similar frames, but arbitrary room image frame indices are not necessarily
@@ -247,6 +322,22 @@ crossings and were flagged for review by the audit's deliberately strict
 policy. A further 3,390 shared/variant frames likewise had no RGB, support,
 or component/hole-count changes. These counts do not prove unchanged geometry,
 acceptable motion, or gameplay safety.
+
+The 32,697 staged room-foreground frames likewise had no RGB, nonzero-support,
+or measured alpha-128 component/hole-count changes. The largest relative
+per-frame alpha-area change was 4.04% in a sparse, nearly transparent frame;
+this metric alone does not establish whether small details look right.
+The local candidate assembled from all five audited trees is
+`mods/rosetattoo-contour-candidate-20261031`: 80 backgrounds, 3,640 sprite
+resources and 87,656 frames. Its post-copy SHA-256 check matched every frame,
+resource manifest and palette sidecar to the selected audit inputs, and every
+background to its assembly input. The original source trees and earlier packs
+remain untouched. A separate decoded-source-hash and sidecar audit passed all
+87,656 frames and 80 background dimensions. A fixture-driven Holmes walk
+against the assembled pack captured 75 ticks with 76/76 logged qualified
+sprite lookups; a separate 18-frame cAnim fixture ran, but did not log its
+override lookups. Neither fixture is a natural-entry playthrough. This
+candidate still needs broader visual and gameplay tests.
 
 For the 33,189 local scripted-animation frames, the same audit found no RGB
 or support changes, but one frame in `scene_044/canim_004` changed its
