@@ -246,6 +246,9 @@ canvas = [512, 512]
 min_frames = 9
 max_frames = 200
 only = ["scene_029/room_005", "scene_014/room_010", "scene_067/room_015", "scene_015/room_020", "scene_012/room_023"]
+# Recurring characters inside room animations reuse their cast sheet (by object name).
+characters = { "12WSIT" = "watson", "Wats67a1" = "watson" }
+max_colour_shift = 25
 
 [sprites.hero_walks]
 # Phase 3: every frame of the hero walk resources, one chained-anchor sequence per run (walk .SEQ data:
