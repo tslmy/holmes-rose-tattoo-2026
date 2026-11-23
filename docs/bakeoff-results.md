@@ -1,5 +1,47 @@
 # Phase 1 bake-off results
 
+## Iteration 10: paste fix, dark room 8, pack it12 (2026-11-23)
+
+- **Pasted boxes (LMY-79).** The geometry stage pasted every writing/clue object's whole bounding box back
+  from the 1996 plate with a 1-px edge, which left visible rectangles in 59 of 68 rooms (room 53's hookah,
+  58's portraits, 59's bookshelves, 18's obelisk, 6's rubble). Now:
+  - clue objects without writing are not pasted (the objects gate checks them);
+  - writing whose 1996 region has no legible text is not pasted (a clock, a globe, an exit label);
+  - pasted writing uses its static plate layer's own pixels when it has one (`pastemask.py`, delegated as
+    `p2-pastemask`), feathered 3 px.
+
+  Sheet: `work/assemble/lmy79-before-after.jpg`. Cost: some redraws had dropped a clue object that only the
+  box kept visible (32's dog statue, 39's candles on the barrel). QA now reports those, and nine rooms lost
+  their pass. Geometry and QA re-ran for every level of the 16 rooms whose pick changed, and a repair round
+  ran for the nine. That brought back 6 and 19, which then needed room notes (below).
+- **Room notes** (`[bakeoff.room_notes]`, appended to the room's prompt; they replace the brief's
+  "practical lighting from the lamps" clause). Lesson: describe objects, not the absence of light. Naming
+  candles, flames or lamps, even "unlit", makes FLUX.2 draw them lit, and an edit pass asking to put the
+  lights out made them brighter.
+  - 8 (ruin after the explosion, the user wanted every light off): seed 41 is the only seed with every lamp
+    dark. Repairs start from it (`[bakeoff.repair_from]`; repair now also skips by-eye rejects, such as
+    s23, which passes QA but is lit). L2-repair fails only a doubtful VLM "red chair removed" (a red sofa is
+    still there) and is accepted by the user (`[assemble] accepted`, LMY-77). Sheets:
+    `work/assemble/room8-dark.jpg`, `room8-repairs-dark.jpg`.
+  - 6 (the exploded building's front): its first repair lost the soot and broken glass, so it was rejected
+    by eye. With the note, 4 of 8 seeds pass with the damage kept; s47 is picked. Sheet:
+    `work/assemble/room6-notes.jpg`.
+  - 19 (attic): its first repair added a lit table lamp and oil lamp, so it was rejected by eye. With the
+    note, s41 keeps the single mantel candle. Sheet: `work/assemble/room19-notes.jpg`.
+- **Pack `generated/playable-overrides-2x-remaster-it12`**: 62 rooms redrawn (61 with geometry.json; 81
+  warped back for its tint), plus the map. Smoke test on frozen `scummvm-phase4-haze2`: 80/80 rendered,
+  no warp rejected.
+- **Baseline rooms (18):**
+
+  | Rooms | Reason |
+  | --- | --- |
+  | 2 | fails by eye |
+  | 92 | the user's decision (photographed close-up) |
+  | 4, 33, 91 | VLM gate after 8 seeds and repairs |
+  | 5, 24, 25, 54, 71 | obstacles gate after 8 seeds and repairs |
+  | 68 | too little change or an added figure; nothing to repair |
+  | 18, 20, 32, 36, 39, 44, 73 | passed only with the old box pastes; redraws drop objects, and repairs fail VLM (20: obstacles) |
+
 ## Iteration 9: engine warp and haze rooms, pack it10 (2026-11-22)
 
 - **Redraws ship in picture space (LMY-72).** `assemble` used to warp each redraw back to the 1996
