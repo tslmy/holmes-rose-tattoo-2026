@@ -1,0 +1,51 @@
+# Delegated 2026-11-23 (Phase 3, LMY-62 per-room grades). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/grades.py"]
+test = "python -m unittest tests.test_remaster_grades"
+timeout_s = 2400
+prompt = """
+Create tools/remaster/grades.py (Python, numpy + Pillow). Read the acceptance test
+tools/tests/test_remaster_grades.py first: its docstring explains the purpose and the file layout, and it
+defines every name and behaviour; do not edit it. Change no other file.
+
+1. read_palette_bin(path) -> dict[int, tuple[int, int, int]]: RT-PAL1 format = 8-byte magic b"RT-PAL1\\0",
+   then a 32-byte bit set of used indices (bit i%8 of byte i//8), then one RGB triple (3 bytes) per used
+   index in ascending index order. Raise ValueError on a wrong magic or a wrong length.
+
+2. palette_groups(source, res) -> list of dicts, one per directory
+   source/res/variants/*/palettes/*/ that has metadata.json and palette.bin (sorted by path):
+   {"md5": the directory name, "scenes": sorted metadata["source_scenes"], "colours": read_palette_bin(...),
+   "dir": str(directory)}.
+
+3. reference_group(groups, ref_dir) -> the group whose frames match the reference frames: for each group,
+   compare frame_NNN.png in the group dir with ref_dir/frame_NNN.png for every NNN present in both (RGBA, only
+   pixels opaque in both), mean absolute RGB difference; return the group with the lowest mean.
+
+4. index_weights(group) -> dict[int, int]: for every used index, how many opaque pixels (alpha > 0) of all
+   frame_*.png in the group's dir have exactly that index's colour. If two indices share one colour, give the
+   count to the lower index. Indices never seen get 0.
+
+5. fit_grade(src, dst, weights, ridge=1e-5) -> (matrix, rms): src, dst lists of RGB (0..255) pairs, weights a
+   list of floats. Solve, on values / 255, the weighted least-squares affine map dst ~ M[:, :3] @ src + M[:, 3]
+   with a ridge penalty pulling M towards the identity (rows [[1,0,0,0],[0,1,0,0],[0,0,1,0]]): minimise
+   sum_k w_k |M x_k - y_k|^2 + ridge * |M - I|^2 with x_k = [r, g, b, 1]. Normalise weights to sum 1 first.
+   (Closed form per output channel: (X^T W X + ridge I4) m = X^T W y + ridge e, e = that channel's identity
+   row.) matrix = M as a list of 3 lists of 4 floats rounded to 5 places; rms = weighted RMS error of the fit
+   in 0..255 units (with clamping of the mapped value to 0..1 before measuring), rounded to 3.
+
+6. write_grades(pack, source, reference, resources) -> report dict. For each res in resources:
+   groups = palette_groups(source, res); ref = reference_group(groups, reference / res);
+   w = index_weights(ref). For every group: pairs over indices present in both palettes, weights w[i] (use 1
+   for an index with weight 0 so every index counts a little); m, rms = fit_grade(...). For a non-reference
+   group, for each scene in its scenes whose directory pack/scene_NNN exists (NNN zero-padded to 3): read
+   pack/scene_NNN/grade.json if present (keep its other entries), set grades[res] = {"matrix": m,
+   "strength": 1.0}, set "version": 1 and "scene": NNN, write it back (indent 2). Write nothing for the
+   reference group's scenes. Report: {res: {"reference": ref md5, "groups": {md5: {"scenes": [...],
+   "rms": rms, "matrix": m, "reference": bool, "written": [scene numbers written]}}}}.
+
+7. Command line `python -m remaster.grades --pack P --source S --reference R --resources RES [RES ...]
+   [--report FILE]`: run write_grades, write the report as JSON to FILE when given, print one line per
+   resource and group (md5, scenes, rms).
+
+Module docstring: a few lines on what the grade is and the inputs/outputs. Run the acceptance test from
+tools/ with ../.venv/bin/python and fix until it passes.
+"""

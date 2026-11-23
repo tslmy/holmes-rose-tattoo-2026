@@ -1,0 +1,70 @@
+# Delegated 2026-11-22 (Phase 3, sprite bake-off). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/propagate.py"]
+test = "python -m unittest tests.test_remaster_propagate tests.test_remaster_twe"
+timeout_s = 2400
+prompt = """
+Create tools/remaster/propagate.py (Python, numpy + OpenCV `cv2` + Pillow, all already installed). Read the
+acceptance test tools/tests/test_remaster_propagate.py first: it defines every name and behaviour; do not edit
+it. Reuse `temporal_warp_error` from tools/remaster/stages/sprite_test.py (import it; do not copy it) and do
+not change sprite_test.py.
+
+Background: walk-cycle frames of a game character were each redrawn independently by an image model, so cloth
+folds and patterns change ("crawl") from frame to frame. The originals move correctly. We keep the redraws of
+some key frames and build every other frame by warping a nearby key's redraw along optical flow computed on
+the ORIGINAL frames; where that flow cannot explain the original frame, the frame keeps its own redraw.
+
+1. `hf_energy(img, alpha, sigma=2.5) -> float`: img HxWx3 uint8, alpha HxW float 0..1. Mean over pixels with
+   alpha > 0.5 (all three channels) of |f - GaussianBlur(f, sigma)|, f = img as float32,
+   cv2.GaussianBlur(f, (0, 0), sigma). Returns 0.0 if no pixel has alpha > 0.5.
+
+2. `propagate_cycle(inputs, redraws, alphas, keys, *, loop=False, residual_tol=20.0, fb_px=3.0,
+   feather_px=1.0, lowfreq_sigma=8.0) -> tuple[list[np.ndarray], dict]`
+   - inputs, redraws: lists of HxWx3 uint8 (same length n, same size); alphas: list of HxW float 0..1 (the
+     figure mask of each frame). keys: frame indices (positions in the lists). Raise ValueError if keys is
+     empty or any key is outside 0..n-1. Sort and de-duplicate keys.
+   - Key frames are returned unchanged (exact copies of redraws[k]).
+   - For a non-key frame t: prev = the nearest key before t, next = the nearest key after t. With loop=True
+     wrap around the cycle (e.g. n=8, keys [0,2,4,6]: frame 7 has prev 6, next 0); with loop=False a side with
+     no key is missing. `sources` = [prev, next] with missing ones left out (order: prev first).
+     Distance: |t - k| (cyclic when loop). The nearer source is the primary, the other the secondary; on a
+     tie the prev key is primary.
+   - For each source k: flow by cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM) on grayscale
+     (cv2.cvtColor RGB2GRAY) inputs: b = calc(gray_t, gray_k) (for each pixel x of frame t, x + b(x) is where
+     it is in frame k) and f = calc(gray_k, gray_t). Warp with cv2.remap (INTER_LINEAR, BORDER_REPLICATE)
+     using map = grid + b: warped_redraw = redraws[k] sampled at x + b, warped_input = inputs[k] at x + b,
+     warped_alpha = alphas[k] at x + b. Confidence of k at pixel x (boolean): mean over RGB of
+     |warped_input - inputs[t]| < residual_tol AND forward-backward error |b(x) + f(x + b(x))| (L1 of both
+     components, f sampled with cv2.remap at x + b) < fb_px AND warped_alpha > 0.5 AND alphas[t] > 0.5.
+   - Combine: start from a float32 copy of redraws[t]; pixels where the primary is confident take the
+     primary's warped redraw; else where the secondary is confident take the secondary's; the rest keep
+     redraws[t] and are not confident. Never average two keys.
+   - Feathered mask: c = confident OR (alphas[t] <= 0.5) (outside the figure counts as confident so the figure
+     edge is not eaten), erode c with a square kernel of size 2*ceil(2*feather_px)+1, convert to float, then
+     cv2.GaussianBlur with sigma feather_px, then multiply by (alphas[t] > 0.5). Call it m (0..1).
+   - Low-frequency correction (only when lowfreq_sigma > 0): w = combined warped image (float32);
+     w = w + GaussianBlur(redraws[t], lowfreq_sigma) - GaussianBlur(w, lowfreq_sigma) (both float32), so broad
+     colour and shading follow the frame's own redraw and only the detail comes from the key.
+   - Output frame = m * w + (1 - m) * redraws[t], rounded and clipped to uint8. Pixels with alphas[t] <= 0.5
+     are exactly redraws[t] (m is 0 there).
+   - info = {"frames": [one dict per frame in order: {"index": t, "key": bool, "sources": [..] ([] for keys),
+     "coverage": fraction of pixels with alphas[t] > 0.5 where m > 0.5 (1.0 for keys; 0.0 if no figure)}]}.
+   - Deterministic: no randomness.
+
+3. Command line, `python -m remaster.propagate` (run from tools/; guard with if __name__ == "__main__"):
+   --frames-dir DIR --out OUT --indices I [I ...] --keys K [K ...] [--loop] [--residual-tol] [--fb-px]
+   [--feather-px] [--lowfreq-sigma]. DIR holds, per index i (3-digit zero-padded, e.g. 024): `024_input.png`
+   (the original frame on grey, RGB), `024.png` (its redraw, RGB) and `024_rgba.png` (the redraw cut out;
+   only its alpha channel is used: alpha = channel / 255). Keys are given as indices (values from --indices),
+   map them to positions. Run propagate_cycle, then write to OUT (created if missing): `024.png` (RGB result),
+   `024_rgba.png` (RGBA: result RGB + the unchanged alpha channel of DIR/024_rgba.png) and `record.json`:
+   {"indices": [...], "keys": [...], "loop": bool, "settings": {residual_tol, fb_px, feather_px,
+   lowfreq_sigma}, "twe_floor": e_hf of temporal_warp_error(inputs, alphas, flow_frames=inputs, loop=loop),
+   "twe_independent": same on redraws, "twe_propagated": same on the results (all with flow_frames=inputs),
+   "twe_ratio_independent": twe_independent / twe_floor, "twe_ratio_propagated": twe_propagated / twe_floor
+   (round ratios to 3 places, e_hf values as returned), "sharpness_ratio": mean over non-key frames of
+   hf_energy(result) / hf_energy(redraw) (round 3; 1.0 if no non-key frame), "coverage_mean": mean coverage of
+   non-key frames (round 3), "seconds": wall time (round 2), "frames": info["frames"]}. Print one summary line.
+   Inputs/redraws are read with Pillow .convert("RGB") into uint8 arrays.
+
+4. Module docstring: what it does and the command line, in a few lines. Keep the code plain and short.
+"""

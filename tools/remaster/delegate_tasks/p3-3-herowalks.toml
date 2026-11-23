@@ -1,0 +1,54 @@
+# Delegated 2026-11-22 (Phase 3, hero walk sheets). Spec and acceptance test by Opus; implementation by OpenCode.
+# A NEW module (the p3-2 lesson: edits inside a long existing module timed out; new files did not).
+files = ["tools/remaster/stages/hero_walks.py"]
+test = "python -m unittest tests.test_remaster_herowalks"
+timeout_s = 2400
+prompt = """
+Create tools/remaster/stages/hero_walks.py (Python), a new pipeline stage. Read the acceptance test
+tools/tests/test_remaster_herowalks.py first: it defines every name and behaviour; do not edit it. Read
+tools/remaster/stages/sprite_test.py for `settings`, `job_dir`, `fit_canvas` and `run_test` (you call them; do
+not change that file) and tools/remaster/stages/common.py for the helpers named below. Change no other file
+(the stage registry is updated by the reviewer).
+
+Module layout (follow sprite_test.py's style): `from .. import imagegen`, `from ..config import Config`,
+`from ..jobs import JobSpec`, `from . import baseline, common, sprite_test`. Call sprite_test.run_test and
+imagegen.availability through those module names so tests can patch them.
+
+1. NAME = "hero-walks"; SUMMARY = one line; CODE = [Path(__file__), Path(sprite_test.__file__)].
+2. Config: hw = cfg.section("sprites").get("hero_walks", {}). Characters: hw["characters"] (names of entries
+   in sprite_test.settings(cfg)["characters"], each with "resource", "description", optional "frame_size").
+   Backend: hw.get("backend", "remote-flux2-klein-4b"). Cycles: hw["cycles"], a list of [first, last, loop]
+   (inclusive frame numbers, loop a bool). Seed: int(cfg.section("bakeoff").get("seed", 7)).
+3. out_root(cfg) -> cfg.work / "hero-walks". job_dir(cfg, character, key) -> out_root / "jobs" / character / key,
+   key = f"{first:03d}-{last:03d}".
+4. plan(cfg, args) -> one JobSpec per (character, cycle), in config order: JobSpec(NAME, f"{character}/{key}",
+   {"character": c, "first": first, "last": last, "loop": loop}, fingerprint, after=[f"sprite-test:{c}/{backend}"],
+   tags=["image-backend-provisional"]). fingerprint = common.fingerprint(character spec, backend,
+   imagegen.backend(cfg, backend) (call it inside a try/except and use None on error), seed, first, last, loop,
+   *CODE). `args` is unused.
+5. run_job(cfg, params, fingerprint) -> summary dict:
+   - target = job_dir(...); if common.up_to_date(target, fingerprint): return the "summary" of
+     target/record.json (do not call run_test).
+   - spec = dict(character spec, walk=list(range(first, last + 1)), loop=loop).
+   - tmp = common.scratch_dir(cfg, f"hero-{character}-{key}"); record = sprite_test.run_test(cfg, spec, backend,
+     seed, tmp, mode="chained-anchor", character=character).
+   - Map every frame back to the sprite canvas: res = spec["resource"].lower().replace(".", "_");
+     base = baseline.out_root(cfg) / "sprites" / res / f"frame_{i:03d}.png" (RGBA, the 2x frame);
+     size = tuple(spec.get("frame_size", [384, 768])); _, (x, y, fw, fh) = sprite_test.fit_canvas(base, size);
+     crop tmp/frames/{i:03d}_rgba.png to (x, y, x + fw, y + fh) and resize with Image.LANCZOS to base.size;
+     save as RGBA to out_root(cfg) / res / f"frame_{i:03d}@2x.png" (create dirs; overwrite).
+   - Write target via a scratch dir and common.install_dir (as sprite_test.run_job does): record.json =
+     {"character", "resource": spec["resource"], "first", "last", "loop", "frames": [the file names written, in
+     order], "summary": record["summary"]}, with common.write_json and common.write_stamp(dir, fingerprint,
+     character=..., cycle=key). Return record["summary"]. Remove scratch dirs on failure (shutil.rmtree).
+6. build_candidate_pack(cfg, src, dst, *, characters=None) -> int: raise FileExistsError if dst exists.
+   Copy the whole src pack to dst with APFS clones: subprocess.run(["cp", "-cR", str(src), str(dst)]) and, if
+   that fails, shutil.copytree(src, dst). For each character (default: hw["characters"]) take its resource's
+   res dir under out_root(cfg); for every frame_*@2x.png there: delete dst/sprites/<res>/<name> if it exists
+   (it may be a clone) and copy the new file in (shutil.copy2). Update dst/manifest.json: add
+   "base_pack": str(src) and "hero_walks": {resource: frames copied}. Return the total frames copied.
+7. A short module docstring: what the stage does, the outputs, and that cycles come from the walk .SEQ data
+   (five 12-frame walk loops 0-59, five 7-frame stop runs 60-94 for SVGAWALK and WATSON).
+
+Run the acceptance test from tools/ with ../.venv/bin/python and fix until it passes.
+"""

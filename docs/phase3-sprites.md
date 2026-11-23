@@ -1,0 +1,397 @@
+# Phase 3: Sprites
+
+Results and decisions for Phase 3 (Linear milestone "Phase 3: Sprites"). The plan is the Linear document
+"Remaster plan"; this file holds the numbers. Earlier sprite work: `bakeoff-results.md` ("Sprite test",
+Phase 1b item 8), `pack-archive.md` (August `sprites-lifelike*`, October SR/contour trees), and the research
+notes `sprite-consistency-research.md` and `face-detail-research.md` in the coordinator's session notes.
+
+## Starting point (2026-11-22)
+
+- **Pack:** `generated/playable-overrides-2x-remaster-it9` (Phase 2, 65 of 80 rooms redrawn). Shared and walk
+  sprites come from `enhanced/sprites-temporal` (184 resources, one palette projection each); room objects
+  and cAnims from `work/assemble/backgrounds` (37,493 frames under `sprites/scene_NNN/`).
+- **Characters** are the de-dithered SR sprites (LMY-42, provisional default `sr-baseline`).
+- **Phase 1 sprite test** (Holmes and Watson, frames 24-31, cast sheet passed in `images`): pose IoU
+  0.90-0.93, identity steady by eye, but texture crawl (temporal warp error, high-pass) is 2.8-3.2x the SR
+  floor (Phase 1b measured 3.3-4.0 with the loop pair), against a gate of 1.5.
+
+## Walk data
+
+Each hero has a `.SEQ` file in `walk.lib` (parsed by `WalkSequence::load`: 9-byte VGS name, flip byte,
+uint16 length, 4 skipped bytes, then frame bytes; 1-based frames, `196` means "range from the previous
+number to the next", `0` ends a run, `129`/`130` are control codes). `SVGAWALK.SEQ` and `WATSON.SEQ` have the
+same layout, 28 sequences:
+
+| Sequences | Frames (0-based) | What |
+| --- | --- | --- |
+| 0-4 | 0-11, 12-23, 24-35, 36-47, 48-59 | five walk loops of 12 frames; 5-7 are 3-1 mirrored |
+| 8-12 | 60-66, 67-73, 74-80, 81-87, 88-94 | five stop runs (6 frames + a held stand frame); 13-15 mirrored |
+| 16-27 | other resources (`TUPRIGHT`, `TRIGHT`, `TDOWNRG`; Watson `TW*`) | turns and talk poses |
+
+So each hero needs 95 frames redrawn in `SVGAWALK`/`WATSON` (10 cycles), plus the turn/talk resources. The
+Phase 1 frames 24-31 are two-thirds of walk loop 2 (24-35), which loops 35 -> 24 in game.
+
+## Research (LMY-21)
+
+What exists, and whether it fits a 1996 walk cycle redrawn photoreal at ~370 px tall, frame by frame:
+
+| Family | Examples | Runs where | Fit |
+| --- | --- | --- | --- |
+| Identity-conditioned edit (current) | FLUX.2 klein 4B/9B with `images` = [frame, cast] | image server (mflux) | Pose and identity hold; texture crawls 3x floor. The base route. |
+| Joint/grid generation | 4x2 sheet of frames in one edit; [CharacterSheet](https://huggingface.co/smgll/CharacterSheet) (klein 9B, 3-4 views) | server | Steadier identity, worse pose; no temporal gain measured (research note). |
+| Sprite-sheet LoRAs | [LPC four-direction walk, klein 9B base](https://huggingface.co/Baragi-AI/LPC-FourDirection-Walk-Flux-Klein-9B) (propagates one dressed frame to 7, rank 16, little data), [Mystic07 sprite sheet](https://huggingface.co/Mystic07/flux-lora-spritesheet), [pixel 4-walk klein 4B base](https://huggingface.co/svntax-dev/pixel_spritesheet_4walk_small_lora_v1), [2x2 object angles klein 4B](https://huggingface.co/xocialize/spritesheet-FLUX.2-klein-4B-lora) | needs a LoRA field on the server; mflux loads LoRAs | All pixel-art/LPC, trained on the base (not distilled) models, at 512-1024 sheet sizes. None is photoreal. The LPC "propagate one frame's appearance to the others" task is the right idea; it would need our own training data. |
+| Pose transfer on an edit model | [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) (better identity preservation) + [AnyPose](https://huggingface.co/lilylilith/AnyPose) LoRA (pose from a reference image) | mflux has Qwen edit (`mlx-community/qwen-image-edit-2511-8bit`); not on the server | Our pose already comes from the frame itself, so a pose LoRA adds little. 2511 is a candidate backend for identity; ~20 GB at 8 bit. |
+| Video character animation | [Wan2.2-Animate-14B](https://huggingface.co/Wan-AI/Wan2.2-Animate-14B) (Apache-2.0): reference image + driving video -> animated character; LTX-2 IC-LoRA; Wan VACE | CUDA only; no MLX port found ([mlx-video](https://github.com/Blaizzy/mlx-video) has no V2V/pose control) | Conceptually the best fit (cast sheet as reference, the original cycle as driving video, cloth carried through time), but 10 fps big-step walk cycles are off its training distribution and no host here can run it. Deferred until a CUDA host exists. |
+| Per-character LoRA | klein 4B base, `mflux-train` (Apple Silicon) | this Mac or server, hours per character | Fixes costume identity, not crawl. After a consistent pipeline exists, to train on its output. |
+| Flow propagation (EbSynth-style) | keyframes + optical flow on the originals | CPU on this Mac | Tested below. |
+
+Licences: klein 4B Apache-2.0 (preferred); klein 9B and FLUX 3 Klein non-commercial; Wan 2.2 Apache-2.0;
+Qwen-Image-Edit Apache-2.0. LoRA licences vary per author (check before use).
+
+## Bake-off pilot: keyframe + flow propagation (CPU, 0 server images)
+
+On the existing Phase 1 redraws of frames 24-31, keys 24/26/28/30, flow (OpenCV DIS) on the de-dithered
+inputs, a confidence mask from the photometric residual of the warped input and forward-backward
+consistency, nearest key wins, low frequencies from the frame's own redraw. A throwaway reference
+implementation written to check the acceptance test (`tools/tests/test_remaster_propagate.py`); the real
+module is delegated (`p3-1-propagate`). Ratio = high-pass temporal warp error / SR floor, no loop pair:
+
+| Character, backend | independent | propagated (tol 12, fb 1.5) | coverage | propagated (tol 40, fb 8) | coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Holmes 4B | 3.19 | 2.81 | 0.08 | 1.71 | 0.64 |
+| Holmes 9B | 2.84 | 2.50 | 0.08 | | |
+| Watson 4B | 3.00 | 2.43 | 0.17 | | |
+| Watson 9B | 2.99 | 2.52 | 0.18 | | |
+
+- With the strict mask only 8-20% of in-between pixels are propagated (legs and coat edges fail the flow
+  check), so crawl drops only ~15%.
+- With every pixel propagated, the ratio is still 1.72, and the in-betweens tear (broken coat edges where
+  the flow is wrong). The floor is not reachable this way because **the keys themselves differ**: each
+  in-between matches its source key but jumps to the next key.
+- Sharpness is kept (0.96-0.99 of the independent redraw).
+
+**Conclusion:** propagation is a building block, not the answer. The keys must be consistent with each
+other. Next candidates (need the server, so they wait for disk):
+
+1. **Chained edit:** redraw frame t with `images` = [original frame t, the previous redraw warped onto t,
+   cast sheet], prompt to keep the fabric and folds of the second image. Walk the loop in order; close the
+   loop by also checking 35 -> 24.
+2. **Warped prior + low strength:** img2img (`strength` ~0.45, the server field exists) on the warped
+   previous redraw, so the model only repairs disocclusions.
+3. **Propagation + low-strength cleanup** of the in-betweens.
+4. **Grid sheet** of a whole loop with a cast cell (research note: identity steadier, pose worse).
+
+Each is scored on full 12-frame loops with the loop pair, pose IoU, sharpness and identity drift.
+
+## Contour folders (LMY-56)
+
+`mods/rosetattoo-contour-candidate-20261031` and `enhanced/*-contour-staging-20261031` are **not needed by
+Phase 3**. Nothing reads them (no tool, config or engine path); Phase 3 cuts alpha from the redrawn art; the
+sprite fallback is the SR baseline (`enhanced/sprites`, `enhanced/sprites-temporal`, the kept
+`*-remaster-20261031` trees), and the staging trees are a deterministic alpha-only pass over those
+(`refine_rosetattoo_sprite_alpha.py --method scale4-box --radius 0.35 --thin-guard --preserve-support`), so
+they can be rebuilt. Keep `palette-walk-remaster-20261031` and the other `*-remaster-20261031` baselines.
+
+## Disk
+
+2026-11-22 16:00: 8.4 GB free; the runner's floor is 15 GB, so no runner job (delegate included) starts
+until the Time Machine local snapshot is deleted (LMY-56).
+
+## Static cut-outs audit (LMY-58)
+
+Phase 2's assemble stage already cuts room objects out of the redrawn plate (`room_sprites`) and re-bases
+background-like animated objects and every cAnim's background (`ambience_sprites`, `canim_sprites`). Room
+image resources per category, from `work/extract/room-sprites/*/metadata.json` against the override
+directories in `work/assemble/backgrounds/scene_NNN/` (2026-11-22):
+
+| Rooms | Override written | 1 frame | 2-8 frames | 9+ frames | Frames |
+| --- | --- | ---: | ---: | ---: | ---: |
+| redrawn (65) | yes | 590 | 182 | 47 | 3,095 |
+| redrawn (65) | **no (1996 art)** | **376** | **71** | **425** | **22,495** |
+| baseline (15) | yes | 149 | 30 | 42 | 1,209 |
+| baseline (15) | no | 109 | 19 | 135 | 5,898 |
+
+- The 425 long resources in redrawn rooms are character animations (`01VPITCH`, `06COP`, `13NURSE`,
+  `13MATRON`, ...): people, plus a few animals (`01PIGEON`, `01CAT1`). They go to the NPC task (LMY-60),
+  with the same route as the heroes.
+- The 447 one- to eight-frame resources are props of other story states (papers, notes, a sword, open
+  doors, bodies) that are cut-out sprites rather than patches of the room, so Phase 2 kept them as old art.
+  They need a prop redraw: a single edit per frame on grey, conditioned on the room's redraw for light and
+  material, alpha cut from the original mask. Tracked as a follow-up of LMY-58. Bodies (`15FDEAD`,
+  `15MDEAD`) are people and go with the NPCs.
+- Full list (scene, resource directory, name, frame count): `work/phase3/cutout-audit.txt` (not tracked).
+
+## Delegation
+
+| Task | Result |
+| --- | --- |
+| `p3-1-propagate` (`remaster/propagate.py`) | OpenCode on qwen3.8-27b: passed on attempt 1 in 340 s. Review changed one line: the `sprite_test` import moved into the CLI function to avoid an import cycle once `sprite_test` imports `propagate`. |
+| `p3-2-chained` (modes in `stages/sprite_test.py`) | **Local model failed**: three attempts each hit the 3,000 s timeout with no edit saved to the file (OpenCode logged ~500 tool processes; the LLM endpoint answered normally afterwards). Likely cause: an edit task inside a 320-line existing module with many exact-string anchors. Implemented by Opus against the same acceptance test. Next time: split such changes into smaller tasks or add new functions in a new module. |
+
+## Bake-off round 1: chained edits (2026-11-22)
+
+Holmes and Watson, walk loop 24-35 with the loop pair 35 -> 24, `remote-flux2-klein-4b`, seed 7, one cast
+sheet per character shared by all modes. Ratio = high-pass temporal warp error / SR floor (gate 1.5).
+Records: `work/sprite-test/<character>/remote-flux2-klein-4b[-chained|-chained-strength]/` (Phase 1's
+8-frame records were copied to `...-phase1`).
+
+| Character | Mode | Crawl ratio | Flicker | Pose IoU min | Drift excess | Cos to cast | s/image |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Holmes | independent | 3.30 | 1.03 | 0.90 | 0.074 | 0.70 | 7.8 |
+| Holmes | **chained** | **2.41** | 0.94 | **0.93** | -0.018 | 0.71 | 8.5 |
+| Holmes | chained-strength | 3.99 | 1.25 | 0.88 | 0.289 | 0.65 | 3.8 |
+| Watson | independent | 4.06 | 1.00 | 0.88 | -0.060 | 0.73 | 7.7 |
+| Watson | **chained** | **2.87** | 0.95 | 0.89 | -0.014 | 0.71 | 9.1 |
+| Watson | chained-strength | 4.37 | 1.10 | 0.85 | 0.110 | 0.70 | 3.1 |
+
+- **Chained is the best mode:** 27-29% less crawl than independent, with equal or better pose and identity.
+  By eye, Holmes is one man in one coat across the loop. Nothing passes the 1.5 gate yet.
+- **Watson's scarf drifts along the chain:** orange/blue stripes fade to the 1996 beige by frames 33-35. Each
+  step copies the prior a little imperfectly, and where the warp is untrusted the prior shows the original
+  frame's colours. The loop seam (35 -> 24) then jumps.
+- **chained-strength is worse:** the server refuses `strength` together with reference images, so this mode
+  is img2img on the prior alone, without the cast sheet; identity drifts (drift excess 0.11-0.29).
+- Cost: about 100 s per 12-frame loop.
+
+Next round: chained with an **anchor** (frame 24's redraw warped onto each frame, plus the cast sheet) to stop
+the drift and close the loop; and a prior that fills untrusted areas from the previous redraw rather than the
+original frame.
+
+## Bake-off round 2: anchor and loop closure (2026-11-22)
+
+`chained-anchor`: each later frame also sees the first frame's redraw warped onto it (where that warp is
+untrusted, the chained prior), to stop colours drifting along the chain and to close the loop (35 -> 24).
+
+| Character | Variant | Crawl ratio | Pose IoU min | Drift excess | Extra figure max |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Holmes | 4 images: frame, prior, anchor, cast | 2.14 | 0.94 | 0.038 | **0.166** |
+| Watson | 4 images | 2.56 | 0.89 | -0.013 | **0.152** |
+| Holmes | **3 images: frame, anchor (prior inside), cast** | 2.48 | 0.93 | -0.024 | 0.006 |
+| Watson | **3 images** | 2.90 | 0.89 | -0.020 | 0.014 |
+
+- **Four reference images make the model draw a second, smaller copy of the character** beside the first in
+  half the frames. The scores did not catch it, so there is a new gate: `extra_figure` = share of canvas
+  pixels away from the original silhouette (dilated 15 px) that are not background grey. Clean frames score
+  at most 0.015, doubled ones 0.10-0.17; threshold `sprite_max_extra_figure` = 0.05.
+- **Three images fix the drift.** Watson keeps the orange/blue scarf through frame 35, where plain chained
+  faded to beige, and the last frame matches the first. Crawl per pair is the same as plain chained
+  (the metric does not see slow drift), so the gain shows by eye, not in the ratio.
+- Chosen route for the hero walk sheets: **chained-anchor, three images**. The 4-image run is kept as
+  `...-chained-anchor4`.
+
+## Sprite iteration 1: candidate pack with redrawn hero walks (2026-11-22)
+
+`hero-walks` stage (`tools/remaster/stages/hero_walks.py`, delegated): every frame of `SVGAWALK.VGS` and
+`WATSON.VGS` (95 each), one chained-anchor sequence per walk loop or stop run (20 sequences, 190 server
+images plus the shared cast sheets), mapped back onto the 2x sprite canvas (same size as the baseline, so hit
+boxes are unchanged). Frames: `work/hero-walks/<resource>/`; per-cycle records: `work/hero-walks/jobs/`.
+
+**Candidate pack: `generated/playable-overrides-2x-sprites-p3c1`** = it9 (APFS clone) + the 190 frames +
+`sprites/{svgawalk_vgs,watson_vgs}/frames.json` (Phase 4 sidecar v1: origin [0,0], alpha "own",
+graded true, so the palette-safe renderer draws them in every room; no `grade.json` yet, so they draw
+ungraded). This is the LMY-71 provisional default: a pack to judge by eye; the shipped default stays it9.
+
+| Check | Result |
+| --- | --- |
+| Sidecar validator (`python -m remaster.sidecars <pack>`) | clean |
+| Scene-start smoke, all 80 scenes, Phase 4 frozen engine `work/engine/p4-tests/frozen/scummvm-phase4-quy` | 80/80 rendered (`work/smoke/p3c1-parent/all`) |
+| Walk play-test, rooms 1 and 26 (`tools/playtest_scripts/p3_hero_walk.txt`, `--env SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SETUP=1`), candidate vs it9 | heroes walk with the new frames in both rooms; dumps in `work/playtest/p3c1/` |
+
+Crawl per cycle (ratio to SR floor; gate 1.5, none pass):
+
+| Cycle (frames) | Holmes | Watson |
+| --- | ---: | ---: |
+| walk 0-11 (front) | 5.13 | 7.97 |
+| walk 12-23 | 4.26 | 3.01 |
+| walk 24-35 | 2.48 | 2.90 |
+| walk 36-47 | 2.30 | 2.75 |
+| walk 48-59 | 2.87 | 3.10 |
+| stop 60-66 | 5.31 | 10.31 |
+| stop 67-73 | 3.97 | 7.72 |
+| stop 74-80 | 2.09 | 5.22 |
+| stop 81-87 | 2.44 | 3.52 |
+| stop 88-94 | 2.40 | 3.46 |
+
+- Stop runs move little, so their floor is small and the ratio inflates; by eye they are steady.
+- **By eye:** Holmes is one actor in one coat across all 95 frames; in game both heroes now match the photoreal
+  rooms (room 26: Watson's striped scarf and Holmes's cape read as cloth), where it9 shows upscaled pixel art.
+- **Known defect, Watson's scarf across cycles:** orange/blue in some cycles, plain beige in others (walk
+  36-47, stops 60-66 and 88-94). Inside a cycle the anchor holds it; the first frame of each cycle is a fresh
+  edit that sometimes follows the 1996 beige instead of the cast sheet, so the colour changes when he turns.
+  Fix next: pick each cycle's first frame from a few seeds by colour agreement with the cast sheet's scarf,
+  or recolour the input's scarf before the edit.
+- One extra-figure value above the gate (Watson stop 74-80, 0.073): check those frames by eye before
+  shipping.
+
+## Sprite iteration 2: Watson's scarf, candidate pack on it10 (2026-11-22)
+
+**Correction to iteration 1:** the contact sheet alternated new and baseline rows, and I read baseline rows as
+new frames. Watson's new scarf is orange/blue in most cycles, stop runs included; it went beige only in walk
+36-47 and partly in 50-54.
+
+- `remaster.colormatch.cast_agreement`: the share of the cast sheet's saturated hue x saturation bins that
+  a redraw also has, each bin counting equally (so thin blue stripes weigh as much as the brown suit). A
+  mass-weighted version did not separate beige from striped scarves.
+- `first_frame_seeds = N` (character spec): the chained modes take the best of N seeds for a sequence's
+  first frame and retry a later frame with other seeds when it falls below 85% of the first frame's
+  agreement.
+- **It backfires on back views:** on Watson's walk-away cycle (12-23) it chose a seed that shows him facing the
+  camera, because that shows the scarf; the silhouette barely changes, so pose IoU does not catch it. So
+  `hero-walks` applies it only to `colour_pick_cycles` = 36-47 and 48-59.
+- Watson run with the pick on all cycles kept as `work/hero-walks/watson_vgs-iter2all`; iteration 1 as
+  `watson_vgs-iter1`. The working set `watson_vgs` = iteration 1 except cycles 36-47 and 48-59 from
+  iteration 2 (agreement of frame 36: 0.62 -> 0.94; scarf striped through both cycles by eye).
+
+**Candidate pack 2: `generated/playable-overrides-2x-sprites-p3c2`** = it10 (68 redrawn rooms, 67 with
+`geometry.json`) + 190 hero frames + `frames.json` (sidecar v1, alpha own, graded true). Working pack per
+LMY-71's default; the accept decision stays queued.
+
+| Check | Result |
+| --- | --- |
+| Sidecar validator | clean |
+| Smoke, all 80 scenes, `work/engine/p4-tests/frozen/scummvm-phase4-haze2` | 80/80 (`work/smoke/p3c2-parent/all`) |
+| Walk play-tests rooms 1 and 26 | heroes walk with the new frames; room 26's script stops at its last `waitidle` (same with it9: a script issue) |
+
+Server images this iteration: ~125 (Watson's 10 cycles with extra seeds).
+
+## Sprite iteration 3: per-room grades (LMY-62, 2026-11-23)
+
+**Watson stop run 74-80 by eye:** no second figure. `extra_figure` reached 0.054-0.074 because the redrawn
+scarf hangs further forward than the 1996 silhouette. Frames 77-78 have small dark cut-out leftovers beside
+the legs (alpha); a cleanup item, not a gate failure. For Watson the gate threshold could reasonably be
+raised to 0.08, or the check made to ignore pixels connected to the figure; left at 0.05 for now.
+
+**`remaster.grades`** (delegated, `p3-4-grades`, passed on attempt 1 in 809 s): for each hero resource, the
+palette-qualified walk extraction (`extracted/palette-walk-all-terra-20261031`) has 10 palette projections
+over the 80 rooms. The reference projection is the one matching `extracted/sprites/<res>` (the palette
+the masters were drawn from: rooms 1, 30, 41, 73). Per projection, a 3x4 matrix on sRGB 0..1 is fitted from
+the pairs (reference RGB, room RGB) of every used index, weighted by how many sprite pixels use the index,
+with a tiny ridge towards identity; written as Phase 4 `scene_NNN/grade.json`. Review changes: weights
+normalised and ridge set to 1e-5 (the delegate's 1e-4 on raw pixel counts did nothing; 1e-3 on normalised
+weights biased real fits), plus a guard that skips fits with rms > 10 or a diagonal below 0.3.
+
+| Projection (rooms) | Holmes rms | Watson rms | Note |
+| --- | ---: | ---: | --- |
+| 53 rooms (2-17, 19, ...) | 0.95 | 0.73 | near identity |
+| 71, 81, 92-98 | 1.39 | 1.87 | |
+| 20, 29, 35, 38, 57 | 0.68 | 0.52 | |
+| 26 | 3.93 | 3.01 | Holmes green x1.19, blue x0.79 |
+| 43, 45 | 4.28 | 8.93 | strongest: red gain 1.23 / 1.47 |
+| 18, 68; 54, 69; 53 | 1.3-2.2 | 1.3-1.7 | |
+| 91 | 59.5 | 62.2 | **skipped**: not a colour shift (a scrambled projection); ungraded |
+| 1, 30, 41, 73 | 0 | 0 | reference; no grade written |
+
+Most rooms change the walk sprites' colours only slightly: the 1996 palettes kept sprite indices nearly
+constant, so the grade is mostly a light trim. Full report: `work/phase3/grades-p3c3.json`.
+
+**Candidate pack 3: `generated/playable-overrides-2x-sprites-p3c3`** = candidate 2 + `grade.json` in 75
+rooms. Sidecar validator clean; smoke 80/80 on `scummvm-phase4-haze2`.
+
+**The grades are applied, and they are subtle.** My first check counted pixels changing by more than 6/255 and
+found none; Phase 4 measured room 26: 23,750 hero pixels change, by at most 6/255. A strong test matrix
+visibly reddens Holmes, and keys match case-insensitively (`work/engine/p4-tests/runs/g-*`). Each row of a
+fitted matrix sums to about 0.98 with an offset near 0.01, so the dark, desaturated coats barely move. That
+is a faithful result: the 1996 palettes recoloured the walk sprites very little from room to room.
+
+**Consequence:** palette-derived grades cannot make the photoreal heroes take on each room's light (plan
+decision 7's intent). That needs a grade measured from the *redrawn* room: for example the colour statistics
+of the redrawn plate along the walk zones against the neutral studio grey of the masters, fitted to a matrix
+with a strength cap. Follow-up issue filed; the palette grades stay in the pack as the baseline.
+
+## Sprite iteration 4: frozen texture objects (LMY-75, 2026-11-23)
+
+`remaster.freeze_objects` (written by Opus: shorter than its spec would be) replaces every frame of a named
+animated room object with the pack's redrawn background under the object's box, keeping the frame's alpha.
+Applied to room 18's `18WTR01`, `18WTR02`, `18FOAM01-03` (10 frames each) and room 53's `53HOOKA` in
+**candidate pack 4: `generated/playable-overrides-2x-sprites-p3c4`** (= candidate 3 + these frames).
+
+- **Room 18: fixed.** The band of 1996 dithered water across the bottom steps is gone; the redrawn quay and
+  water show. The water no longer animates; animating the redraw (flow transfer from the original frames)
+  is later work.
+- **Room 53: not a sprite problem.** The translucent rectangle around the hookah is baked into the background:
+  Phase 4 traced it to the geometry stage pasting the hookah layer back with partial alpha over its whole box
+  (`work/geometry/scene_053/.../L2-clean-s47/final.png`; the redraw itself is clean). Handed to Phase 2;
+  the frozen `53HOOKA` frame is correct and stays.
+- Checks: rooms 18 and 53 render (scene-start smoke on haze2); dumps in `work/playtest/lmy75/`.
+
+## Sprite iteration 5: story-state props (LMY-67, 2026-11-23)
+
+`props` stage (`tools/remaster/stages/props.py`, delegated: `p3-5-props`, 1,810 s, attempt 1; review fixed the
+room crop's 1x/2x scale). Scope: room images of 1-8 frames placed by an `active_bg_shape` or `hidden`
+object (hidden = later story states), unscaled, without an assemble override, in redrawn rooms.
+
+**Pilot 1 (10 jobs) failed in two ways:** with a crop of the redrawn room as a second reference, the model often
+drew the room instead of the object (banners, the "Closed" shutter, small props came back as kiosk or brick
+wall), and props carrying writing lost it (the newspaper headline banners). Changes: no room reference
+(light comes from the grades); props named like writing are skipped (`SKIP_NAMES`: BAN, SIGN, NEWS, PAPER,
+NOTE, BOOK, FORMULA, CLOSED, RECEIPT, DOC, MAP, LABEL, CARD, ...); and a **drift gate**: if the blurred
+redraw differs from the blurred original inside the figure by more than 45 (mean abs, 0-255) on any frame,
+the whole prop stays on old art. Pilot 2 (15 jobs): faithful redraws (cat, door, wardrobe, chest of drawers,
+panels, bedspread, clothes), 4 rejected.
+
+**Full run:** 435 props planned, **339 redrawn (534 frames in the pack), 96 rejected** by the drift gate (they keep
+1996 art), about 1,100 server images. Props skipped for writing are not counted.
+
+**Candidate pack 5: `generated/playable-overrides-2x-sprites-p3c5`** = candidate 4 + the prop frames. Sidecar
+validator clean; smoke 80/80 on haze2. In game: rooms 29 (the small red-coated figure, the ducks) and 23 (the
+table cushion) show the redrawn props (dumps `work/playtest/p3c5/`); rooms 1 and 3 showed no change in their
+start frames (their redrawn props belong to other story states).
+
+Known limits: the original 1x alpha (binarised, nearest 2x) gives stair-stepped edges on large props (the
+room 23 rail); soft alpha re-segmented from the redraw, seeded by that mask, would fix it. Hidden props
+were not seen in game (they need their story states).
+
+## NPC pilot (LMY-60, 2026-11-23)
+
+`npcs` stage (`tools/remaster/stages/npcs.py`): the props route (per-frame edit, chained prior, original alpha,
+drift gate) for room animations of 9-200 frames; a separate stage so the props jobs keep their fingerprints.
+Scope in redrawn rooms: 425 animations, about 22,500 frames; 89 of them (5,328 frames) are drawn by default
+and unscaled. Pilot: 5 default-visible animations, 94 frames, ~6 minutes of server time.
+
+| Animation | Frames | Result | By eye |
+| --- | ---: | --- | --- |
+| `29CAB1` (cab) | 9 | ok (drift 38) | carriage good; the grey horse comes out white and spotted |
+| `Whit14a` (patient in a bed frame) | 10 | ok (42) | good, faithful |
+| `Mcca15a` (man in an apron) | 27 | ok (20) | photoreal, but the black apron turns navy and blotchy along the chain |
+| `12WSIT` (Watson sitting down) | 28 | ok (30) | suit drifts to blue trousers; scarf stays 1996 beige instead of his cast's stripes |
+| `Wats67a1` (Watson) | 20 | rejected (55) | |
+
+**Not shipped:** no NPC frames went into a pack. What the pilot shows:
+
+1. Long chains drift in colour (black -> navy). The hero route's anchor (first frame's redraw warped onto each
+   frame) stopped that for the heroes; the NPC route needs it too.
+2. The drift gate (blurred difference <= 45) is too loose for slow colour creep; add a colour-agreement
+   check against the *original* frame's colours (as `colormatch`, against the input instead of a cast sheet).
+3. Recurring characters (Watson, Holmes, Mrs Hudson, ...) inside room animations must use their cast sheet,
+   like the hero walks; one-off NPCs use the original frame's colours as the reference.
+
+Next: route NPC animations through `sprite_test.run_test` in `chained-anchor` mode (with a cast sheet for
+recurring characters, none for one-offs) plus a colour gate against the original, then rerun this pilot.
+
+## NPC pilot 2: the hero method (LMY-60, 2026-11-23)
+
+`npcs` now runs each animation through `sprite_test.run_test` in chained-anchor mode (frames copied to
+`work/baseline/sprites/npc_sNNN_rNNN`), with the original alpha on the 2x canvas, the props drift gate and a
+new **colour gate** (mean colour inside the figure may not move more than 25 per channel from the original).
+Recurring characters are mapped by object name (`[sprites.npcs] characters`) and reuse their cast sheet;
+one-off figures get a cast sheet made from their middle frame. Written by Opus (the change sits inside a
+stage that already existed and is small); tests `test_remaster_npcs.py`.
+
+| Animation | Character | Result | Crawl ratio | Colour shift max | By eye |
+| --- | --- | --- | ---: | ---: | --- |
+| `12WSIT` (Watson sits down) | watson | **ok** | **1.29** | 16 | steady; striped scarf, dark suit throughout |
+| `Wats67a1` (Watson writing) | watson | **ok** | **1.11** | 11 | steady; but adds his bowler hat, which the 1996 frames do not have indoors |
+| `29CAB1` (cab) | one-off | rejected | 6.13 | 29 | |
+| `Whit14a` (patient) | one-off | rejected | 5.31 | 44 | |
+| `Mcca15a` (man in apron) | one-off | rejected | 1.45 | 50 | |
+
+- **With a cast sheet, room animations pass the 1.5x crawl gate**: the first redraws in Phase 3 to do so
+  (the walks crawl more because their per-frame motion is larger).
+- **One-offs fail**: a cast sheet generated from one frame of an unknown figure strays from the original
+  (colour shift 29-50). Options: no cast sheet for one-offs (images = frame, anchor), or the original frame
+  itself as the reference.
+- Costume per scene: the cast sheet carries the outdoor costume (hat). Rooms where a character is hatless
+  need a per-animation description override.
+
+**Candidate pack 6: `generated/playable-overrides-2x-sprites-p3c6`** = candidate 5 + the two Watson
+animations (48 frames). Sidecars clean; rooms 12 and 67 render on haze2.
