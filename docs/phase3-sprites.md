@@ -340,3 +340,30 @@ start frames (their redrawn props belong to other story states).
 Known limits: the original 1x alpha (binarised, nearest 2x) gives stair-stepped edges on large props (the
 room 23 rail); soft alpha re-segmented from the redraw, seeded by that mask, would fix it. Hidden props
 were not seen in game (they need their story states).
+
+## NPC pilot (LMY-60, 2026-11-23)
+
+`npcs` stage (`tools/remaster/stages/npcs.py`): the props route (per-frame edit, chained prior, original alpha,
+drift gate) for room animations of 9-200 frames; a separate stage so the props jobs keep their fingerprints.
+Scope in redrawn rooms: 425 animations, about 22,500 frames; 89 of them (5,328 frames) are drawn by default
+and unscaled. Pilot: 5 default-visible animations, 94 frames, ~6 minutes of server time.
+
+| Animation | Frames | Result | By eye |
+| --- | ---: | --- | --- |
+| `29CAB1` (cab) | 9 | ok (drift 38) | carriage good; the grey horse comes out white and spotted |
+| `Whit14a` (patient in a bed frame) | 10 | ok (42) | good, faithful |
+| `Mcca15a` (man in an apron) | 27 | ok (20) | photoreal, but the black apron turns navy and blotchy along the chain |
+| `12WSIT` (Watson sitting down) | 28 | ok (30) | suit drifts to blue trousers; scarf stays 1996 beige instead of his cast's stripes |
+| `Wats67a1` (Watson) | 20 | rejected (55) | |
+
+**Not shipped:** no NPC frames went into a pack. What the pilot shows:
+
+1. Long chains drift in colour (black -> navy). The hero route's anchor (first frame's redraw warped onto each
+   frame) stopped that for the heroes; the NPC route needs it too.
+2. The drift gate (blurred difference <= 45) is too loose for slow colour creep; add a colour-agreement
+   check against the *original* frame's colours (as `colormatch`, against the input instead of a cast sheet).
+3. Recurring characters (Watson, Holmes, Mrs Hudson, ...) inside room animations must use their cast sheet,
+   like the hero walks; one-off NPCs use the original frame's colours as the reference.
+
+Next: route NPC animations through `sprite_test.run_test` in `chained-anchor` mode (with a cast sheet for
+recurring characters, none for one-offs) plus a colour gate against the original, then rerun this pilot.

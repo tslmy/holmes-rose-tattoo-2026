@@ -240,6 +240,13 @@ L1-s90 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.9 }
 backend = "remote-flux2-klein-4b"
 canvas = [512, 512]
 
+[sprites.npcs]
+# Phase 3, LMY-60: longer room animations (people, animals, vehicles) via the props route. Pilot first:
+# a cab, three people and a Watson animation, all drawn by default in redrawn rooms.
+min_frames = 9
+max_frames = 200
+only = ["scene_029/room_005", "scene_014/room_010", "scene_067/room_015", "scene_015/room_020", "scene_012/room_023"]
+
 [sprites.hero_walks]
 # Phase 3: every frame of the hero walk resources, one chained-anchor sequence per run (walk .SEQ data:
 # five 12-frame walk loops, five 7-frame stop runs; the other three directions are engine mirrors).

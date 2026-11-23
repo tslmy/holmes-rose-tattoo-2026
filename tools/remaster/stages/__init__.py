@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from . import (assemble, baseline, brief, delegate, extract, geometry, hero_walks, prepare, props, qa, redraw_bg, selftest,
+from . import (assemble, baseline, brief, delegate, extract, geometry, hero_walks, npcs, prepare, props, qa, redraw_bg, selftest,
                sprite_test)
 from .stubs import STUBS
 
 _ORDER = ["extract", "prepare", "brief", "baseline", "redraw-bg", "cast", "redraw-sprites", "geometry",
-          "interpolate", "qa", "sprite-test", "hero-walks", "props", "assemble", "smoke", "delegate"]
+          "interpolate", "qa", "sprite-test", "hero-walks", "props", "npcs", "assemble", "smoke", "delegate"]
 
 STAGES = {stage.NAME: stage for stage in (delegate, extract, prepare, brief, baseline, redraw_bg, geometry, qa, sprite_test,
-                                          hero_walks, props,
+                                          hero_walks, props, npcs,
                                           assemble, selftest, *STUBS)}
 PIPELINE = [name for name in _ORDER if name in STAGES]
 
