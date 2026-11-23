@@ -62,53 +62,17 @@ the player's save-game flags.
 
 ## Step 2 — Generate neural photoreal backgrounds
 
-Set up the FLUX.1 + diffusers pipeline per
-[`docs/flux-setup.md`](flux-setup.md) (one-time `uv sync --extra flux` plus
-model downloads), then run the full batch:
-
-```sh
-uv run python3 tools/flux_redraw_rosetattoo_backgrounds.py \
-  --scale 2 \
-  --steps 24 \
-  --strength 0.60 \
-  --skip-existing \
-  --output-dir generated/flux-redraws \
-  --scummvm-overrides mods/flux-hires-backgrounds
-```
-
-Omit `--scenes` to process every extracted scene. `--skip-existing` makes
-this safely resumable if interrupted partway through an 80-scene batch
-(expect several hours on Apple Silicon). Spot-check output quality with the
-generated contact sheet (`validation/contact-sheets/flux-redraws.jpg`)
-before trusting a full run.
+The August FLUX.1 script (`tools/flux_redraw_rosetattoo_backgrounds.py`) and the optional GPT
+Image pass (`tools/openai_image_rosetattoo_pass.py`) were removed on 2026-11-22; see
+[`code-archive.md`](code-archive.md) for the commits that still have them. The backgrounds are now
+redrawn by the `remaster` pipeline (`uv run remaster redraw-bg`, then `qa` and `assemble`; backends
+in `remaster.toml`, results in [`bakeoff-results.md`](bakeoff-results.md)).
 
 For an image-editing backend that can consume masks, use the state directory
 matching the intended save-game configuration as the source of its protected
 regions. Generated pixels must still be composited only into the unprotected
 interior and validated against the original border pixels; an image model's
 mask adherence is not itself a gameplay guarantee.
-
-### Optional GPT Image pass
-
-The project also includes an all-scenes GPT Image backend. It is intentionally
-optional and separate from the reproducible local production profile. ChatGPT
-Plus does not include API access; this command uses an `OPENAI_API_KEY` and
-separate API billing:
-
-```sh
-uv sync --extra openai
-OPENAI_API_KEY=... uv run python3 tools/openai_image_rosetattoo_pass.py \
-  --input-dir extracted/rosetattoo \
-  --output-dir generated/openai-image-pass \
-  --model gpt-image-2 \
-  --quality medium
-```
-
-This submits every extracted scene once, uses the conservative union
-`protect_mask.png` as an edit mask, and records source/output hashes and model
-settings in `generated/openai-image-pass/manifest.json`. The output is a
-benchmark candidate, not a playable pack, until deterministic border and
-runtime validation passes.
 
 ## Step 3 — Upscale cursors and the map
 
@@ -158,7 +122,7 @@ cp -R enhanced/sprites/*_vgs mods/flux-hires-backgrounds/sprites/
 ## Step 4 — Build ScummVM
 
 The patched engine lives at `scummvm-src/`, tracked as a Git submodule
-pointing at the `rosetattoo-hires-mod` branch of a personal fork
+pointing at the `claude/sherlock-playtest-input` branch of a personal fork
 (<https://github.com/tslmy/scummvm>) - see the root
 [README's ScummVM Strategy section](../README.md#scummvm-strategy) for why.
 
@@ -204,8 +168,8 @@ palette-mapped rendering.
   single low-strength img2img pass against the original background as the
   init image is enough to keep geometry, walk zones, and small embedded
   text (signage, door numbers) intact. See
-  [`tools/flux_redraw_rosetattoo_backgrounds.py`](../tools/flux_redraw_rosetattoo_backgrounds.py)
-  and [`docs/flux-setup.md`](flux-setup.md) for the current pipeline, and
+  `tools/flux_redraw_rosetattoo_backgrounds.py` (removed; [`code-archive.md`](code-archive.md))
+  and [`docs/flux-setup.md`](flux-setup.md) for that August pipeline, and
   its module docstring/`tools/README.md` for the strength/steps calibration
   that uses the hard resource/edge geometry lock; the lock, rather than a
   low denoise strength alone, is the gameplay guarantee.

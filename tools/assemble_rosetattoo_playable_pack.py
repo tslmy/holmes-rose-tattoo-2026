@@ -37,7 +37,7 @@ def main() -> None:
     parser.add_argument(
         "--background-dir",
         type=Path,
-        default=ROOT / "generated" / "neural-redraws-cinematic-full",
+        default=ROOT / "work" / "assemble" / "backgrounds",
     )
     parser.add_argument(
         "--sprite-dir",

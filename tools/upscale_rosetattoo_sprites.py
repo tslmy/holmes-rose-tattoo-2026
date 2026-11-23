@@ -5,7 +5,7 @@ Consumes the per-resource frame directories produced by
 extract_rosetattoo_sprites.py (extracted/sprites/<resource>/frame_NNN.png +
 metadata.json) and produces upscaled RGBA PNGs under a matching output tree,
 preserving per-frame transparency and offsets.
-
+Unlike the background redraws (`remaster redraw-bg`),
 Unlike the background pipeline (`flux_redraw_rosetattoo_backgrounds.py`),
 this intentionally does NOT run a generative redraw pass: these are small,
 silhouette-critical interactive elements (cursors, inventory items,
