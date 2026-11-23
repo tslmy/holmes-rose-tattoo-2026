@@ -24,6 +24,8 @@
   `git reset --hard` or `git checkout -- <file>` on others' work. Sessions in
   their own worktree commit on their own branch and merge it into
   `claude/integration` when done. Commit messages: `type(scope): summary`.
+  `git diff` here goes through difftastic: use `git diff --no-ext-diff` for
+  patches and checks, and `git show HEAD:<file>` to see what is committed.
 - Existing rules still apply: no push/PR unless asked, delegate implementation
   to OpenCode on local models via `uv run remaster delegate`, don't delete old
   pilot trees or model caches.
