@@ -82,6 +82,12 @@ Not a bug and not the pack (same without it). The stuck point was hotspot positi
 
 Not reached: morgue and ward, the signet ring, the Club interior, the lab analysis and Holmes's part (the whole chain needs about 40 more scripted puzzle steps at 40-100 s each; each costs a full dialogue replay because saves were slot-limited), and the **journal**, which is only reachable through Watson's verb menu and the hero here *is* Watson.
 
+### Where pass 2 stopped: the St Bart's matron
+
+The matron chain runs (topics in order, text readable): recent arrivals, "My name is John Watson. I once worked here", the Army Medical Department line, then topic 2 (see Mycroft Holmes) and the "entreat you" line. After that the menu offers only the first topics again (greyed) and the doors to the ward and morgue do not open (the hero does not walk; Look describes the hallway only). The walkthrough's next topic, Dr McCabe, never appeared in 14 tries, including after Looking at the register, the patient on the gurney, the balcony and the matron herself. Keys (number, arrow) are ignored by the talk menu under the hook, so a hidden third topic cannot be reached by scrolling or numbering. Likely causes, not checked: the topic is gated by a flag set elsewhere (for example the first visit to the Club, which I skipped by editing the map flags), or the menu has more topics than the two-line box shows. A second pass should read the matron's talk file (`Matr13a.tlk` in `TALK.LIB`) for the flag, or reach St Bart's after a real Club visit.
+
+Tip for talk menus: the box is anchored near the speaker and its bottom row is at native y about 176, so `click 350 176` picks the newest topic.
+
 ### Pass 2 findings
 
 | # | Where | What | Sev | Evidence (`work/playtest/story-2/keep/`) | Owner | Linear |
