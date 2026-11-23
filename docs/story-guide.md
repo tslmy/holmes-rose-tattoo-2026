@@ -25,11 +25,27 @@ front is his associate; the German side reaches up to the Imperial Chancellor.
 
 ## Order of play (rough)
 
-1. **Baker Street start.** Watson outside 221B; Wiggins asleep at a stall.
-2. **The explosion.** Scotland Yard (street, then Station House with
-   Lestrade), the Diogenes Club (exterior debris, bar room, lounge, Stranger's
-   Room), St Bart's (matron, morgue, Mycroft's ward), 221B lab work. Do the
-   Club before St Bart's.
+0. **Prologue (about 5 minutes of cutscene, no control).** Title, then a
+   dream-like run: 221B (Watson reads while Holmes paces, Mrs Hudson brings a
+   note), the Diogenes Club before the bomb (Forbes, a member asleep), the street
+   outside, the explosion, then Watson waking in 221B. Control starts in
+   Baker Street.
+1. **Baker Street start, with Watson as the player** (the game's flag 76,
+   "player is Holmes", is clear). Look at the scarf and the kiosk, then Wake
+   Wiggins (a hidden hotspot in the red lower stall), talk to him; the map opens
+   from the right edge. Holmes is injured in spirit and stays in 221B; the map
+   icons for Scotland Yard and later places are far off screen (the map scrolls).
+2. **The explosion, played by Watson, then Holmes.** Scotland Yard street:
+   talk to the constable (his first topics) and to Augie (he only offers Talk
+   after the constable chat sends the mark away), pay the half-crown topic,
+   then the constable's "explosion in Pall Mall" topic puts the Club and St
+   Bart's on the map (flags 6 and 13). St Bart's: Look at the directional signs,
+   the balcony patients and the gurney patient, talk to the gurney patient, then
+   the matron (topics chain; "Is Dr. McCabe still the staff coroner?" needs those
+   looks and talks first) to be let into the morgue. The Club's interior and
+   the 221B lab work follow; Watson hands over to Holmes (flag 76 set) after the
+   lab. Do the Club before St Bart's if the walkthrough says so; the flags above
+   are the game's own gates (decoded with `tools/playtest_talk.py`).
 3. **The investigation.** Mycroft's flat (Dorcester Arms), Lord Lawton's
    house, the Billiard Academy, Pratt's loft, Neville's Baths, Dewar's lab,
    the Silverbridge house (kidnapping), St James Park, Old Sherman's animal

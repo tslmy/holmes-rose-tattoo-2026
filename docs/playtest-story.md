@@ -104,6 +104,28 @@ Counts after pass 2: high 0, medium 4 (Phase 2: 2, Phase 3: 1, Phase 4: 1), low 
 - Probing a hotspot's verbs: `rclick X Y`, `verb Zzz` fails and prints the menu. The `tools/playtest_story_gen.py` helpers build talk/save macros.
 - Saves from this pass (not committed): `work/playtest/story-saves/{woke,talked,yard,yard_flags,club}.000`.
 
+## Third pass: the gates decoded, morgue and ward played
+
+`tools/playtest_talk.py NAME.tlk` decodes any talk file in `TALK.LIB` using the engine's own format (`Statement::load`, `Talk::cmdSetFlag`): each topic's required flags (positive = set, negative = clear), flags it sets, and flags its reply script sets. Flag 76 is "player is Holmes" (clear for Watson). Flags 1..N below 100 are map icons: flag *n* shows the map location of scene *n*.
+
+| Gate | Where it comes from |
+|---|---|
+| Wiggins hotspot, Wake | Look at the scarf (flag 399), then the kiosk (398); object `Wigg` |
+| Augie's Talk verb | only after the constable chat sends the mark away (person `Trim04a` is hidden from the verb pick until then) |
+| Diogenes Club and St Bart's on the map (flags 6, 13) | `BURN04A.TLK` #5 (constable, "explosion in Pall Mall"), which needs 1468 (#4, "let me pass") and 1476 (`TRIM04A.TLK` #4, Augie, half-crown). Chain: constable #1 (1466) > Augie #1, #2, #3 (1475), #4 (1476) > constable #3 (1467) "young woman", #4 (1468) > #5 |
+| Matron's "Dr. McCabe" topic (`MATR13A.TLK` #6) | needs 326, 1107 and not 1504. 326 is set by `PAT113A.TLK` #2 (gurney patient, "Is the new patient ward far from here?"), which needs 327 (Look at a directional sign, `signs1`) and 1437 (patient #1). The patient is only a person (talkable) after Look at the gurney (`GURN13I.TLK` sets 324). 1107 comes from matron #5 (Mycroft), which needs 1103 (#2) and 1105 (#4) |
+| Morgue door | `Out1` "Enter", opens only after McCabe topic |
+| McCabe's "circuitous passage" (`MCCA15A.TLK` #5) | needs 1504 (his #1) and not 1574; it removes `Exitcover1` from the morgue's left exit to the ward |
+
+Result of the third pass:
+
+- The matron mystery was **not a UI bug**. The talk menu hides topics whose flags are not set, and when there are more rows than the box holds it scrolls (a small arrow appears at its lower right edge, seen in the runs; I did not click it). The earlier "stuck" menu simply lacked the flag 326 chain above.
+- **Played naturally** (from the flag-edited map unlock of flags 6 and 13): St Bart's hall, Look at signs, balcony and gurney, patient talk, the matron chain to "Dr. McCabe", the morgue (scene 15: McCabe, body under a sheet, steel drawers, wooden cabinet, instrument table; all present), McCabe's topics, then the left exit into the **patient ward (scene 14)**, where the entry conversation plays and the sister and patients stand where the guide says.
+- **Scotland Yard unlock chain**: Augie's topics #1 to #4 and the constable's #1 to #4 were played naturally. The constable then patrols the archway, so his Talk hotspot moves; the last topic (#5, which sets flags 6 and 13) was not reached by script in 4 tries. Not a bug: it needs a click where he stands at that moment.
+- Scripted-click lesson: the talk box is anchored near the speaker; read its row from a dump before clicking (matron about y 168-176, Augie 201, constable 205 at the door and about 200 when he stands back, gurney patient 165, McCabe 135 for the first topic and about 125 for the second).
+- Still not reached: the signet ring (Mycroft's ward), the Club interior (needs the ring), the 221B lab and Holmes's half of the story, and the journal.
+- New findings: none beyond F1 to F10 (the pixelated NPCs McCabe, the sister and the matron against photoreal rooms are F3 again).
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
