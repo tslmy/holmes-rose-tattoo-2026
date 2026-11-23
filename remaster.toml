@@ -234,6 +234,12 @@ L1-s75 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.75 }
 L1-s85 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.85 }
 L1-s90 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.9 }
 
+[sprites.props]
+# Phase 3, LMY-67: story-state props (1-8 frame room images of active/hidden objects without an assemble
+# override) in redrawn rooms; one edit per frame with the room's redraw as light reference.
+backend = "remote-flux2-klein-4b"
+canvas = [512, 512]
+
 [sprites.hero_walks]
 # Phase 3: every frame of the hero walk resources, one chained-anchor sequence per run (walk .SEQ data:
 # five 12-frame walk loops, five 7-frame stop runs; the other three directions are engine mirrors).
