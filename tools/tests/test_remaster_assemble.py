@@ -127,6 +127,20 @@ class PickTest(unittest.TestCase):
             with mock.patch.object(bakeoff, "change_from_original", return_value=40.0):
                 self.assertEqual(assemble.pick_room(cfg, 12)["source"], "baseline")
 
+    def test_pick_takes_a_redraw_accepted_by_eye(self):
+        # a QA-failing redraw the user accepted by eye ([assemble] accepted) counts as passing (room 8, LMY-77)
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = make_cfg(tmp)
+            write_room(cfg, 12, "web", "L2-fix-s47", passed=False, score=0.70)
+            with mock.patch.object(bakeoff, "change_from_original", return_value=40.0):
+                self.assertEqual(assemble.pick_room(cfg, 12)["source"], "baseline")
+                cfg.raw.setdefault("assemble", {})["accepted"] = ["12/web/L2-fix-s47"]
+                pick = assemble.pick_room(cfg, 12)
+                self.assertEqual((pick["source"], pick["level"]), ("redraw", "L2-fix-s47"))
+                self.assertTrue(pick["accepted_by_eye"])
+                write_room(cfg, 12, "web", "L2-fix-s19", passed=True, score=0.90)
+                self.assertNotIn("accepted_by_eye", assemble.pick_room(cfg, 12))  # a real pass ranks as usual
+
     def test_tint_takes_the_original_cast_and_keeps_the_redraw_lightness(self):
         rng = np.random.default_rng(1)
         redraw = Image.fromarray((rng.random((40, 60, 3)) * 255).astype(np.uint8))  # natural colour, varied

@@ -126,8 +126,24 @@ def key(scene: int, backend: str, level: str) -> str:
     return f"scene/{scene:03d}/{backend}/{level}"
 
 
+def rejected_levels(cfg: Config, scene: int, backend: str) -> set[str]:
+    """Levels of this room rejected by eye ([assemble] rejected, "scene/backend/level")."""
+    prefix = f"{scene}/{backend}/"
+    return {r[len(prefix):] for r in cfg.section("assemble").get("rejected") or [] if r.startswith(prefix)}
+
+
+def repair_from(cfg: Config, scene: int) -> str | None:
+    """[bakeoff.repair_from] level named for this room: repairs start from it, whatever QA ranks best."""
+    value = (bakeoff(cfg).get("repair_from") or {}).get(str(scene))
+    return str(value) if value else None
+
+
 def repair_source(cfg: Config, scene: int, backend: str) -> str | None:
     """The non-repair level whose redraw is the best near-miss to repair, or None.
+
+    [bakeoff.repair_from] names it outright for a room (a near-miss chosen by eye, e.g. room 8's only
+    redraw with every lamp dark). Levels rejected by eye ([assemble] rejected) never count as passing
+    and are never repaired.
 
     A candidate's QA summary (qa.job_dir/qa.json) must be `status ok`, not passing, and fail at most
     two gates (a gate that is `None` is unknown, not failed). The best candidate has the fewest False
@@ -136,9 +152,13 @@ def repair_source(cfg: Config, scene: int, backend: str) -> str | None:
     circular."""
     from . import qa  # noqa: PLC0415 - circular: qa imports redraw_bg
 
+    forced = repair_from(cfg, scene)
+    if forced:
+        return forced
+    rejected = rejected_levels(cfg, scene, backend)
     best: tuple[int, float, str] | None = None
     for level in levels(cfg):
-        if variant(cfg, level)["repair"]:
+        if variant(cfg, level)["repair"] or level in rejected:
             continue
         path = qa.job_dir(cfg, scene, backend, level) / "qa.json"
         if not path.is_file():
@@ -190,6 +210,7 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
                         except (OSError, ValueError):
                             extra_parts.append("")
                         extra_after.append(f"qa:{key(scene, backend, other)}")
+                    extra_parts += [repair_from(cfg, scene) or "", *sorted(rejected_levels(cfg, scene, backend))]
                 fp = common.fingerprint(brief_fp, prep_fp, bk, imagegen.level_prompt(var["level"]),
                                         var, var["extras"], var["seed"], room_note(cfg, scene),
                                         f"unavailable:{reason}" if reason else "available",

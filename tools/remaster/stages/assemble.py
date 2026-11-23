@@ -68,13 +68,16 @@ def pick_room(cfg: Config, scene: int) -> dict:
     min_change = cfg.threshold("bakeoff_min_change", 20.0)
     # redraws a human rejected by eye after QA passed them: "scene/backend/level"
     rejected = set(cfg.section("assemble").get("rejected") or [])
+    # redraws a human accepted by eye although a QA gate failed them (the user's call): "scene/backend/level"
+    accepted = set(cfg.section("assemble").get("accepted") or [])
     candidates = []
     for backend in redraw_bg.backends(cfg):
         for level in redraw_bg.levels(cfg):
             if f"{scene}/{backend}/{level}" in rejected:
                 continue
             summary = _read(qa.job_dir(cfg, scene, backend, level) / "qa.json").get("summary", {})
-            if not (summary.get("status") == "ok" and summary.get("pass")):
+            by_eye = f"{scene}/{backend}/{level}" in accepted
+            if not (summary.get("status") == "ok" and (summary.get("pass") or by_eye)):
                 continue
             final = geometry.job_dir(cfg, scene, backend, level) / "final.png"
             if not final.is_file():
@@ -83,15 +86,18 @@ def pick_room(cfg: Config, scene: int) -> dict:
             if change is None or change < min_change:
                 continue
             candidates.append({"backend": backend, "level": level, "score": summary.get("score") or 0.0,
-                               "change": change})
+                               "change": change, "accepted": by_eye and not summary.get("pass")})
     if not candidates:
         return {"scene": scene, "source": "baseline", "backend": None, "level": None, "score": None,
                 "why": "no QA-passing redraw changes the picture enough; keep the ESRGAN baseline"}
     best = max(candidates,
                key=lambda c: (bakeoff.LEVEL_RANK[redraw_bg.base_level(cfg, c["level"])], c["score"]))
-    return {"scene": scene, "source": "redraw", "backend": best["backend"], "level": best["level"],
+    pick = {"scene": scene, "source": "redraw", "backend": best["backend"], "level": best["level"],
             "score": best["score"],
             "why": f"most ambitious level that passed (change {best['change']}, score {best['score']})"}
+    if best["accepted"]:
+        pick.update(accepted_by_eye=True, why=f"accepted by eye over a failed QA gate (change {best['change']})")
+    return pick
 
 
 def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path) -> list[dict]:
