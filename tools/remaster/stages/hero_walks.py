@@ -60,7 +60,9 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         for cycle in hw.get("cycles", []):
             first, last, loop = int(cycle[0]), int(cycle[1]), bool(cycle[2])
             key = f"{first:03d}-{last:03d}"
-            fp = common.fingerprint(spec, backend, backend_spec, seed, first, last, loop, *CODE)
+            picked = [first, last] in [list(c) for c in hw.get("colour_pick_cycles", [])]
+            cyc_spec = spec if picked else {k: v for k, v in spec.items() if k != "first_frame_seeds"}
+            fp = common.fingerprint(cyc_spec, backend, backend_spec, seed, first, last, loop, *CODE)
             specs.append(JobSpec(NAME, f"{character}/{key}",
                                  {"character": character, "first": first, "last": last, "loop": loop},
                                  fp, after=[f"sprite-test:{character}/{backend}"],
@@ -81,6 +83,10 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     spec = dict(sprite_test.settings(cfg)["characters"][character])
     spec["walk"] = list(range(first, last + 1))
     spec["loop"] = loop
+    # Colour pick only where asked: on a back view it prefers a seed that shows the scarf, i.e. turns the
+    # figure round (seen on Watson 12-23), so it is limited to the cycles listed in colour_pick_cycles.
+    if [first, last] not in [list(c) for c in hw.get("colour_pick_cycles", [])]:
+        spec.pop("first_frame_seeds", None)
     tmp = common.scratch_dir(cfg, f"hero-{character}-{key}")
     try:
         record = sprite_test.run_test(cfg, spec, backend, seed, tmp, mode="chained-anchor",

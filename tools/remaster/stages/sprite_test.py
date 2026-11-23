@@ -24,7 +24,9 @@ Extra-figure check: share of canvas pixels outside the original silhouette (dila
 from the grey background by more than 40; a second person drawn beside the figure fails it.
   chained-strength   later frames: img2img on the prior alone at chain_strength (default 0.45);
                      the server refuses `strength` with extra reference images
-The chained modes reuse the independent job's cast sheet when it exists.
+The chained modes reuse the independent job's cast sheet when it exists. With `first_frame_seeds = N` in the
+character spec, the chained modes pick each sequence's first frame from N seeds by colour agreement with
+the cast sheet (remaster.colormatch) and retry later frames that drift below 85% of it.
 
 Scores, each also computed for the de-dithered ESRGAN baseline of the same frames:
   flicker            mean absolute change between consecutive frames inside the figure,
@@ -49,14 +51,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .. import imagegen, propagate
+from .. import colormatch, imagegen, propagate
 from ..config import Config
 from ..jobs import JobSpec
 from . import baseline, common, geometry, prepare
 
 NAME = "sprite-test"
 SUMMARY = "Identity-conditioned cast sheet + walk redraw on Holmes and Watson, flicker and drift scores"
-CODE = [Path(__file__), Path(imagegen.__file__), Path(propagate.__file__)]
+CODE = [Path(__file__), Path(imagegen.__file__), Path(propagate.__file__), Path(colormatch.__file__)]
 MODES = ("independent", "chained", "chained-strength", "chained-anchor")
 GREY = (128, 128, 128)
 
@@ -311,6 +313,8 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
     # 2. walk frames: edit conditioned on the frame and the cast sheet
     (out / "frames").mkdir()
     red_cut, red_alpha, base_cut, base_alpha, ious, extras = [], [], [], [], [], []
+    picks: list[dict] = []
+    first_agreement: float | None = None
     for k, index in enumerate(spec["walk"]):
         base_frame = Image.open(base_dir / f"frame_{index:03d}.png").convert("RGBA")
         canvas, (x, y, fw, fh) = fit_canvas(base_frame, frame_size)
@@ -342,13 +346,40 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
                 request = {"prompt": STRENGTH_PROMPT.format(description=description),
                            "images": [prior], "settings": dict(strength)}   # the server takes no
                 # references with `strength`: img2img on the prior alone
-        rec = imagegen.generate(cfg, backend, **request, size=frame_size, seed=seed,
-                                out=out / "frames" / f"{index:03d}.png", log_dir=out / "logs")
-        images.append({"what": f"frame {index}", **rec})
-        redraw = Image.open(out / "frames" / f"{index:03d}.png").convert("RGB")
-        if redraw.size != frame_size:
-            redraw = redraw.resize(frame_size, Image.LANCZOS)
-        rgba, alpha = cutout(redraw, seed_alpha)
+        final = out / "frames" / f"{index:03d}.png"
+        tries = int(spec.get("first_frame_seeds", 1)) if mode != "independent" else 1
+        if tries <= 1:
+            rec = imagegen.generate(cfg, backend, **request, size=frame_size, seed=seed, out=final,
+                                    log_dir=out / "logs")
+            images.append({"what": f"frame {index}", **rec})
+            redraw = Image.open(final).convert("RGB")
+            if redraw.size != frame_size:
+                redraw = redraw.resize(frame_size, Image.LANCZOS)
+            rgba, alpha = cutout(redraw, seed_alpha)
+        else:
+            # Colour pick: the first frame is the best of `tries` seeds by agreement with the cast sheet's
+            # saturated colours (it sets the colours the whole chain keeps); a later frame is retried with
+            # other seeds only when it falls below 85% of the first frame's agreement.
+            best = None
+            for n in range(tries):
+                path = out / "frames" / f"{index:03d}_s{seed + n}.png"
+                rec = imagegen.generate(cfg, backend, **request, size=frame_size, seed=seed + n, out=path,
+                                        log_dir=out / "logs")
+                cand = Image.open(path).convert("RGB")
+                if cand.size != frame_size:
+                    cand = cand.resize(frame_size, Image.LANCZOS)
+                c_rgba, c_alpha = cutout(cand, seed_alpha)
+                score = colormatch.cast_agreement(np.asarray(cand), c_alpha, np.asarray(cast))
+                images.append({"what": f"frame {index}", **rec, "cast_agreement": score})
+                if best is None or score > best[0]:
+                    best = (score, seed + n, cand, c_rgba, c_alpha, path)
+                if k > 0 and first_agreement is not None and score >= 0.85 * first_agreement:
+                    break
+            score, used, redraw, rgba, alpha, path = best
+            shutil.copyfile(path, final)
+            if k == 0:
+                first_agreement = score
+            picks.append({"frame": index, "seed": used, "cast_agreement": score})
         rgba.save(out / "frames" / f"{index:03d}_rgba.png")
         red_cut.append(np.asarray(redraw))
         red_alpha.append(alpha)
@@ -384,6 +415,7 @@ def run_test(cfg: Config, spec: dict, backend: str, seed: int, out: Path, mode: 
                "cos_to_cast_mean": red_id.get("cos_to_cast_mean"),
                "pose_iou_mean": round(float(np.mean(ious)), 3), "pose_iou_min": min(ious),
                "extra_figure_max": max(extras), "extra_figure": extras,
+               **({"colour_picks": picks} if picks else {}),
                "seconds_per_image": round(float(np.mean(seconds)), 1),
                "peak_memory_gb": max(peaks) if peaks else None}
     if mode == "chained-strength":

@@ -279,6 +279,46 @@ class ChainedTest(unittest.TestCase):
         rec, _, _ = self.run_mode(self.cfg(), "chained")
         self.assertIn("extra_figure_max", rec["summary"])
 
+    def test_first_frame_colour_pick(self):
+        cfg = self.cfg()
+        cast_img = np.zeros((1024, 1536, 3), np.uint8)
+        cast_img[...] = 128
+        cast_img[300:700, 600:700] = (220, 90, 20)      # orange
+        cast_img[300:700, 700:800] = (30, 60, 200)      # blue
+
+        class ColourServer(FakeServer):
+            def __call__(self, cfg, name, *, prompt, images, size, seed, out, level=None, settings=None,
+                         log_dir=None):
+                rec = super().__call__(cfg, name, prompt=prompt, images=images, size=size, seed=seed, out=out,
+                                       level=level, settings=settings, log_dir=log_dir)
+                if Path(out).name == "cast.png":
+                    Image.fromarray(cast_img).save(out)
+                else:   # seed 8 draws the cast's colours on the figure, other seeds a dull beige
+                    im = np.asarray(Image.open(out).convert("RGB")).copy()
+                    w = im.shape[1]
+                    im[40:110, w // 2 - 12:w // 2] = (220, 90, 20) if seed == 8 else (150, 140, 120)
+                    im[40:110, w // 2:w // 2 + 12] = (30, 60, 200) if seed == 8 else (150, 140, 120)
+                    Image.fromarray(im).save(out)
+                return rec
+
+        spec = dict(sprite_test.settings(cfg)["characters"]["holmes"], first_frame_seeds=3)
+        out = self.root / "pick"
+        out.mkdir()
+        server = ColourServer()
+        with mock.patch.object(sprite_test.imagegen, "generate", server), \
+                mock.patch.object(sprite_test.imagegen, "availability", lambda *a, **k: None), \
+                mock.patch.object(sprite_test, "identity_scores", fake_identity):
+            rec = sprite_test.run_test(cfg, spec, "x", 7, out, mode="chained-anchor", character="holmes")
+        picks = rec["summary"]["colour_picks"]
+        self.assertEqual(picks[0]["frame"], 24)
+        self.assertEqual(picks[0]["seed"], 8)
+        first = [c for c in server.calls if c["out"].name.startswith("024_s")]
+        self.assertEqual(len(first), 3)
+        # frames 25-27 are retried until a seed reaches 85% of the first frame's agreement (seed 8)
+        for p in picks[1:]:
+            self.assertEqual(p["seed"], 8)
+        self.assertTrue((out / "frames" / "024.png").exists())
+
     # --- loop handling ---------------------------------------------------------------------------------------
 
     def test_loop_flag_reaches_warp_error(self):

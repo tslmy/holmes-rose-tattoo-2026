@@ -238,7 +238,12 @@ L1-s90 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.9 }
 # Phase 3: every frame of the hero walk resources, one chained-anchor sequence per run (walk .SEQ data:
 # five 12-frame walk loops, five 7-frame stop runs; the other three directions are engine mirrors).
 backend = "remote-flux2-klein-4b"
+# Iteration 2 (2026-11-22): Holmes's frames and Watson's other cycles are from iteration 1 (the single-seed
+# path, unchanged since); their job fingerprints predate colormatch, so a rerun redraws them identically.
 characters = ["holmes", "watson"]
+# Seed pick by colour agreement with the cast sheet (first_frame_seeds in the character spec) only for these
+# cycles: Watson's scarf went beige there in iteration 1. Elsewhere the pick turned a back view round.
+colour_pick_cycles = [[36, 47], [48, 59]]
 cycles = [[0, 11, true], [12, 23, true], [24, 35, true], [36, 47, true], [48, 59, true],
           [60, 66, false], [67, 73, false], [74, 80, false], [81, 87, false], [88, 94, false]]
 
@@ -249,4 +254,4 @@ backends = ["remote-flux2-klein-4b"]
 modes = ["chained-anchor"]   # round 2; round 1 ran independent, chained, chained-strength
 chain_strength = 0.45
 characters.holmes = { resource = "SVGAWALK.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, description = "Sherlock Holmes: a tall, lean man with a sharp profile, grey deerstalker cap, grey Inverness cape coat over a black frock coat and waistcoat, white shirt, black trousers and shoes." }
-characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, description = "Dr John Watson: a sturdy man with a moustache, black bowler hat, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }
+characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], loop = true, first_frame_seeds = 3, description = "Dr John Watson: a sturdy man with a moustache, black bowler hat, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }
