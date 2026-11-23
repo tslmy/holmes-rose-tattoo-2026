@@ -191,7 +191,7 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
                             extra_parts.append("")
                         extra_after.append(f"qa:{key(scene, backend, other)}")
                 fp = common.fingerprint(brief_fp, prep_fp, bk, imagegen.level_prompt(var["level"]),
-                                        var, var["extras"], var["seed"],
+                                        var, var["extras"], var["seed"], room_note(cfg, scene),
                                         f"unavailable:{reason}" if reason else "available",
                                         *extra_parts, *CODE)
                 tags = ["image-backend-provisional", "bakeoff-backend"]
@@ -313,14 +313,31 @@ def _picture_box(warp: "GridWarp", box: list[float]) -> list[float]:
     return [x0, y0, max(1.0, x1 - x0), max(1.0, y1 - y0)]
 
 
+# The brief's style line asks for practical lighting from the scene's own lamps; a room note replaces it,
+# since a note usually corrects the lighting (room 8: a bombed-out ruin whose lamps are dead).
+LAMP_LIGHTING = "practical lighting from the lamps and windows that are in the scene"
+NOTE_LIGHTING = "the light as it falls in the original picture"
+
+
+def room_note(cfg: Config, scene: int) -> str:
+    """[bakeoff.room_notes] text for this room ("" when none)."""
+    notes = bakeoff(cfg).get("room_notes") or {}
+    return str(notes.get(str(scene), "")).strip()
+
+
 def prompt_for(cfg: Config, scene: int, name: str) -> str:
     """The scene's visual brief, the base level's instruction, then each of the variant's extra
-    sentences, in order."""
+    sentences, in order, then the room's note ([bakeoff.room_notes]) if it has one."""
     text = (brief.out_dir(cfg, scene) / "visual_brief.txt").read_text(encoding="utf-8").strip()
+    note = room_note(cfg, scene)
+    if note:
+        text = text.replace(LAMP_LIGHTING, NOTE_LIGHTING)
     var = variant(cfg, name)
     prompt = f"{text}\n\n{imagegen.level_prompt(var['level'])}"
     for key in var["extras"]:
         prompt += " " + imagegen.PROMPT_EXTRAS[key]
+    if note:
+        prompt += " " + note
     return prompt
 
 

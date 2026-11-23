@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from .. import textcheck, warp as warpmod
+from .. import pastemask, textcheck, warp as warpmod
 from ..config import Config
 from ..llm import ChatClient
 from ..jobs import JobSpec
@@ -41,7 +41,10 @@ from . import baseline, brief, common, extract, prepare, redraw_bg
 
 NAME = "geometry"
 SUMMARY = "Room warp (dense matching + object anchors), checks, protected regions, layer alpha"
-CODE = [Path(__file__), Path(warpmod.__file__), Path(__file__).parents[1] / "detect.py"]
+CODE = [Path(__file__), Path(warpmod.__file__), Path(__file__).parents[1] / "detect.py",
+        Path(__file__).parents[1] / "pastemask.py"]
+# Feather of a pasted region in native px (LMY-79: 1 px left the pasted box visible).
+PASTE_FEATHER = 3.0
 PROTECT_MAX_AREA = 0.08  # a "writing" object larger than this share of the room is a facade, not a sign
 
 
@@ -348,6 +351,7 @@ def estimate(cfg: Config, scene: int, level: str, redraw_path: Path, out: Path) 
     bscale = base_img.width / W
     base_warped = remap(np.asarray(base_img), (map_x + 0.5) * bscale - 0.5, (map_y + 0.5) * bscale - 0.5)
     protect = np.zeros((H, W), np.uint8)
+    paste_layers = np.asarray(Image.open(prep / "plate_layers.png"))
     regions = []
     vision_client = None
 
@@ -366,7 +370,11 @@ def estimate(cfg: Config, scene: int, level: str, redraw_path: Path, out: Path) 
 
     for obj in objects:
         x, y, w, h = obj["box"]
-        if not (obj.get("writing") or obj.get("clue")):
+        if not obj.get("writing"):
+            if obj.get("clue"):
+                # LMY-79: a clue without writing is left to the redraw; the objects gate checks it is there
+                regions.append({"id": obj["id"], "label": obj["label"], "box": obj["box"], "clue": True,
+                                "pasted": False, "reason": "clue without writing; checked by the objects gate"})
             continue
         if w * h > PROTECT_MAX_AREA * W * H:
             regions.append({"id": obj["id"], "label": obj["label"], "box": obj["box"], "pasted": False,
@@ -387,9 +395,15 @@ def estimate(cfg: Config, scene: int, level: str, redraw_path: Path, out: Path) 
                 rec["pasted"], rec["reason"] = False, "redraw text legible"
                 regions.append(rec)
                 continue
-        m = 2
-        protect[max(0, y - m):y + h + m, max(0, x - m):x + w + m] = 255
-        rec["pasted"] = True
+            if "text_error" not in rec and not textcheck.normalise(rec.get("text_original", "")):
+                # LMY-79: nothing legible in the 1996 art (a clock, a globe, an exit label): a paste protects nothing
+                rec["pasted"], rec["reason"] = False, "no legible text in the original"
+                regions.append(rec)
+                continue
+        # paste the object's own pixels when it is a static plate layer, else its box (LMY-79)
+        shape_layers = pastemask.layers_for_box(obj["box"], plate_info.get("layers", []))
+        protect |= pastemask.region_mask(obj["box"], (W, H), paste_layers, shape_layers, margin=2)
+        rec["pasted"], rec["shape"] = True, bool(shape_layers)
         regions.append(rec)
     if redraw_bg.variant(cfg, level)["mask_people"]:
         # the people were stripped from the input before the redraw; paste them
@@ -403,7 +417,7 @@ def estimate(cfg: Config, scene: int, level: str, redraw_path: Path, out: Path) 
                             "polygon": warp_rect_polygon(shipped, obj["box"])})
     if protect.any():
         mask = remap(protect, map_x, map_y)
-        mask = cv2.GaussianBlur(mask.astype(np.float32) / 255, (0, 0), 1.0 * max(scale))[..., None]
+        mask = cv2.GaussianBlur(mask.astype(np.float32) / 255, (0, 0), PASTE_FEATHER * max(scale))[..., None]
         base_warped = relight_patch(base_warped, final, mask[..., 0])
         final = final * (1 - mask) + base_warped.astype(np.float32) * mask
     final_img = Image.fromarray(np.clip(final + 0.5, 0, 255).astype(np.uint8))

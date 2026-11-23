@@ -1,0 +1,21 @@
+# Delegated 2026-11-22 (LMY-79). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/pastemask.py"]
+test = "python -m unittest tests.test_remaster_pastemask"
+timeout_s = 1800
+prompt = """
+Create tools/remaster/pastemask.py (Python; numpy, and cv2 only if you want it for dilation) with two
+functions, layers_for_box and region_mask. Read the acceptance test tools/tests/test_remaster_pastemask.py
+first: its module docstring is the spec and its assertions define every detail; do not edit the test. Arrays
+are indexed [y, x]; boxes are [x, y, w, h] in native pixels; size is (width, height).
+
+layers_for_box(box, plate_layers): return sorted([int(l["layer"]) for l in plate_layers if (l["x"], l["y"],
+l["width"], l["height"]) == tuple(box)]).
+
+region_mask(box, size, layer_index=None, layers=(), margin=2): grown box gx0 = max(0, x - margin),
+gy0 = max(0, y - margin), gx1 = min(width, x + w + margin), gy1 = min(height, y + h + margin) (exclusive ends).
+Without layer_index or with empty layers: a uint8 zeros array of shape (height, width) with 255 in
+[gy0:gy1, gx0:gx1]. Otherwise: sel = np.isin(layer_index, list(layers)), zeroed outside the grown box; if sel
+has no pixel return the grown-box mask; else dilate sel with a square (2 * margin + 1) kernel (pure numpy, by
+OR-ing shifted copies, or cv2.dilate), zero it outside the grown box again, and return it as uint8 0/255.
+Run the test until it passes.
+"""
