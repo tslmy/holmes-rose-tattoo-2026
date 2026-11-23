@@ -313,3 +313,30 @@ Applied to room 18's `18WTR01`, `18WTR02`, `18FOAM01-03` (10 frames each) and ro
   (`work/geometry/scene_053/.../L2-clean-s47/final.png`; the redraw itself is clean). Handed to Phase 2;
   the frozen `53HOOKA` frame is correct and stays.
 - Checks: rooms 18 and 53 render (scene-start smoke on haze2); dumps in `work/playtest/lmy75/`.
+
+## Sprite iteration 5: story-state props (LMY-67, 2026-11-23)
+
+`props` stage (`tools/remaster/stages/props.py`, delegated: `p3-5-props`, 1,810 s, attempt 1; review fixed the
+room crop's 1x/2x scale). Scope: room images of 1-8 frames placed by an `active_bg_shape` or `hidden`
+object (hidden = later story states), unscaled, without an assemble override, in redrawn rooms.
+
+**Pilot 1 (10 jobs) failed in two ways:** with a crop of the redrawn room as a second reference, the model often
+drew the room instead of the object (banners, the "Closed" shutter, small props came back as kiosk or brick
+wall), and props carrying writing lost it (the newspaper headline banners). Changes: no room reference
+(light comes from the grades); props named like writing are skipped (`SKIP_NAMES`: BAN, SIGN, NEWS, PAPER,
+NOTE, BOOK, FORMULA, CLOSED, RECEIPT, DOC, MAP, LABEL, CARD, ...); and a **drift gate**: if the blurred
+redraw differs from the blurred original inside the figure by more than 45 (mean abs, 0-255) on any frame,
+the whole prop stays on old art. Pilot 2 (15 jobs): faithful redraws (cat, door, wardrobe, chest of drawers,
+panels, bedspread, clothes), 4 rejected.
+
+**Full run:** 435 props planned, **339 redrawn (534 frames in the pack), 96 rejected** by the drift gate (they keep
+1996 art), about 1,100 server images. Props skipped for writing are not counted.
+
+**Candidate pack 5: `generated/playable-overrides-2x-sprites-p3c5`** = candidate 4 + the prop frames. Sidecar
+validator clean; smoke 80/80 on haze2. In game: rooms 29 (the small red-coated figure, the ducks) and 23 (the
+table cushion) show the redrawn props (dumps `work/playtest/p3c5/`); rooms 1 and 3 showed no change in their
+start frames (their redrawn props belong to other story states).
+
+Known limits: the original 1x alpha (binarised, nearest 2x) gives stair-stepped edges on large props (the
+room 23 rail); soft alpha re-segmented from the redraw, seeded by that mask, would fix it. Hidden props
+were not seen in game (they need their story states).
