@@ -222,3 +222,34 @@ Crawl per cycle (ratio to SR floor; gate 1.5, none pass):
   or recolour the input's scarf before the edit.
 - One extra-figure value above the gate (Watson stop 74-80, 0.073): check those frames by eye before
   shipping.
+
+## Sprite iteration 2: Watson's scarf, candidate pack on it10 (2026-11-22)
+
+**Correction to iteration 1:** the contact sheet alternated new and baseline rows, and I read baseline rows as
+new frames. Watson's new scarf is orange/blue in most cycles, stop runs included; it went beige only in walk
+36-47 and partly in 50-54.
+
+- `remaster.colormatch.cast_agreement`: the share of the cast sheet's saturated hue x saturation bins that
+  a redraw also has, each bin counting equally (so thin blue stripes weigh as much as the brown suit). A
+  mass-weighted version did not separate beige from striped scarves.
+- `first_frame_seeds = N` (character spec): the chained modes take the best of N seeds for a sequence's
+  first frame and retry a later frame with other seeds when it falls below 85% of the first frame's
+  agreement.
+- **It backfires on back views:** on Watson's walk-away cycle (12-23) it chose a seed that shows him facing the
+  camera, because that shows the scarf; the silhouette barely changes, so pose IoU does not catch it. So
+  `hero-walks` applies it only to `colour_pick_cycles` = 36-47 and 48-59.
+- Watson run with the pick on all cycles kept as `work/hero-walks/watson_vgs-iter2all`; iteration 1 as
+  `watson_vgs-iter1`. The working set `watson_vgs` = iteration 1 except cycles 36-47 and 48-59 from
+  iteration 2 (agreement of frame 36: 0.62 -> 0.94; scarf striped through both cycles by eye).
+
+**Candidate pack 2: `generated/playable-overrides-2x-sprites-p3c2`** = it10 (68 redrawn rooms, 67 with
+`geometry.json`) + 190 hero frames + `frames.json` (sidecar v1, alpha own, graded true). Working pack per
+LMY-71's default; the accept decision stays queued.
+
+| Check | Result |
+| --- | --- |
+| Sidecar validator | clean |
+| Smoke, all 80 scenes, `work/engine/p4-tests/frozen/scummvm-phase4-haze2` | 80/80 (`work/smoke/p3c2-parent/all`) |
+| Walk play-tests rooms 1 and 26 | heroes walk with the new frames; room 26's script stops at its last `waitidle` (same with it9: a script issue) |
+
+Server images this iteration: ~125 (Watson's 10 cycles with extra seeds).
