@@ -146,6 +146,10 @@ sprite_max_drift_excess = 0.1  # DINOv2 drift beyond the baseline's own pose var
 sprite_min_pose_iou = 0.7
 
 [assemble]
+# Haze rooms (7, 8, 18, 53, 68) kept on the ESRGAN baseline; default all five. The Phase 4 engine
+# (fork branch claude/sherlock-engine-phase4) draws the haze in true colour: with it, set
+# haze_baseline = [] so these rooms take their QA-passing redraws (pack ...-it9-haze was built so).
+haze_baseline = []
 # Upscaled cAnim frames (2x RGBA, October iteration-1 pilot; read-only): figure pixels of each cutscene
 # animation frame come from here when the file matches the frame's 2x size, background pixels from the room.
 canim_upscaled = "enhanced/canimations-remaster-20261031"
@@ -160,6 +164,11 @@ rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2
 # Rooms whose 1996 art is deliberately tinted: the redraw takes the original's colour cast (Lab a/b).
 # 81: the red twin of card room 71 (LMY-18).
 tint_rooms = [81]
+# Ship redraws in picture space with scene_NNN/geometry.json (LMY-72): needs the Phase 4 engine, which draws
+# world layers through the warp. Rooms listed in warp_back_rooms keep the background warped back to the
+# original layout (tinted rooms always do).
+picture_space = true
+warp_back_rooms = []
 
 [golden]
 # About six scenes (plus 36, added by decision #5): street, interior, haze room, a clue with writing,

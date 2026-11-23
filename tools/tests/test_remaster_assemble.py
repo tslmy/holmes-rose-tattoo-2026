@@ -18,6 +18,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from remaster import bakeoff  # noqa: E402
 from remaster.config import load_config  # noqa: E402
+from remaster import sidecars  # noqa: E402
 from remaster.stages import PIPELINE, STAGES, assemble, baseline, geometry, qa  # noqa: E402
 from remaster.warp import GridWarp  # noqa: E402
 
@@ -189,6 +190,19 @@ class PickTest(unittest.TestCase):
             self.assertIn("haze", pick["why"])
             self.assertEqual(assemble.HAZE_ROOMS, {7, 8, 18, 53, 68})
 
+    def test_haze_baseline_setting_releases_haze_rooms(self):
+        # With an engine that draws the haze in true colour, [assemble] haze_baseline = [] lets a haze
+        # room take its redraw; rooms listed there stay on the baseline.
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = make_cfg(tmp)
+            write_room(cfg, 18, "web", "L2-fix-s47", passed=True, score=0.95)
+            write_room(cfg, 8, "web", "L2-fix-s47", passed=True, score=0.95)
+            orig = cfg.section
+            cfg.section = lambda name: {**orig(name), "haze_baseline": [8]} if name == "assemble" else orig(name)
+            with mock.patch.object(bakeoff, "change_from_original", return_value=40.0):
+                self.assertEqual(assemble.pick_room(cfg, 18)["source"], "redraw")
+                self.assertEqual(assemble.pick_room(cfg, 8)["source"], "baseline")
+
 
 class WarpBackTest(unittest.TestCase):
     def test_warp_back_restores_original_layout(self):
@@ -273,6 +287,47 @@ class StageTest(unittest.TestCase):
             self.assertEqual(pick["level"], "L2-fix-s47")
             self.assertEqual(pick["fingerprint"], "fp12")
 
+
+    def test_picture_space_ships_the_redraw_and_geometry(self):
+        # [assemble] picture_space: the redraw ships unwarped at 2x the room plus geometry.json (LMY-72);
+        # tinted rooms and warp_back_rooms keep the warped-back background
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = make_cfg(tmp)
+            for scene in (12, 14):
+                write_baseline(cfg, scene)
+                write_room(cfg, scene, "web", "L2-fix-s47", passed=True, score=0.9)
+            orig = cfg.section
+            cfg.section = lambda name: ({**orig(name), "picture_space": True, "warp_back_rooms": [14]}
+                                        if name == "assemble" else orig(name))
+            self.assertTrue(assemble.picture_space(cfg, 12))
+            self.assertFalse(assemble.picture_space(cfg, 14))
+            with mock.patch.object(bakeoff, "change_from_original", return_value=40.0):
+                rec12 = assemble.run_job(cfg, {"scene": 12}, "fp12")
+                rec14 = assemble.run_job(cfg, {"scene": 14}, "fp14")
+            room12 = assemble.out_root(cfg) / "backgrounds" / "scene_012"
+            self.assertTrue(rec12["picture_space"])
+            self.assertEqual(Image.open(room12 / "background@2x.png").size, (2 * W, 2 * H))
+            doc = json.loads((room12 / "geometry.json").read_text())
+            self.assertEqual(sidecars.validate_geometry(doc), [])
+            self.assertEqual(doc["room_size"], [W, H])
+            # forward(x) = (x + SHIFT) * SCALE: logic (0, 0) lands at SHIFT in the picture's native px
+            self.assertAlmostEqual(doc["warp"]["points"][0][0], SHIFT[0], places=2)
+            self.assertAlmostEqual(doc["warp"]["points"][0][1], SHIFT[1], places=2)
+            # the shipped picture is the redraw, not the warped-back image with its baseline-filled strip
+            self.assertFalse((np.asarray(Image.open(room12 / "background@2x.png"))[:, -2] == (10, 200, 30)).all())
+            room14 = assemble.out_root(cfg) / "backgrounds" / "scene_014"
+            self.assertNotIn("picture_space", rec14)
+            self.assertFalse((room14 / "geometry.json").exists())
+
+    def test_folded_warp_falls_back_to_the_warped_back_image(self):
+        warp = shifted_warp()
+        warp.dx = warp.dx.copy()
+        warp.dx[:, warp.dx.shape[1] // 2] -= 40.0  # fold a column of cells over its neighbour
+        back = Image.new("RGB", (2 * W, 2 * H), (5, 6, 7))
+        shipped, doc, why = assemble.ship_background(12, picture_for(warp), warp, back)
+        self.assertIsNone(doc)
+        self.assertIs(shipped, back)
+        self.assertIn("geometry.json invalid", why)
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,7 +36,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-from .. import bakeoff, plates
+from .. import bakeoff, plates, roomgeom, sidecars
 from ..config import Config
 from ..jobs import JobSpec
 from ..warp import GridWarp
@@ -44,7 +44,7 @@ from . import baseline, common, extract, geometry, prepare, qa, redraw_bg
 
 NAME = "assemble"
 SUMMARY = "One 2x background per room for the playable pack (the best redraw, else the ESRGAN baseline)"
-CODE = [Path(__file__)]
+CODE = [Path(__file__), Path(roomgeom.__file__)]
 SCALE = 2
 
 
@@ -56,13 +56,49 @@ def out_root(cfg: Config) -> Path:
 # reproduce the original lookup table, so wherever the haze mask applies it shows the
 # native 1996 pixels (scummvm-src engines/sherlock/README-haze-reference.md). Over a
 # redraw those show as old-art streaks; over the ESRGAN baseline they blend in.
+# The Phase 4 engine (fork branch claude/sherlock-engine-phase4) draws the haze in true colour, so
+# with that engine these rooms can take a redraw: set [assemble] haze_baseline = [] in remaster.toml.
 HAZE_ROOMS = frozenset({7, 8, 18, 53, 68})
+
+
+def haze_baseline_rooms(cfg: Config) -> frozenset:
+    """Haze rooms kept on the baseline: [assemble] haze_baseline, default all of HAZE_ROOMS."""
+    value = cfg.section("assemble").get("haze_baseline")
+    return HAZE_ROOMS if value is None else frozenset(int(v) for v in value)
+
+
+def picture_space(cfg: Config, scene: int) -> bool:
+    """Ship this room's redraw in picture space with geometry.json (LMY-72) instead of warping it back.
+
+    [assemble] picture_space = true turns it on (needs the Phase 4 engine, which reads the warp); rooms in
+    [assemble] warp_back_rooms and tinted rooms ([assemble] tint_rooms: the tint is matched in the original
+    layout) keep the warped-back background.
+    """
+    section = cfg.section("assemble")
+    if not section.get("picture_space"):
+        return False
+    keep = {int(s) for s in section.get("warp_back_rooms") or []} | {int(s) for s in section.get("tint_rooms") or []}
+    return scene not in keep
+
+
+def ship_background(scene: int, picture: Image.Image, warp: GridWarp,
+                    warped_back: Image.Image) -> tuple[Image.Image, dict | None, str | None]:
+    """The background for the pack and its geometry.json, or the warped-back image when the warp is unusable.
+
+    Returns (background, geometry document or None, reason for falling back or None). Room sprites are cut
+    from `warped_back` either way: the engine draws world layers in the original layout through the warp.
+    """
+    doc = roomgeom.geometry_sidecar(warp, scene)
+    errors = sidecars.validate_geometry(doc)
+    if errors:
+        return warped_back, None, f"geometry.json invalid, warped back instead: {errors[0]}"
+    return roomgeom.picture_for_pack(picture, warp), doc, None
 
 
 def pick_room(cfg: Config, scene: int) -> dict:
     """Choose the room's source: the most ambitious QA-passing redraw that changes the
-    picture, or the ESRGAN baseline when none qualifies or the room is a haze room."""
-    if scene in HAZE_ROOMS:
+    picture, or the ESRGAN baseline when none qualifies or the room is a haze room kept on it."""
+    if scene in haze_baseline_rooms(cfg):
         return {"scene": scene, "source": "baseline", "backend": None, "level": None, "score": None,
                 "why": "haze room: the engine shows native 1996 pixels under the haze; keep the ESRGAN baseline"}
     min_change = cfg.threshold("bakeoff_min_change", 20.0)
@@ -570,6 +606,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     if common.up_to_date(target, fingerprint):
         return {**(json.loads((target / "pick.json").read_text(encoding="utf-8"))) | {"skipped": True}}
     valid_fraction = None
+    shipped, geometry_doc = None, None
     if pick["source"] == "redraw":
         out_size = (base_img.width, base_img.height)
         sidecar = _read(geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "geometry.json")
@@ -582,10 +619,17 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
         if scene in {int(s) for s in cfg.section("assemble").get("tint_rooms") or []}:
             result = tint_to_original(result, base_img)
             pick = {**pick, "tinted": True}
+        if picture_space(cfg, scene):
+            shipped, geometry_doc, fallback = ship_background(scene, picture, warp, result)
+            pick = {**pick, "picture_space": geometry_doc is not None,
+                    **({"max_stretch": geometry_doc["max_stretch"]} if geometry_doc else {}),
+                    **({"picture_space_fallback": fallback} if fallback else {})}
     else:
         result = base_img
     tmp = common.scratch_dir(cfg, f"assemble-{scene}")
-    result.save(tmp / "background@2x.png")
+    (shipped or result).save(tmp / "background@2x.png")
+    if geometry_doc is not None:
+        common.write_json(tmp / "geometry.json", geometry_doc)
     sprites = room_sprites(cfg, scene, result, tmp)
     ambience = ambience_sprites(cfg, scene, result, tmp)
     canims = canim_sprites(cfg, scene, result, tmp)
