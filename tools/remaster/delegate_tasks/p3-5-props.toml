@@ -1,0 +1,65 @@
+# Delegated 2026-11-23 (Phase 3, LMY-67 props). Spec and acceptance test by Opus; implementation by OpenCode.
+# A NEW module (lesson from p3-2: new files go well, edits inside long modules time out).
+files = ["tools/remaster/stages/props.py"]
+test = "python -m unittest tests.test_remaster_props"
+timeout_s = 2700
+prompt = """
+Create tools/remaster/stages/props.py (Python), a new pipeline stage. Read the acceptance test
+tools/tests/test_remaster_props.py first: its docstring explains the purpose, and it defines every name,
+path and behaviour; do not edit it. Read tools/remaster/stages/hero_walks.py and sprite_test.py for the style
+and the helpers to reuse: sprite_test.fit_canvas (place a frame on a grey canvas, returns placement),
+common.fingerprint / up_to_date / scratch_dir / install_dir / write_json / write_stamp, and
+remaster.propagate.propagate_cycle. Change no other file (the reviewer registers the stage).
+
+Imports: `from .. import imagegen, propagate`, `from ..config import Config`, `from ..jobs import JobSpec`,
+`from . import assemble, common, extract, sprite_test`; call imagegen.generate / imagegen.availability through
+the module so tests can patch them.
+
+1. NAME = "props"; SUMMARY one line; CODE = [Path(__file__), Path(sprite_test.__file__), Path(propagate.__file__)].
+   PROP_PROMPT = ("Photograph of the same object as in the first image, in exactly its shape, size, position, "
+     "outline and colours, on the same plain mid-grey background. It belongs in the room shown in the second "
+     "image: match that room's materials, colours and light. Real materials; keep any writing as it is.")
+   PROP_CHAIN_PROMPT = ("Photograph of the same object as in the first image, in exactly its shape, size, "
+     "position and outline, on the same plain mid-grey background. The second image shows the same object a "
+     "moment earlier: keep exactly its materials, colours and details. It belongs in the room shown in the "
+     "third image: match that room's light. Real materials; keep any writing as it is.")
+2. Settings: ps = cfg.section("sprites").get("props", {}); backend = ps.get("backend", "remote-flux2-klein-4b");
+   canvas = tuple(ps.get("canvas", [512, 512])); seed = int(cfg.section("bakeoff").get("seed", 7)).
+   out_root(cfg) = cfg.work / "props"; job_dir(cfg, scene, room) = out_root / "jobs" / f"scene_{scene:03d}" /
+   f"room_{room:03d}".
+3. Selection, plan(cfg, args) (args unused): for every directory assemble.out_root(cfg) / "backgrounds" /
+   "scene_NNN" (sorted) whose pick.json has "source" == "redraw": read
+   extract.scene_dir(cfg, "room-sprites", scene) / "metadata.json" ("rooms": room_index, directory,
+   frame_count) and extract.scene_dir(cfg, "rooms", scene) / "metadata.json" ("objects"). A room image is a
+   prop when: 1 <= frame_count <= 8; the assemble scene dir has no subdirectory named like its directory
+   (room_NNN); the first object with image_index == room_index and sprite_type in ("active_bg_shape",
+   "hidden") exists; its scale_val (missing or 0 -> 256) is 256. JobSpec(NAME, f"scene_{scene:03d}/room_{room:03d}",
+   {"scene": scene, "room": room, "name": object name}, fingerprint over (object dict, room frame metadata,
+   backend, canvas, seed, PROP_PROMPT, PROP_CHAIN_PROMPT, *CODE), tags=["image-backend-provisional"]).
+4. run_job(cfg, params, fingerprint) -> summary dict: return the stored summary when common.up_to_date.
+   Otherwise, in a scratch dir:
+   - background = assemble.out_root(cfg)/"backgrounds"/scene_NNN/"background@2x.png" (2x of the room).
+   - The object's 1x box for frame i: x0 = pos.x + offset_x, y0 = pos.y + offset_y, size (w, h) of the frame.
+   - room.png: crop of the background around the first frame's box at 2x, expanded by max(w, h) (1x units) on
+     every side and clipped to the image, then put on the canvas with Image.thumbnail-style aspect-preserving
+     resize centred on a grey (128,128,128) canvas of size `canvas`. One room.png per job.
+   - For each frame i in order: frame = the 1x RGBA frame; inp = sprite_test.fit_canvas(frame, canvas)
+     (returns (rgb canvas image, (x, y, fw, fh))); save as f"{i:03d}_input.png".
+     Frame 0: images = [input, room.png], prompt PROP_PROMPT. Frame i > 0: prior = propagate.propagate_cycle(
+     [input_prev, input_i], [redraw_prev, input_i], [alpha_prev, alpha_i], [0], lowfreq_sigma=0.0)[0][1] where
+     input_* are the canvas RGB arrays, redraw_prev the previous redraw (RGB, canvas size) and alpha_* the
+     frames' alpha placed on the canvas the same way as fit_canvas places the frame (resize the alpha channel
+     with NEAREST to (fw, fh) at (x, y) on a zero canvas, as float 0..1); save as f"{i:03d}_prior.png";
+     images = [input, prior, room.png], prompt PROP_CHAIN_PROMPT. Call imagegen.generate(cfg, backend,
+     prompt=..., images=[paths], size=canvas, seed=seed, out=f"{i:03d}.png" path, log_dir=scratch/"logs").
+   - Map back: open the redraw (resize to canvas if needed), crop (x, y, x + fw, y + fh), resize LANCZOS to
+     (2w, 2h); alpha = the original frame's alpha, binarised (alpha > 0 -> 255) and resized NEAREST to (2w, 2h);
+     write RGBA to out_root/scene_NNN/room_NNN/frame_iii@2x.png (i zero-padded to 3; create dirs; overwrite).
+   - Install the job dir with record.json = {"scene", "room", "name", "frames": [file names written in order],
+     "summary": {"status": "ok", "frames": n, "seconds": total seconds from the generate records}} and the
+     stamp (as hero_walks does). Return the summary. Remove scratch dirs on failure.
+5. copy_into_pack(cfg, pack) -> int: for every out_root/scene_NNN/room_NNN/frame_*@2x.png copy it to
+   pack/sprites/scene_NNN/room_NNN/ (create dirs; unlink an existing target first, it may be an APFS clone),
+   return the number copied.
+6. Short module docstring. Run the acceptance test from tools/ with ../.venv/bin/python and fix until it passes.
+"""
