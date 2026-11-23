@@ -24,7 +24,7 @@ defines every name and behaviour; do not edit it. Change no other file.
    frame_*.png in the group's dir have exactly that index's colour. If two indices share one colour, give the
    count to the lower index. Indices never seen get 0.
 
-5. fit_grade(src, dst, weights, ridge=1e-3) -> (matrix, rms): src, dst lists of RGB (0..255) pairs, weights a
+5. fit_grade(src, dst, weights, ridge=1e-5) -> (matrix, rms): src, dst lists of RGB (0..255) pairs, weights a
    list of floats. Solve, on values / 255, the weighted least-squares affine map dst ~ M[:, :3] @ src + M[:, 3]
    with a ridge penalty pulling M towards the identity (rows [[1,0,0,0],[0,1,0,0],[0,0,1,0]]): minimise
    sum_k w_k |M x_k - y_k|^2 + ridge * |M - I|^2 with x_k = [r, g, b, 1]. Normalise weights to sum 1 first.

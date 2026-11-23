@@ -167,6 +167,16 @@ class GradesTest(unittest.TestCase):
         self.assertLess(r["groups"]["bbbb"]["rms"], 3.0)
         self.assertTrue(r["groups"]["aaaa"]["reference"])
 
+    def test_unfit_projection_skipped(self):
+        # a room whose palette scrambles the indices (not a colour shift) gets no grade
+        scrambled = {i: BASE[INDICES[(INDICES.index(i) + 2) % len(INDICES)]] for i in INDICES}
+        write_group(self.src, "hero_vgs", "cccc", [3], scrambled)   # scene 3 dir exists in the pack
+        report = grades.write_grades(self.pack, self.src, self.root / "ref", ["hero_vgs"], max_rms=10.0)
+        g = report["hero_vgs"]["groups"]["cccc"]
+        self.assertIn("skipped", g)
+        self.assertEqual(g["written"], [])
+        self.assertFalse((self.pack / "scene_003" / "grade.json").exists())
+
     def test_cli(self):
         import subprocess
         out = self.root / "report.json"
