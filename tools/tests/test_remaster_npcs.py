@@ -52,8 +52,10 @@ class NpcsTest(PropsTest):
         cfg, summary = self.run_npc(server)
         self.assertEqual(summary["status"], "ok")
         # a cast sheet, the first frame, then [input, anchor, cast] for the other 8 frames
-        self.assertEqual(server.calls[1], ["000_input.png", "cast.png"])
-        self.assertEqual(server.calls[2], ["001_input.png", "001_anchor.png", "cast.png"])
+        # one-off: no cast sheet is generated; the original middle frame is the reference
+        self.assertEqual(server.calls[0], ["000_input.png", "cast.png"])
+        self.assertEqual(server.calls[1], ["001_input.png", "001_anchor.png", "cast.png"])
+        self.assertEqual(len(server.calls), 9)
         out = props.out_root(cfg) / "scene_005" / "room_003"
         self.assertEqual(len(list(out.glob("frame_*@2x.png"))), 9)
         im = np.asarray(Image.open(out / "frame_004@2x.png"))

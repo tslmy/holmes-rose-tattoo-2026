@@ -395,3 +395,21 @@ stage that already existed and is small); tests `test_remaster_npcs.py`.
 
 **Candidate pack 6: `generated/playable-overrides-2x-sprites-p3c6`** = candidate 5 + the two Watson
 animations (48 frames). Sidecars clean; rooms 12 and 67 render on haze2.
+
+## NPC pilot 3: one-offs and a costume note (LMY-60, 2026-11-23)
+
+- One-off figures now use their original middle frame (on studio grey) as the reference instead of a cast
+  sheet generated from it; `[sprites.npcs] descriptions` sets per-animation text (Watson hatless indoors).
+- `Wats67a1` (Watson writing, hatless): **ok**, crawl **1.02**, colour shift 12: steady and no hat now.
+- `29CAB1` (cab): passed drift (23) and colour (10) but crawl **11.1**: the driver changes from frame to
+  frame. So the stage now also gates crawl (`max_twe_ratio`, default 3.0); the cab is kept out.
+- `Whit14a` (patient in a bed frame): rejected (colour 63): the person-oriented prompt ("photograph of the
+  actor ...") made the model draw a man walking, ignoring the scene.
+- `Mcca15a` (man in an apron): rejected (colour 41): the dithered black apron is read as a navy waistcoat.
+
+Lessons: the hero method works for **people who are recurring characters**. For one-offs, the person prompt is
+wrong for scenes (a patient in traction) and the 1996 dither misleads colours; next is a scene-neutral
+prompt for one-offs (as `props`: "the same subject, same pose and colours") and a de-dithered input.
+
+**Candidate pack 7: `generated/playable-overrides-2x-sprites-p3c7`** = candidate 6 with Watson's writing
+animation replaced by the hatless redraw. Sidecars clean; room 67 renders on haze2.

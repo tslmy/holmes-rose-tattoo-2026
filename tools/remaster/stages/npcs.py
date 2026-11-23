@@ -45,7 +45,10 @@ def settings(cfg: Config) -> dict:
             "types": tuple(ns.get("types", ["active_bg_shape", "hidden"])),
             "characters": {str(k).upper(): str(v) for k, v in dict(ns.get("characters", {})).items()},
             "max_colour_shift": float(ns.get("max_colour_shift", 25.0)),
-            "description": str(ns.get("description", ONE_OFF))}
+            # pilot 3: the cab passed drift and colour but its driver changed every frame (crawl 11x)
+            "max_twe_ratio": float(ns.get("max_twe_ratio", 3.0)),
+            "description": str(ns.get("description", ONE_OFF)),
+            "descriptions": {str(k).upper(): str(v) for k, v in dict(ns.get("descriptions", {})).items()}}
 
 
 def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
@@ -71,8 +74,9 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
             if obj is None or obj.get("sprite_type") not in ns["types"]:
                 continue
             fp = common.fingerprint(obj, entry, ps["backend"], ps["canvas"], ps["seed"], ps["max_lf_diff"],
-                                    ns["max_colour_shift"], ns["description"],
-                                    ns["characters"].get(str(obj.get("name", "")).upper()), *CODE)
+                                    ns["max_colour_shift"], ns["max_twe_ratio"], ns["description"],
+                                    ns["characters"].get(str(obj.get("name", "")).upper()),
+                                    ns["descriptions"].get(str(obj.get("name", "")).upper()), "ref-original", *CODE)
             specs.append(JobSpec(NAME, key, {"scene": scene, "room": room, "name": obj.get("name", "")}, fp,
                                  tags=["image-backend-provisional"]))
     return specs
@@ -106,6 +110,15 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     if character:
         description = sprite_test.settings(cfg).get("characters", {}).get(character, {}).get("description",
                                                                                                description)
+    else:
+        # One-off figure: a cast sheet generated from one frame strayed from the original (pilot 2), so the
+        # original middle frame itself, on the studio grey, is the reference run_test reuses as "cast".
+        character = res
+        cast = sprite_test.job_dir(cfg, character, ps["backend"]) / "cast.png"
+        cast.parent.mkdir(parents=True, exist_ok=True)
+        mid = Image.open(base / f"frame_{len(frames) // 2:03d}.png").convert("RGBA")
+        sprite_test.fit_canvas(mid, (1536, 1024))[0].save(cast)
+    description = ns["descriptions"].get(str(name).upper(), description)  # per-animation costume note
     spec = {"resource": res.upper(), "cast_frame": len(frames) // 2, "walk": list(range(len(frames))),
             "loop": False, "frame_size": list(ps["canvas"]), "description": description}
     tmp = common.scratch_dir(cfg, f"npc-{scene:03d}-{room:03d}")
@@ -134,7 +147,9 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             out.putalpha(alpha2x)
             written[f"frame_{i:03d}@2x.png"] = out
         status = "ok"
-        if max(drifts) > ps["max_lf_diff"] or max(shifts) > ns["max_colour_shift"]:
+        twe = record["summary"].get("twe_ratio")
+        if (max(drifts) > ps["max_lf_diff"] or max(shifts) > ns["max_colour_shift"]
+                or (twe is not None and twe > ns["max_twe_ratio"])):
             status = "rejected"
         else:
             dest.mkdir(parents=True, exist_ok=True)
@@ -142,7 +157,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
                 im.save(dest / fname)
                 names.append(fname)
         summary = {"status": status, "frames": len(names), "lf_diff": drifts, "colour_shift": shifts,
-                   "character": character, "twe_ratio": record["summary"].get("twe_ratio"),
+                   "character": None if character == res else character, "twe_ratio": record["summary"].get("twe_ratio"),
                    "extra_figure_max": record["summary"].get("extra_figure_max")}
         common.write_json(tmp / "record.json", {"scene": scene, "room": room, "name": name, "frames": names,
                                                  "summary": summary})
