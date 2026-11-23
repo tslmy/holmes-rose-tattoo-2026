@@ -156,11 +156,18 @@ canim_upscaled = "enhanced/canimations-remaster-20261031"
 # QA-passing redraws rejected by eye ("scene/backend/level"); the room falls back to the next candidate
 # or the baseline. 92 s41: invents a large lit brass lamp over the right margin, pasted patch at the magnifier.
 # 2 repairs: turn the bearskin rug into a live animal lying on the floor; the "VR" bullet holes sit in a pasted patch.
-# 8 repairs: a warm, lit library (chandelier and lamp lit, globe, armchairs) replaces the dark bombed-out room, with
-# smeared pasted patches by the pillars (LMY-73; the user may overturn it).
+# 8: redrawn again with a lights-off room note after the lit-library repairs (LMY-77); judged by eye before use.
 rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2-repair",
             "2/remote-flux2-klein-9b/L2-repair-s31",
-            "8/remote-flux2-klein-9b/L2-repair-s19", "8/remote-flux2-klein-9b/L2-repair-s31"]
+            # 8 s23 passes QA but its chandelier and window lantern are lit; the room is a ruin (LMY-77)
+            "8/remote-flux2-klein-9b/L2-clean-s23",
+            # 6 repair: the exploded building's soot, smashed windows and broken door are gone; street lamp lit
+            # 19 repair-s19: adds a lit table lamp and a lit oil lamp the 1996 attic does not have (LMY-79 round)
+            "6/remote-flux2-klein-9b/L2-repair", "19/remote-flux2-klein-9b/L2-repair-s19"]
+# Redraws accepted by eye although a QA gate failed them (the user's call): count as passing.
+# 8 L2-repair (from s41): every lamp dark; the VLM gate's "red chair on the far left removed" is a red sofa
+# still there (LMY-77, accepted by the user 2026-11-22).
+accepted = ["8/remote-flux2-klein-9b/L2-repair"]
 # Rooms whose 1996 art is deliberately tinted: the redraw takes the original's colour cast (Lab a/b).
 # 81: the red twin of card room 71 (LMY-18).
 tint_rooms = [81]
