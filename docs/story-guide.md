@@ -59,7 +59,8 @@ mislead the player or contradict the script.
 | Baker Street exterior | Street with a newspaper stand and a stall where Wiggins sleeps; a scarf lies near the stand. The 221B door. |
 | 221B sitting room | Holmes's lab table (beakers, tripod, Bunsen burner, sulfite bath), a desk with a pistol, billy club and bull's-eye lantern; Watson present. Bedroom with wardrobe (disguises) and a gramophone. |
 | Scotland Yard street / Station House | Augie the informer at a stall, a constable at the gate. Inside: Lestrade, desk sergeant Duncan, a shelf of encyclopaedias, a prisoner. |
-| Diogenes Club exterior | Aftermath of a bomb: fire wagon, smouldering debris at lower left, a police constable. Must look freshly blasted, not tidy. |
+| Diogenes Club (before the bomb) | Scenes 9 and 59 show the Club intact, before the explosion: keep them as the original's mood and brightness. |
+| Diogenes Club exterior | Scenes 6, 7, 8 are the wrecked Club. Aftermath of a bomb: fire wagon, smouldering debris at lower left, a police constable. Must look freshly blasted, not tidy. |
 | Club bar room | Portraits (one of Mycroft), a snuff box on the floor. |
 | Club lounge | The grandfather clock **lying on its side**, the clock face in sandy residue, Fortescue's leather chair. Wreckage stays. |
 | Stranger's Room | Collapsed wreckage with a support beam; **dark** until Holmes uses the lantern. Do not light it. |
@@ -73,7 +74,7 @@ mislead the player or contradict the script.
 | St James Park | Birdseed seller Birdy with a barrel organ, Fred the macaque, the lake with Sir Avery's birds and his servant Hodgkins (a Crimean veteran). Daylight park. |
 | Old Sherman's Animal Emporium | Pet shop: a birdhouse with a mongoose, Toby the dog. |
 | Castle Street / Deveraux Place | Shops (stationer, sweets); a locked door with a mail slot; a woman killed by a lorry (Red Millie). |
-| Cleopatra's Needle | Thames embankment at night: Constable Roach, stone steps with **blood**, a gaff hook. **Dark** until lit with the lantern. |
+| Cleopatra's Needle | Thames embankment in bright fog (not night, per the original art): Constable Roach, stone steps with **blood**, a gaff hook. The walkthroughs say the steps need the lantern; check in game. |
 | Needham's lodging | Wherryman's room: sea chest with a wet cravat, fireplace with black shoes, a watch on the mantel. |
 | Cambridge, Maudlin College | Porter Fleming with a cup of ale, cricket gear, books of class portraits. |
 | Hemming's studio | Artist's room: celluloid, a sink, photographs. |
@@ -92,11 +93,11 @@ mislead the player or contradict the script.
 
 ## Things a remaster must not change
 
-- **Darkness that is a puzzle**: the Stranger's Room and Cleopatra's Needle
-  are dark until the lantern is used. Room 8 (the bombed, dark ruin) stays
+- **Darkness that is a puzzle**: the Stranger's Room is dark until the lantern
+  is used (Cleopatra's Needle is a bright fog scene in the original). Room 8 (the bombed, dark ruin) stays
   unlit by the user's decision (LMY-77).
-- **Damage that is the plot**: the Diogenes Club rooms and exterior are
-  wrecked; room 6 keeps its explosion damage.
+- **Damage that is the plot**: after the bomb the Diogenes Club (scenes 6, 7,
+  8) is wrecked and keeps its damage; scenes 9 and 59 show it before the bomb.
 - **Who is present**: do not add or remove people. Figures that appear or
   vanish with story state are game objects, not background; redrawn
   backgrounds must be people-free plates.
