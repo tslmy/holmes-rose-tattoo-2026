@@ -14,6 +14,9 @@
   links to them.
 - Never upload game files, game-derived images or extracted text to Linear;
   describe and point to local paths instead. No secrets in Linear.
+- Before redrawing, judging or play-testing anything, read `docs/story-guide.md`:
+  the story, the locations and what a remaster must keep true (darkness that is
+  a puzzle, damage that is the plot, who is present, clue objects, writing).
 - Version control is plain git (GitButler was dropped on 2026-11-23). The main
   checkout stays on branch `claude/integration`; sessions working in it commit
   there, staging only their own files or hunks (`git add <paths>`, or
