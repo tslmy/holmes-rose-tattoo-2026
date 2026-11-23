@@ -253,3 +253,47 @@ LMY-71's default; the accept decision stays queued.
 | Walk play-tests rooms 1 and 26 | heroes walk with the new frames; room 26's script stops at its last `waitidle` (same with it9: a script issue) |
 
 Server images this iteration: ~125 (Watson's 10 cycles with extra seeds).
+
+## Sprite iteration 3: per-room grades (LMY-62, 2026-11-23)
+
+**Watson stop run 74-80 by eye:** no second figure. `extra_figure` reached 0.054-0.074 because the redrawn
+scarf hangs further forward than the 1996 silhouette. Frames 77-78 have small dark cut-out leftovers beside
+the legs (alpha); a cleanup item, not a gate failure. For Watson the gate threshold could reasonably be
+raised to 0.08, or the check made to ignore pixels connected to the figure; left at 0.05 for now.
+
+**`remaster.grades`** (delegated, `p3-4-grades`, passed on attempt 1 in 809 s): for each hero resource, the
+palette-qualified walk extraction (`extracted/palette-walk-all-terra-20261031`) has 10 palette projections
+over the 80 rooms. The reference projection is the one matching `extracted/sprites/<res>` (the palette
+the masters were drawn from: rooms 1, 30, 41, 73). Per projection, a 3x4 matrix on sRGB 0..1 is fitted from
+the pairs (reference RGB, room RGB) of every used index, weighted by how many sprite pixels use the index,
+with a tiny ridge towards identity; written as Phase 4 `scene_NNN/grade.json`. Review changes: weights
+normalised and ridge set to 1e-5 (the delegate's 1e-4 on raw pixel counts did nothing; 1e-3 on normalised
+weights biased real fits), plus a guard that skips fits with rms > 10 or a diagonal below 0.3.
+
+| Projection (rooms) | Holmes rms | Watson rms | Note |
+| --- | ---: | ---: | --- |
+| 53 rooms (2-17, 19, ...) | 0.95 | 0.73 | near identity |
+| 71, 81, 92-98 | 1.39 | 1.87 | |
+| 20, 29, 35, 38, 57 | 0.68 | 0.52 | |
+| 26 | 3.93 | 3.01 | Holmes green x1.19, blue x0.79 |
+| 43, 45 | 4.28 | 8.93 | strongest: red gain 1.23 / 1.47 |
+| 18, 68; 54, 69; 53 | 1.3-2.2 | 1.3-1.7 | |
+| 91 | 59.5 | 62.2 | **skipped**: not a colour shift (a scrambled projection); ungraded |
+| 1, 30, 41, 73 | 0 | 0 | reference; no grade written |
+
+Most rooms change the walk sprites' colours only slightly: the 1996 palettes kept sprite indices nearly
+constant, so the grade is mostly a light trim. Full report: `work/phase3/grades-p3c3.json`.
+
+**Candidate pack 3: `generated/playable-overrides-2x-sprites-p3c3`** = candidate 2 + `grade.json` in 75
+rooms. Sidecar validator clean; smoke 80/80 on `scummvm-phase4-haze2`.
+
+**The grades are applied, and they are subtle.** My first check counted pixels changing by more than 6/255 and
+found none; Phase 4 measured room 26: 23,750 hero pixels change, by at most 6/255. A strong test matrix
+visibly reddens Holmes, and keys match case-insensitively (`work/engine/p4-tests/runs/g-*`). Each row of a
+fitted matrix sums to about 0.98 with an offset near 0.01, so the dark, desaturated coats barely move. That
+is a faithful result: the 1996 palettes recoloured the walk sprites very little from room to room.
+
+**Consequence:** palette-derived grades cannot make the photoreal heroes take on each room's light (plan
+decision 7's intent). That needs a grade measured from the *redrawn* room: for example the colour statistics
+of the redrawn plate along the walk zones against the neutral studio grey of the masters, fitted to a matrix
+with a strength cap. Follow-up issue filed; the palette grades stay in the pack as the baseline.
