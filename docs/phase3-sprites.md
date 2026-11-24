@@ -501,3 +501,25 @@ untouched.
 Queued 2026-11-24: 6 pose resources (120 frames) and a scene 8 cAnim pilot: `08WMATC1`, `08WMATC2` (Watson
 kneels and strikes a match at the debris), `08HPKUP` (Holmes picks up), 115 frames. The runner was paused by
 disk (8 GB free vs the 15 GB floor, LMY-93).
+
+### First pilot run (2026-11-24, afternoon)
+
+Disk recovered to 16 GB and the nine hero-poses jobs ran. Only Holmes `TRIGHT` finished, in 20 min. It was
+rejected on halo (frame 0 at 0.0439, frame 10 at 0.0378, the rest at 0.012 or less). Its numbers: twe 2.71,
+colour shift 14.3 at most, `pose_iou_min` 0.885. The other eight failed three times each because the image
+server at 10.0.0.26:8000 timed out (it answered once in between).
+
+**By eye the run is wrong, and the gates did not catch it.** The original `TRIGHT` is Holmes standing still,
+gesturing with a hand forward. The redraw is Holmes walking: striding legs, swinging arms, no gesture. The cause
+is `sprite_test.CHAIN_PROMPT` ("a moment earlier in the same walk") plus the walk cast sheet. Silhouette IoU
+cannot see it: a stride fits inside the standing outline, and seed-free leg IoU is low on every frame
+(0.42–0.53), so it does not separate them either. Contact sheet, local only:
+`work/hero-walks/jobs/holmes/tright_vgs/strip.jpg`.
+
+**Change:** `hero_poses` now appends `pose_note` to every description: "not walking, keep legs and feet as in
+the first image, standing or kneeling; only head, arms and hands move; copy the arm and hand position". It
+can be set in `[sprites.hero_poses]`. `sprite_test` was left alone so the walk fingerprints stay the same.
+All nine jobs are re-queued with the new fingerprint. Run them with `uv run remaster run --stage hero-poses`
+when the image server is reachable. Judge them **by eye for pose** first; a pose gate still needs a good
+redraw to calibrate against. p3c11 is not built: there are no new hero frames yet, so p3c10 stays the
+working pack.

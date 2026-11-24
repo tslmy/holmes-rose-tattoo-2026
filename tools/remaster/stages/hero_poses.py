@@ -43,6 +43,11 @@ from . import baseline, common, hero_walks, npcs, sprite_test
 
 NAME = "hero-poses"
 SUMMARY = "Redraw the heroes' talk/turn pose resources with their walk cast sheets"
+# sprite_test's chain prompt says "a moment earlier in the same walk" and the cast sheet comes from the walk, so
+# without this the model turns a standing, gesturing pose into a stride (seen on TRIGHT, 2026-11-24).
+POSE_NOTE = ("He is not walking: keep his legs and feet exactly as they are in the first image, whether standing "
+             "still or kneeling; only his head, arms and hands move. Copy the exact arm and hand position of the "
+             "figure in the first image, including anything he holds.")
 CODE = [Path(__file__), Path(sprite_test.__file__), Path(rematte.__file__)]
 
 
@@ -56,6 +61,7 @@ def settings(cfg: Config) -> dict:
     s.setdefault("max_twe_ratio", 3.0)
     s.setdefault("max_colour_shift", 40.0)
     s.setdefault("max_halo", 0.04)
+    s.setdefault("pose_note", POSE_NOTE)
     return s
 
 
@@ -124,7 +130,7 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         picked = job["name"] in [r.upper() for r in s["colour_pick"]]
         fp = common.fingerprint(chars[job["character"]], s["descriptions"].get(job["name"]), picked,
                                 s["backend"], backend_spec, seed, s["max_twe_ratio"], s["max_colour_shift"],
-                                s["max_halo"], job["dest"], *sources, *CODE)
+                                s["max_halo"], s["pose_note"], job["dest"], *sources, *CODE)
         specs.append(JobSpec(NAME, f"{job['character']}/{job['res']}", job, fp,
                              after=[f"sprite-test:{job['character']}/{s['backend']}"],
                              tags=["image-backend-provisional"]))
@@ -159,7 +165,8 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     n = write_baseline(cfg, res, Path(params["src"]))
     spec = dict(sprite_test.settings(cfg)["characters"][character])
     spec.update({"resource": res.upper(), "walk": list(range(n)), "loop": False})
-    spec["description"] = s["descriptions"].get(name, spec.get("description", ""))
+    spec["description"] = " ".join(x for x in (s["descriptions"].get(name, spec.get("description", "")),
+                                               s["pose_note"]) if x)
     if name not in [r.upper() for r in s["colour_pick"]]:
         spec.pop("first_frame_seeds", None)
     size = tuple(spec.get("frame_size", [384, 768]))
