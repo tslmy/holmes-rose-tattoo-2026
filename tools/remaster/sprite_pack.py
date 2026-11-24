@@ -3,9 +3,9 @@
     python -m remaster.sprite_pack BASE_PACK NEW_PACK [--freeze 18:18WTR01 ...]
 
 Clones BASE_PACK with APFS clones (cp -c), then adds:
-  1. hero walk frames (work/hero-walks/<res>/, re-matted) and their frames.json (sidecar v1: origin [0,0],
+  1. hero walk and pose frames (work/hero-walks/<res>/, re-matted) and their frames.json (sidecar v1: origin [0,0],
      alpha own, graded true) for every resource in [sprites.hero_walks] characters;
-  2. redrawn props and room animations (work/props/scene_NNN/room_NNN/), except where the base already
+  2. redrawn props and room animations, and hero cAnims (work/hero-walks/canims/, own alpha) (work/props/scene_NNN/room_NNN/), except where the base already
      holds sprites/scene_NNN/room_NNN/frames.json (a Phase 2 re-cut frame: never overwritten);
   3. frozen texture objects (--freeze SCENE:NAME), only in rooms without geometry.json (a frozen frame is a
      crop of the background in logic space, wrong in a warped room);
@@ -34,7 +34,7 @@ def _put(src: Path, dst: Path) -> None:
 
 def build(base: Path, new: Path, freeze: list[str]) -> dict:
     from . import freeze_objects, grades
-    from .stages import hero_walks, sprite_test
+    from .stages import hero_poses, hero_walks, sprite_test
 
     cfg = load_config()
     if new.exists():
@@ -43,8 +43,13 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
     report = {"base_pack": str(base), "heroes": {}, "rooms_written": 0, "rooms_skipped_frames_json": [],
               "frozen": [], "freeze_skipped_warped": [], "graded_rooms": 0}
     # 1. heroes
-    for c in hero_walks.settings(cfg).get("characters", []):
-        res = sprite_test.settings(cfg)["characters"][c]["resource"].lower().replace(".", "_")
+    hero_resources = [sprite_test.settings(cfg)["characters"][c]["resource"]
+                      for c in hero_walks.settings(cfg).get("characters", [])]
+    hero_resources += [r for rs in hero_poses.settings(cfg)["resources"].values() for r in rs]
+    for resource in hero_resources:
+        res = resource.lower().replace(".", "_")
+        if not (hero_walks.out_root(cfg) / res).is_dir():
+            continue   # a pose resource whose redraw has not passed its gates keeps the base frames
         n = 0
         for f in sorted((hero_walks.out_root(cfg) / res).glob("frame_*@2x.png")):
             _put(f, new / "sprites" / res / f.name)
@@ -64,6 +69,22 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
         for f in frames:
             _put(f, target / f.name)
         report["rooms_written"] += bool(frames)
+    # 2b. hero cAnims (stage hero-poses): re-matted, so they carry their own alpha
+    report["hero_canims"] = []
+    for c_dir in sorted(hero_poses.canim_out_root(cfg).glob("scene_*/canim_*")):
+        target = new / "sprites" / c_dir.parent.name / c_dir.name
+        rel = f"{c_dir.parent.name}/{c_dir.name}"
+        if (target / "frames.json").exists():
+            report["rooms_skipped_frames_json"].append(rel)
+            continue
+        frames = sorted(c_dir.glob("frame_*@2x.png"))
+        for f in frames:
+            _put(f, target / f.name)
+        if frames:
+            (target / "frames.json").write_text(json.dumps(
+                {"version": 1, "resource": rel, "defaults": {"origin": [0, 0], "alpha": "own", "graded": False},
+                 "frames": {}}, indent=2) + "\n")
+            report["hero_canims"].append(rel)
     # 3. frozen texture objects
     for spec in freeze:
         scene, name = spec.split(":", 1)

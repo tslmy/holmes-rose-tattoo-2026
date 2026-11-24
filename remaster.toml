@@ -298,6 +298,18 @@ colour_pick_cycles = [[36, 47], [48, 59]]
 cycles = [[0, 11, true], [12, 23, true], [24, 35, true], [36, 47, true], [48, 59, true],
           [60, 66, false], [67, 73, false], [74, 80, false], [81, 87, false], [88, 94, false]]
 
+[sprites.hero_poses]
+# Phase 3, F3 / LMY-83: the heroes' talk/turn poses (20 frames each), drawn whenever a hero stands or talks.
+# Chained-anchor with the walk cast sheet; re-matted in the stage; gates: crawl, colour shift, halo.
+resources = { holmes = ["TRIGHT.VGS", "TDOWNRG.VGS", "TUPRIGHT.VGS"], watson = ["TWRIGHT.VGS", "TWDOWNRG.VGS", "TWUPRIGH.VGS"] }
+# Seed pick by cast-sheet colour only where Watson's scarf faces the camera (on the back view it turned him round).
+colour_pick = ["TWRIGHT.VGS", "TWDOWNRG.VGS"]
+# Hero cAnims (scripted animations; 540 Holmes + 49 Watson, 26k frames in all): pilot in scene 8 first.
+# 08WMATC1/2: Watson kneels and strikes a match at the debris (play-test F3); 08HPKUP: Holmes picks up.
+canims = { "08WMATC1" = "watson", "08WMATC2" = "watson", "08HPKUP" = "holmes" }
+max_twe_ratio = 3.0
+max_colour_shift = 40   # the 1996 scarf is grey-brown; the walk redraws' scarf is striped orange and blue
+
 [bakeoff.sprite_test]
 # Phase 3 bake-off (2026-11-22): 4B only, a whole walk loop (24-35 loops back to 24), three modes.
 # Phase 1's 8-frame records are kept as work/sprite-test/<character>/remote-flux2-klein-4b-phase1.
