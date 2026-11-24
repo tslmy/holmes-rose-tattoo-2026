@@ -463,3 +463,14 @@ white, in the original pose, solid against the bed. The box's colour shift (30-4
 turning cream like the room's own redrawn bed, so his limit is 45 (reason in `remaster.toml`).
 **Candidate pack 9: `generated/playable-overrides-2x-sprites-p3c9`** = candidate 8 + these 10 frames (now
 the working pack); room 14 renders on haze2.
+
+## Candidate 10 on it13 (2026-11-24)
+
+`remaster.sprite_pack BASE NEW --freeze ...` layers all Phase 3 work onto any background pack: hero frames
+(re-matted) + `frames.json`, redrawn props and room animations from `work/props/` (never over a base folder
+that holds a `frames.json`, i.e. Phase 2's re-cut room objects), frozen texture objects only in unwarped
+rooms, and hero grades merged into the base's `grade.json`.
+**`generated/playable-overrides-2x-sprites-p3c10`** = it13 (62 redrawn rooms, warp, re-cut room objects) +
+heroes (95 + 95), 334 prop/animation folders (0 collisions with re-cut objects), room 18's water and foam
+frozen (room 53's hookah skipped: the room is warped), grades in 75 rooms. Halo audit 0/0; sidecars clean;
+smoke 80/80 on haze2; rooms 14 and 15 checked by eye. This is now the working pack.
