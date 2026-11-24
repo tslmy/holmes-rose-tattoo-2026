@@ -523,3 +523,37 @@ All nine jobs are re-queued with the new fingerprint. Run them with `uv run rema
 when the image server is reachable. Judge them **by eye for pose** first; a pose gate still needs a good
 redraw to calibrate against. p3c11 is not built: there are no new hero frames yet, so p3c10 stays the
 working pack.
+
+### Second run with the pose note (2026-11-24, evening)
+
+The image server came back and all nine jobs ran, at 3.5–7 min each.
+
+| job | gates | twe | colour | halo | pose IoU min |
+|---|---|---|---|---|---|
+| Holmes TRIGHT | rejected: halo | 2.37 | 8.5 | 0.052 | 0.93 |
+| Holmes TDOWNRG | ok | 2.02 | 14.8 | 0.023 | 0.91 |
+| Holmes TUPRIGHT | rejected: twe, halo | 3.86 | 16.4 | 0.073 | 0.87 |
+| Watson TWRIGHT | ok | 2.31 | 15.5 | 0.005 | 0.90 |
+| Watson TWDOWNRG | rejected: twe, halo | 3.48 | 28.2 | 0.062 | 0.85 |
+| Watson TWUPRIGH | rejected: twe | 6.09 | 36.8 | 0.008 | 0.87 |
+| 08WMATC1 (s8 c11) | rejected: colour, halo | 1.55 | 45.8 | 0.32 | 0.86 |
+| 08WMATC2 (s8 c23) | rejected: colour, halo | 1.60 | 49.6 | 0.31 | 0.85 |
+| 08HPKUP (s8 c15) | rejected: halo | 2.44 | 18.8 | 0.12 | 0.88 |
+
+**By eye the stance is still lost, including in the two that passed.** The arms and gestures now follow the
+input, but the legs walk. Watson TWRIGHT strides in every frame. Holmes TDOWNRG drifts into a stride halfway.
+In 08WMATC2, frame 0 kneels and every later frame is a standing walker (the chain copies the previous redraw).
+The two "ok" outputs are moved out of the pack path to `work/hero-walks/rejected-by-eye/`, so p3c11 is
+**not built** and p3c10 stays the working pack.
+
+**Independent mode does not fix it.** In a scratch pilot of TWRIGHT frames 0/5/10/15 with the walk cast
+sheet, the arms were right and the legs still stepped: twe 4.06, pose IoU 0.88. The FLUX.2 klein
+reference-edit route invents a stride from a dark 1996 leg blob plus a walking cast sheet. The silhouette
+gates cannot see this, because a stride fits inside the standing outline.
+
+**What a fix needs:** a route that is told the leg geometry, not just asked for it in the prompt. Options:
+- a pose or edge ControlNet from the 1996 frame (the SDXL/Z-Image ControlNet tools exist in `tools/img2img`);
+- a standing cast sheet, made from a pose frame, for these resources;
+- redraw the upper body only and composite it on SR-cleaned legs.
+
+A cheap leg-stance gate (leg gap or ankle spread vs the input) should land with whichever fix is chosen.
