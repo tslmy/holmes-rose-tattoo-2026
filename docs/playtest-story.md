@@ -126,6 +126,14 @@ Result of the third pass:
 - Still not reached: the signet ring (Mycroft's ward), the Club interior (needs the ring), the 221B lab and Holmes's half of the story, and the journal.
 - New findings: none beyond F1 to F10 (the pixelated NPCs McCabe, the sister and the matron against photoreal rooms are F3 again).
 
+## Fourth pass: signet ring, Club interior, Act 1 partly played
+
+Played naturally from the Scotland Yard chain on: constable topics 1-5 and Augie topics 1-4 (flags 6 and 13 now come from play; the constable patrols, so the click has to land while his hotspot is at the door, about 300 frames after arriving); Daley #1 (flags 77, 289); St Bart's looks and talks, McCabe, the "circuitous passage" topic, ward; Grace #1, Mycroft #1-2, Look at Mycroft (removes the `Hidden` cover), night-table Examine (1893), Grace "fetch water", ring **Remove** gives the signet ring (inventory icon renders). At the Club: Daley **Show** (right-click Daley > Inventory > right-click the ring > Show > click Daley; canim `06WRING`, flag 85) lets Watson into the Club entrance hall (scene 7); Examine of the snuff box (612,436) works; the archway has verb Enter into the lounge (scene 8, dark ruin as decided); Examine then Touch (after about 400 frames) on the overturned clock plays `08WCLCK2` and adds an inventory item; leaving through scene 7's left exit returns to the exterior with a scripted exchange. Forbes did not throw Watson out in this run.
+
+Occlusion (user report, LMY-90): pale halos beside the hero's legs also seen in scenes 6, 7 and 8 (`work/playtest/story-2/keep/`, frames of this pass were not kept); scene list so far 1, 4, 6, 7, 8, 13, 14, 15.
+
+Not reached: the Stranger's Room (lantern), the 221B lab analysis, Holmes's half, the journal. Usage limit hit while walking from the Club to 221B (save `work/playtest/story-saves/club8.000` is in the Club hall, scene 7; saves for each gate are alongside).
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
