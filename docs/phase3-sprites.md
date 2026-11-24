@@ -455,3 +455,11 @@ brings its own floor, a pale strip under the chairs. Next: redraw with a scene p
 entirely in white, bandaged", and cut the alpha to the figure and bed, not the whole box. The ghost the
 play-test saw on the heroes in scenes 1, 4, 13 and 14 is the hero-matte defect fixed in candidate 8 (their
 pack carried p3c7 frames).
+
+**Fixed (pilot 4, 2026-11-24):** `npcs` gained per-animation `routes` (`props` = the props stage's scene
+prompt, no "actor"), a description note appended to that prompt, and `colour_shift_by_name` for scene-sized
+objects. `Whit14a` on the props route with "a man dressed entirely in white ... keep him all white": he stays
+white, in the original pose, solid against the bed. The box's colour shift (30-40) comes from the bed linen
+turning cream like the room's own redrawn bed, so his limit is 45 (reason in `remaster.toml`).
+**Candidate pack 9: `generated/playable-overrides-2x-sprites-p3c9`** = candidate 8 + these 10 frames (now
+the working pack); room 14 renders on haze2.

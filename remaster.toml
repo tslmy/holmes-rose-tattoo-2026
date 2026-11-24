@@ -275,8 +275,12 @@ min_frames = 9
 max_frames = 200
 # Pilot 3: one-offs with the original frame as reference, and Watson hatless indoors. 12WSIT (scene_012/room_023)
 # passed in pilot 2 and is not rerun.
-only = ["scene_029/room_005", "scene_014/room_010", "scene_067/room_015", "scene_015/room_020"]
-descriptions = { "Wats67a1" = "Dr John Watson indoors without a hat: a sturdy man with a moustache and short brown hair, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }
+only = ["scene_014/room_010"]   # pilot 4: the Gentleman in White on the props route (pilots 1-3: see docs)
+routes = { "Whit14a" = "props" }
+# Whit14a's box holds the bed and chairs; the redraw turns the brown 1996 blanket cream like the room's own
+# redrawn bed, so the box mean shifts ~40 although the patient stays white (checked by eye, 2026-11-24).
+colour_shift_by_name = { "Whit14a" = 45 }
+descriptions = { "Whit14a" = "The patient lying in the bed is a man dressed entirely in white: white nightshirt, white trousers and white bandages; keep him all white.", "Wats67a1" = "Dr John Watson indoors without a hat: a sturdy man with a moustache and short brown hair, dark brown three-piece suit, striped orange and blue wool scarf, white shirt, dark shoes." }
 # Recurring characters inside room animations reuse their cast sheet (by object name).
 characters = { "12WSIT" = "watson", "Wats67a1" = "watson" }
 max_colour_shift = 25

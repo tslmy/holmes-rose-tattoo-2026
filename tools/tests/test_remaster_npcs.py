@@ -79,5 +79,30 @@ class NpcsTest(PropsTest):
         self.assertNotIn(["cast_input.png"], server.calls)        # no new cast sheet drawn
 
 
+class NpcsPropsRouteTest(NpcsTest):
+    def test_props_route_note_and_colour_gate(self):
+        prompts = []
+
+        class Spy(Echo):
+            def __call__(self, cfg, name, *, prompt, images, size, seed, out, level=None, settings=None,
+                         log_dir=None):
+                prompts.append(prompt)
+                return super().__call__(cfg, name, prompt=prompt, images=images, size=size, seed=seed, out=out)
+
+        extra = 'routes = { "05WALKER" = "props" }\ndescriptions = { "05WALKER" = "Dressed entirely in white." }\n'
+        path = self.root / "remaster.toml"
+        path.write_text(CONFIG + '[sprites.npcs]\nonly = ["scene_005/room_003"]\n' + extra)
+        cfg = load_config(path)
+        with mock.patch.object(props.imagegen, "generate", Spy()), \
+                mock.patch.object(props.imagegen, "availability", lambda *a, **k: None):
+            spec = npcs.plan(cfg, None)[0]
+            summary = npcs.run_job(cfg, spec.params, spec.fingerprint)
+        self.assertEqual(summary["route"], "props")
+        self.assertEqual(summary["status"], "ok")
+        self.assertTrue(all(p.endswith("Dressed entirely in white.") for p in prompts))
+        self.assertTrue(props.PROP_PROMPT.endswith("soft light."))          # restored afterwards
+        self.assertEqual(len(summary["colour_shift"]), 9)
+
+
 if __name__ == "__main__":
     unittest.main()

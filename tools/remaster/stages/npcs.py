@@ -48,7 +48,14 @@ def settings(cfg: Config) -> dict:
             # pilot 3: the cab passed drift and colour but its driver changed every frame (crawl 11x)
             "max_twe_ratio": float(ns.get("max_twe_ratio", 3.0)),
             "description": str(ns.get("description", ONE_OFF)),
-            "descriptions": {str(k).upper(): str(v) for k, v in dict(ns.get("descriptions", {})).items()}}
+            "descriptions": {str(k).upper(): str(v) for k, v in dict(ns.get("descriptions", {})).items()},
+            # "props" = the scene prompt of the props stage (no "actor"), for figures that are part of a
+            # scene (a patient in traction): the person prompt turned him into a walking man
+            "routes": {str(k).upper(): str(v) for k, v in dict(ns.get("routes", {})).items()},
+            # per-animation colour-gate limit, for scene-sized objects whose box carries furniture that the
+            # redraw legitimately recolours to match the room (record the reason in the config)
+            "colour_shift_by_name": {str(k).upper(): float(v)
+                                     for k, v in dict(ns.get("colour_shift_by_name", {})).items()}}
 
 
 def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
@@ -76,7 +83,10 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
             fp = common.fingerprint(obj, entry, ps["backend"], ps["canvas"], ps["seed"], ps["max_lf_diff"],
                                     ns["max_colour_shift"], ns["max_twe_ratio"], ns["description"],
                                     ns["characters"].get(str(obj.get("name", "")).upper()),
-                                    ns["descriptions"].get(str(obj.get("name", "")).upper()), "ref-original", *CODE)
+                                    ns["descriptions"].get(str(obj.get("name", "")).upper()),
+                                    ns["routes"].get(str(obj.get("name", "")).upper(), "hero"),
+                                    ns["colour_shift_by_name"].get(str(obj.get("name", "")).upper()),
+                                    "ref-original", *CODE)
             specs.append(JobSpec(NAME, key, {"scene": scene, "room": room, "name": obj.get("name", "")}, fp,
                                  tags=["image-backend-provisional"]))
     return specs
@@ -90,9 +100,45 @@ def colour_shift(redraw: np.ndarray, inp: np.ndarray, alpha: np.ndarray) -> floa
     return round(float(np.abs(redraw[m].astype(np.float64).mean(0) - inp[m].astype(np.float64).mean(0)).max()), 2)
 
 
+def _run_props_route(cfg: Config, params: dict, fingerprint: str, note: str | None, max_shift: float) -> dict:
+    """The props stage's per-frame scene edit, with an optional note appended to its prompts, then the colour
+    gate (props has only the drift gate)."""
+    saved = props.PROP_PROMPT, props.PROP_CHAIN_PROMPT
+    if note:
+        props.PROP_PROMPT, props.PROP_CHAIN_PROMPT = saved[0] + " " + note, saved[1] + " " + note
+    try:
+        summary = props.run_job(cfg, params, fingerprint)
+    finally:
+        props.PROP_PROMPT, props.PROP_CHAIN_PROMPT = saved
+    scene, room = params["scene"], params["room"]
+    dest = props.out_root(cfg) / f"scene_{scene:03d}" / f"room_{room:03d}"
+    src = extract.scene_dir(cfg, "room-sprites", scene) / f"room_{room:03d}"
+    shifts = []
+    for f in sorted(dest.glob("frame_*@2x.png")) if dest.is_dir() else []:
+        new = np.asarray(Image.open(f).convert("RGBA")).astype(np.float64)
+        old = np.asarray(Image.open(src / f.name.replace("@2x", "")).convert("RGBA").resize(
+            (new.shape[1], new.shape[0]), Image.NEAREST)).astype(np.float64)
+        m = new[..., 3] > 0
+        if m.any():
+            shifts.append(round(float(np.abs(new[m][:, :3].mean(0) - old[m][:, :3].mean(0)).max()), 2))
+    summary = dict(summary, colour_shift=shifts, route="props")
+    if shifts and max(shifts) > max_shift:
+        summary["status"] = "rejected"
+        shutil.rmtree(dest, ignore_errors=True)
+        summary["frames"] = 0
+    rec_path = props.job_dir(cfg, scene, room) / "record.json"
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    rec["summary"] = summary
+    rec_path.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
 def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     ps, ns = props.settings(cfg), settings(cfg)
     scene, room, name = params["scene"], params["room"], params.get("name", "")
+    if ns["routes"].get(str(name).upper()) == "props":
+        return _run_props_route(cfg, params, fingerprint, ns["descriptions"].get(str(name).upper()),
+                                ns["colour_shift_by_name"].get(str(name).upper(), ns["max_colour_shift"]))
     target = props.job_dir(cfg, scene, room)
     if common.up_to_date(target, fingerprint):
         return json.loads((target / "record.json").read_text(encoding="utf-8"))["summary"]
