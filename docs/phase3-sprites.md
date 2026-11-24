@@ -443,3 +443,15 @@ frames. Sidecars clean; smoke 80/80 on haze2. Old frames kept in `work/hero-walk
 Gate: `rematte.halo_share` (the audit's heuristic) must be <= 0.04 on every hero frame before a pack ships;
 `python -m remaster.rematte` runs after `hero-walks` until the re-seeded cut moves into the stage itself
 (that would change every hero-walk fingerprint and redraw 190 frames, so it waits for the next hero rerun).
+
+## Scene 14 "Gentleman in White" (`Whit14a`, LMY-89 follow-up, 2026-11-24)
+
+The play-test saw his legs as semi-transparent against the redrawn bed. Cause: his 10-frame animation has no
+override (its redraws were rejected in NPC pilots 2 and 3), so the 1996 dithered white figure is drawn over
+the redraw. Pilot 1's props-route frames (`work/npcs-pilot/scene_014/room_010`) tried in a test pack
+(`generated/playable-overrides-2x-sprites-p3c9`, **not** the working pack): photoreal, but he wears light-blue
+trousers (colour shift 32-41, over the gate's 25: the "Gentleman in White" is a story clue), and the frame box
+brings its own floor, a pale strip under the chairs. Next: redraw with a scene prompt plus the note "dressed
+entirely in white, bandaged", and cut the alpha to the figure and bed, not the whole box. The ghost the
+play-test saw on the heroes in scenes 1, 4, 13 and 14 is the hero-matte defect fixed in candidate 8 (their
+pack carried p3c7 frames).
