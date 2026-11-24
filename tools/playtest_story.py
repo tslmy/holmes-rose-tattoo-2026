@@ -22,6 +22,7 @@ ap.add_argument("--autosave", default="0", help="ScummVM autosave_period seconds
 ap.add_argument("--origsave", action="store_true", help="use the engine's own save/load dialogs (scriptable)")
 ap.add_argument("--text", action="store_true", help="speech_mute + subtitles so dialogue text is shown")
 ap.add_argument("--timeout", type=float, default=300)
+ap.add_argument("--engine", help="engine binary (default: the frozen phase-4 build)")
 ap.add_argument("--env", action="append", default=[])
 a = ap.parse_args()
 out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
@@ -45,7 +46,7 @@ env.update({"HOME": str(run), "XDG_CONFIG_HOME": str(run/"config"), "XDG_DATA_HO
 if not a.no_pack: env["SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES"] = a.pack
 for e in a.env:
     k, _, v = e.partition("="); env[k] = v
-cmd = [str(ENGINE), f"--config={run/'scummvm.ini'}", f"--path={DATA}", f"--savepath={saves}",
+cmd = [str(Path(a.engine).resolve() if a.engine else ENGINE), f"--config={run/'scummvm.ini'}", f"--path={DATA}", f"--savepath={saves}",
   f"--screenshotpath={run}", f"--logfile={run/'scummvm.log'}", "--gfx-mode=surfacesdl", "--no-fullscreen",
   "--gui-theme=builtin", "--music-driver=null", "--random-seed=1"]
 if a.save: cmd.append(f"--save-slot={a.slot}")

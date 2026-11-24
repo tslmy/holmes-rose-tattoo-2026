@@ -104,6 +104,41 @@ layers are skipped.
    a pack ships; fast because the outline either rides the object's edge or does not.
 3. Frame audit: `sprite_halo_audit.py` (and an alpha-connectivity check) in the Phase 3 gate.
 
+## The gate, as built (`tools/occlusion_gate.py`)
+
+Engine: branch `claude/occlusion-place` in the fork (worktree `work/occlusion/engine`, from
+`claude/sherlock-engine-phase4`; one commit adds the play-test command `place X Y`, which puts the hero's
+feet at scene coordinates; binary `work/occlusion/engine-bin/scummvm-occ`). Clicking cannot place him:
+most floor near furniture is a hotspot and opens a menu.
+
+Per room, sample feet positions on the walk zones where his body overlaps room objects (a NORMAL object only
+counts while his feet are above its bottom edge), render each twice (pack under test, and the same pack with
+every room-object frame of the room made transparent), and judge H = pixels the pack hides. The cut boundary
+inside the actor must lie on an edge of the room picture (`on_edge` >= 0.55 of cut pixels within 3 px of
+a strong background edge). Exit code 1 on any failure; `cut_NN.png` shows H (green) and the cut (magenta).
+
+```sh
+PYTHONPATH=tools uv run python tools/occlusion_gate.py PACK OUT --save work/playtest/story-saves/baker.000 \
+  --engine work/occlusion/engine-bin/scummvm-occ --scenes 15,22,46,7
+```
+
+First results on the prototype pack (re-cut 7, 15, 22, 46) against the current pack, hero rendered
+at up to 8 points per room (`work/occlusion/gate_before`, `gate_after`):
+
+| room | current pack: judged / failed | re-cut pack: judged / failed |
+|---|---|---|
+| 15 | 7 / 3 | 8 / 1 |
+| 46 | 4 / 3 | 5 / 2 |
+| 22 | not testable: the walk zones allow only 1 spot behind an object | same |
+| 7 | 6 samples, the hero is never cut (he stands in front of everything reachable) | same |
+
+So the gate finds cuts that run along no edge and the re-cut reduces them, but does not remove them.
+The remaining morgue failure (hero at 373,347 behind the instrument table, `work/occlusion/gate_cut05.png`)
+is a cut under the table top that the re-cut did not fix; 46's are in the review list. Caveats: the metric
+is lenient (photoreal rooms have edges everywhere, a bad cut can still land near one), a few samples
+differ between runs by animation frame, and a missing occluder is not detected. Thresholds should be
+re-calibrated on the next pack.
+
 ## Hand-offs
 
 Phase 2 (assemble): call the re-cut in `room_sprites` and write `frames.json`; Phase 3: re-matte
