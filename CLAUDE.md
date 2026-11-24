@@ -26,6 +26,13 @@
   `claude/integration` when done. Commit messages: `type(scope): summary`.
   `git diff` here goes through difftastic: use `git diff --no-ext-diff` for
   patches and checks, and `git show HEAD:<file>` to see what is committed.
+- Usage is limited: every turn re-sends the whole session context, so keep
+  sessions lean. Delegate routine coding, edits, scripted checks and test
+  fixing to OpenCode on the local LLM on the second laptop
+  (`uv run remaster delegate`); spend Claude turns on specs, review and
+  decisions. Only one Opus session works at a time; long-running sessions
+  hand over to a fresh session with a short brief instead of growing past
+  ~200K tokens.
 - Existing rules still apply: no push/PR unless asked, delegate implementation
   to OpenCode on local models via `uv run remaster delegate`, don't delete old
   pilot trees or model caches.
