@@ -474,3 +474,30 @@ rooms, and hero grades merged into the base's `grade.json`.
 heroes (95 + 95), 334 prop/animation folders (0 collisions with re-cut objects), room 18's water and foam
 frozen (room 53's hookah skipped: the room is warped), grades in 75 rooms. Halo audit 0/0; sidecars clean;
 smoke 80/80 on haze2; rooms 14 and 15 checked by eye. This is now the working pack.
+
+## Hero poses and hero cAnims (F3 / LMY-83, 2026-11-24)
+
+The play-test's "idle hero is the 1996 cut-out" (F3, F11) is not the walk resources. Each hero has three
+20-frame **talk/turn resources** that the engine draws whenever he stands or talks: Holmes `TRIGHT`, `TDOWNRG`,
+`TUPRIGHT`; Watson `TWRIGHT`, `TWDOWNRG`, `TWUPRIGH` (`.SEQ` sequences 16-27). In p3c10 they are still SR frames
+(bowler, grey-brown scarf), while the walk redraws wear the cast sheet's striped orange-and-blue scarf.
+Costume variants (`coat3`, `coatwalk`, `green`, `nohat`, `opium`, `tux` and their `3t*`/`ct*`/`gt*`/`ht*`/`it*`/
+`jt*`/`qt*` pose sets), Mycroft, Toby and Wiggins are also original; they come after the base heroes.
+
+Scripted hero animations (**cAnims**, `work/extract/canimations/`, 767 in all, 33k frames) are also original:
+540 Holmes (`NNH*`, 24k frames), 49 Watson (`NNW*`, 1.8k frames), the rest other people and objects. Their 1996
+frames carry room pixels inside the figure's outline (`08WMATC2`: floor debris inside Watson's coat and legs).
+
+**Stage `hero-poses`** (`tools/remaster/stages/hero_poses.py`, `[sprites.hero_poses]`): one sprite_test
+chained-anchor run per pose resource or named cAnim, with the hero's walk cast sheet (so standing matches
+walking). Input: the 2x frames the pack carries (`enhanced/sprites-temporal`, or the assembled cAnim frames) with
+binary alpha. The re-seeded GrabCut of `remaster.rematte` runs inside the stage (it drops the baked room pixels),
+then gates: crawl `twe_ratio` <= 3.0, colour shift <= 40 (the scarf is meant to change), halo <= 0.04 per frame.
+A failing run leaves the original frames. Outputs: `work/hero-walks/<res>/` (pose resources, next to the walks)
+and `work/hero-walks/canims/scene_NNN/canim_NNN/`; `sprite_pack` copies both, writing `frames.json`
+(`alpha: own`; graded for pose resources, not for cAnims). A new stage, so the walk jobs' fingerprints are
+untouched.
+
+Queued 2026-11-24: 6 pose resources (120 frames) and a scene 8 cAnim pilot: `08WMATC1`, `08WMATC2` (Watson
+kneels and strikes a match at the debris), `08HPKUP` (Holmes picks up), 115 frames. The runner was paused by
+disk (8 GB free vs the 15 GB floor, LMY-93).
