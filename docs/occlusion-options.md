@@ -147,9 +147,10 @@ The play-test session reports the same pale strip beside the hero's legs in scen
 (`work/playtest/story-occlusion/scene*_*.jpg`, not re-checked here). Scenes 1 and 4 have few or no
 occluders near the hero, which supports the diagnosis that this strip is the ghost baked into the hero
 frames' alpha (Phase 3), not an occluder. New and separate: in scene 14 the "Gentleman in White"
-patient's legs look semi-transparent against the redrawn bed. That is an NPC sprite/object alpha or
-blend issue and is not covered by the re-cut; it needs its own check (Phase 3 or Phase 2, whichever owns
-that object's frames).
+patient's legs look semi-transparent against the redrawn bed. Phase 3 explains it: `Whit14a` (room_010) has no override yet, so the dithered 1996 figure is
+drawn and reads as semi-transparent; a redraw is queued on their side (docs/phase3-sprites.md). Not an
+occlusion defect and not covered by the re-cut. The pale strip itself is fixed by the p3c8 hero frames
+(my story pack still carried p3c7).
 
 ## Hand-offs
 
