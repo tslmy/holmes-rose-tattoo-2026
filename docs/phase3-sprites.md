@@ -557,3 +557,53 @@ gates cannot see this, because a stride fits inside the standing outline.
 - redraw the upper body only and composite it on SR-cleaned legs.
 
 A cheap leg-stance gate (leg gap or ankle spread vs the input) should land with whichever fix is chosen.
+
+### Hand-over: hero-pose legs (2026-11-24, night)
+
+This session stopped at its context limit. Decision from the coordinating session (LMY-83):
+
+1. **First, land a leg-stance gate** in `hero_poses.run_job`, delegated to OpenCode, so every route is judged
+   the same way. Spec:
+   - **Inputs.** Compare the 1996 input's binary alpha (`work/baseline/sprites/<res>/frame_NNN.png`) with the
+     output alpha after the crop back to base size (the `out` image in `run_job`). Use the input's bounding
+     box, height H.
+   - **Ankle spread.** Horizontal extent of alpha > 127 in the bottom 8% of H.
+   - **Leg gap.** Widest interior background run between the outer edges, in the band 10–25% of H above the
+     bottom.
+   - **Gate.** The frame fails if `|spread_out − spread_in| > 0.06·H`, or if the input has no gap (feet
+     together) and the output has a gap > 0.03·H, or the reverse.
+   - **Record.** Add `leg_fail` (a frame list) and `leg_spread_delta` (max) to the summary.
+   - **Settings.** `max_leg_spread_delta = 0.06` and `max_leg_gap = 0.03` in `settings()`.
+   - **Tests.** Extend `tests/test_remaster_heroposes.py` with a fake that draws a stride: it must reject.
+   - **Calibrate** on the saved run-2 redraws. The outputs that passed are in
+     `work/hero-walks/rejected-by-eye/{tdownrg_vgs,twright_vgs}/` and every job's raw frames are in
+     `work/hero-walks/jobs/<character>/<res>/frames/`. TWRIGHT must fail. The 95-frame walks, scored against
+     their own inputs, should pass.
+2. **Pilot on Watson TWRIGHT and 08WMATC2 only**, two routes:
+   - **(a) Upper-body redraw on 1996 legs.** Redraw as now, then take the legs (bottom ~45% of H, below the
+     coat hem for Holmes) from the SR-cleaned 2x input (`enhanced/sprites-temporal/<res>` or the cAnim's
+     `work/assemble/backgrounds/...` frames). Feather the seam at the waist over about 6% of H and colour-match
+     the legs to the redraw's trousers. Watch the 08WMATC2 kneeling frames: the cut line follows the knee,
+     not a fixed height.
+   - **(b) Pose or edge ControlNet** from the 1996 frame, using `tools/img2img/sdxl_controlnet.py` or
+     `z_image_controlnet_cuda.py`. Those files have uncommitted edits by another session: read them and leave
+     them alone. First check where they can run (the CUDA box? the image server at 10.0.0.26 only serves the
+     FLUX.2 klein reference-edit API) and say which hardware. Skip (b) if it can't run.
+   - **Dropped:** the standing-cast-sheet idea. It still leaves the legs to the model.
+3. **Pick the route** that passes the leg gate and looks right by eye. Then re-queue and run all 9
+   (`uv run remaster hero-poses --enqueue-only`, then `uv run remaster run --stage hero-poses`). Build p3c11:
+   ```
+   cd tools && uv run python -m remaster.sprite_pack ../generated/playable-overrides-2x-remaster-it13 \
+     ../generated/playable-overrides-2x-sprites-p3c11 --freeze 18:18WTR01 18:18WTR02 18:18FOAM01 18:18FOAM02 18:18FOAM03 53:53HOOKA
+   ```
+   Room 53 is skipped as warped, as in p3c10. Then run the halo audit
+   (`tools/sprite_halo_audit.py PACK tright_vgs tdownrg_vgs tupright_vgs twright_vgs twdownrg_vgs twuprigh_vgs
+   svgawalk_vgs watson_vgs`), the occlusion gate on scene 8 and Baker Street, and the haze2 smoke test. Check
+   that the engine applies the cAnim `frames.json` (alpha own), which no render has verified yet.
+
+State:
+- Commits: 74a3c1a (stage), ba93749, d985f6a (pose note), 3184de2.
+- 9 jobs are in the queue as done/rejected under the current fingerprint; they re-queue once the code
+  changes.
+- Disk was at 16 GB, just above the 15 GB floor.
+- Scratch independent-mode pilot: not kept, finding recorded above.
