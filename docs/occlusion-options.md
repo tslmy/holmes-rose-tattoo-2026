@@ -139,6 +139,16 @@ is lenient (photoreal rooms have edges everywhere, a bad cut can still land near
 differ between runs by animation frame, and a missing occluder is not detected. Thresholds should be
 re-calibrated on the next pack.
 
+## Corroboration from the story play-test (2026-11-24)
+
+The play-test session reports the same pale strip beside the hero's legs in scenes 1, 4, 13 and 14
+(`work/playtest/story-occlusion/scene*_*.jpg`, not re-checked here). Scenes 1 and 4 have few or no
+occluders near the hero, which supports the diagnosis that this strip is the ghost baked into the hero
+frames' alpha (Phase 3), not an occluder. New and separate: in scene 14 the "Gentleman in White"
+patient's legs look semi-transparent against the redrawn bed. That is an NPC sprite/object alpha or
+blend issue and is not covered by the re-cut; it needs its own check (Phase 3 or Phase 2, whichever owns
+that object's frames).
+
 ## Hand-offs
 
 Phase 2 (assemble): call the re-cut in `room_sprites` and write `frames.json`; Phase 3: re-matte
