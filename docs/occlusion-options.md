@@ -28,8 +28,10 @@ an occluder also match the background. What is wrong is the **shape**: the cut-o
 carried by a smooth 16 px warp, while the redraw's table, sheet or piano has its own outline. Where the
 1996 outline covers floor in the redraw, a person is cut for no reason (an invisible occluder made of
 background pixels); where the redraw object sticks out of the old outline, the person is drawn over it.
-Animated room objects (shadows, bowl, lamp, 15TSHDW*) have no hires frame at all and are replayed in
-native 1996 pixels.
+Animated room objects (shadows, bowl, lamp, 15TSHDW*) are not cut by `room_sprites` (plate.json lists
+them as "animated"), but the pack does carry re-based 2x frames for them (`sprites/scene_015/room_003`,
+`room_005`, ...) and the engine draws those; Phase 3 confirmed that removing them brings the 1996 shadows
+back. Their alpha is still the 1996 one, so they are outside the re-cut (v1) but not native.
 
 ## Evidence
 
@@ -74,7 +76,7 @@ floor.
 | | What | Cost | Risk |
 |---|---|---|---|
 | (a) engine | warp is already applied to occluders; nothing to add. A depth/priority mask in picture space would be new engine work | high | high, and it does not fix the shape |
-| (b) re-cut alpha from the redraw, keep priorities | per static room object, refine the 1996 outline against the redraw (GrabCut prior, `tools/occlusion_recut.py`), ship the frame with `frames.json` `alpha: own` + `origin`; same draw order, same logic-space object positions | days: one assemble step, an overlay review per room | medium: GrabCut fails on look-alike colours (sheet on a pale floor), so a human checks overlays; animated objects (shadows, lamps) still native |
+| (b) re-cut alpha from the redraw, keep priorities | per static room object, refine the 1996 outline against the redraw (GrabCut prior, `tools/occlusion_recut.py`), ship the frame with `frames.json` `alpha: own` + `origin`; same draw order, same logic-space object positions | days: one assemble step, an overlay review per room | medium: GrabCut fails on look-alike colours (sheet on a pale floor), so a human checks overlays; animated objects (shadows, lamps) keep their 1996 alpha |
 | (c) regenerate masks, hotspots, walk zones from the new art | segmentation or depth from a local model per room (none installed; SAM-class model needed), human-checkable overlays, new hotspot rectangles and zones | weeks; new tooling; hotspots and zones also need a data path into the engine | highest; changes gameplay data (Phase 4 plan keeps hotspots on 1996 geometry) |
 | (d) hybrid | (b) for every static object now; (c) only for the rooms (and the animated objects) where (b) fails review; hotspots only where the audit shows >6 px on a small box | b + a few days | low |
 
