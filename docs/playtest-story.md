@@ -134,6 +134,24 @@ Occlusion (user report, LMY-90): pale halos beside the hero's legs also seen in 
 
 Not reached: the Stranger's Room (lantern), the 221B lab analysis, Holmes's half, the journal. Usage limit hit while walking from the Club to 221B (save `work/playtest/story-saves/club8.000` is in the Club hall, scene 7; saves for each gate are alongside).
 
+## Fifth pass: back to 221B, Holmes's door, the lab close-up (pack p3c10)
+
+Pack: `generated/playable-overrides-2x-sprites-p3c10` used directly (it is a full pack: it13 backgrounds plus the re-matted heroes), same engine. Evidence in `work/playtest/story-3/` (dumps under `*/dumps/`), saves `work/playtest/story-saves/{home221,face221}.000` (not committed). No save was edited.
+
+Played naturally from `club8.000` (Club hall): Club exit to the exterior (scene 6, Daley menu readable), map to Baker Street, 221B door (scene 2). Then:
+
+- Scene 2: bedroom door has Look and **Knock**; Knock gives "What is it, Doctor?" and makes the person hotspot Holmes (`Holm02a`) Talkable; Holmes stays behind the door. Topics shown with the current flags: #1, #3 (and #8); text boxes readable; replies need a click each and the topic box is anchored near the hero, so rows move (a click outside closes it).
+- Holmes's later topics are gated by flags I had not set: #4 and #10 need flag 82 and #5 needs 80, both set only by Daley (`DALE06A.TLK` #3 and #5) and only while the signet ring has *not* been shown (flag 85 must be clear). #2 needs 987, which no talk file sets. This is original game logic, not a remaster fault, but it means a player who shows the ring first cannot get these topics; unverified whether the original has another route.
+- The **clock face** is a separate pickup in the lounge (scene 8): Look at the debris plays `08WMATC2` (Watson strikes a match, "residue reminds me of some bad business I saw in the army"), after about 1,000 frames the hotspot gains **Pick Up**, which cuts to the exterior and puts a "Clock Face" in the inventory (icon renders). Note the earlier pass's "Touch on the clock" (flag 117) is not that item.
+- 221B lab table (`LabW`, Look/Use): item verb **Analyse** (right-click table > Inventory > right-click Clock Face > Analyse > click the table; the harness `verb` command cannot see this item menu, click the entry) opens the lab close-up (scene 92) with Watson's hint line ("warm a sample in a sulfide bath ..."). The close-up is the unchanged original photograph (bars, no remaster).
+- The lab is a pick-and-use puzzle (scraper, beakers, bottles, burner). Scripted click pairs (item then target) changed nothing in 4 attempts (menu mode 20); the hand-over trigger (`BOOM92D.TLK`, the only setter of flag 76) was not reached. So **Holmes's half and the Stranger's Room (lantern; the lantern itself lies in scene 8's right-hand wreckage) were not reached**.
+
+Checked and fine in this pass: scene 8 stays a dark ruin with the Stranger's Room part (right of the lounge) dark; the clock, fallen debris and chain are recognisable and under their hotspots; description and dialogue boxes in 6, 8, 2 are legible; Watson walks behind the pillar in scene 8 correctly occluded (`story-3/d5/dumps/after.png`); no heroes cut wrongly in 2, 6, 8 (`b3/dumps/k2.png`, `a2/dumps/c.png`). 221B (scene 2) rooms and the lab table items are in place.
+
+Findings: none new. F3 again: idle and kneeling (`08WMATC2`) Watson is the low-res cut-out against photoreal rooms (`story-3/d5/dumps/look.png`, `e1/dumps/inv2.png`). Open items are the occlusion LMY-89 room-46 camera (not visited) and everything after the lab.
+
+Hand-over for the next pass: start from `face221.000` (221B, Clock Face in inventory). Solve the scene 92 puzzle: read `work/extract/rooms/scene_92/metadata.json` (uses: scraper on `92clock`, bottles Toggle, beakers, matches on burner; `92011G` runs `Cboom92d` then scene 83) and find how the engine takes a Toggle pick-up (likely press and drag, or a different mouse mode), then play Holmes's half; for the Stranger's Room, Pick Up the Bull's Eye Lantern (scene 8, around (985,317)) and use Illuminate on the wreckage (`wreckage4`).
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
