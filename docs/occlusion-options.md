@@ -141,6 +141,22 @@ is lenient (photoreal rooms have edges everywhere, a bad cut can still land near
 differ between runs by animation frame, and a missing occluder is not detected. Thresholds should be
 re-calibrated on the next pack.
 
+### Gate on pack it13 (re-cut, Phase 2) with the p3c8 hero frames
+
+Run 2026-11-24 on `generated/playable-overrides-2x-remaster-it13` with `watson_vgs` and `svgawalk_vgs`
+overlaid from `...-sprites-p3c8` (clone at `work/occlusion/pack13`, results `work/occlusion/gate13`):
+
+| room | judged / failed | note |
+|---|---|---|
+| 15 | 7 / 2 | (382,376) on_edge 0.54, just under 0.55; (373,347) 0.17, the cut under the instrument-table top that the prototype also left |
+| 13 | 5 / 0 | |
+| 14 | 7 / 1 | (148,334): 1,406 cut px, on_edge 0.49, to be looked at by eye (`gate13/scene_14/cut_*.png`) |
+| 7 | 6 / 0 | the hero is never cut at the reachable spots |
+| 22, 46, 1, 4 | skipped | the walk zones leave fewer than 3 spots where he stands behind an object |
+
+The gate cannot yet judge 22, 46, 1 and 4: sampling needs positions off the walk zones (the `place`
+command allows it) or a second actor. The pass line (0.55) is untuned: one failure is a near miss.
+
 ## Corroboration from the story play-test (2026-11-24)
 
 The play-test session reports the same pale strip beside the hero's legs in scenes 1, 4, 13 and 14
