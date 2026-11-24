@@ -36,7 +36,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-from .. import bakeoff, plates, roomgeom, sidecars
+from .. import bakeoff, plates, recut, roomgeom, sidecars
 from ..config import Config
 from ..jobs import JobSpec
 from ..warp import GridWarp
@@ -44,7 +44,7 @@ from . import baseline, common, extract, geometry, prepare, qa, redraw_bg
 
 NAME = "assemble"
 SUMMARY = "One 2x background per room for the playable pack (the best redraw, else the ESRGAN baseline)"
-CODE = [Path(__file__), Path(roomgeom.__file__)]
+CODE = [Path(__file__), Path(roomgeom.__file__), Path(recut.__file__)]
 SCALE = 2
 
 
@@ -136,7 +136,8 @@ def pick_room(cfg: Config, scene: int) -> dict:
     return pick
 
 
-def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path) -> list[dict]:
+def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path, *,
+                 redrawn: bool = False) -> list[dict]:
     """Cut each static room object out of the room's own 2x background.
 
     The engine draws every room object over the background; for a static object
@@ -184,12 +185,64 @@ def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path
         if layer.get("flipped"):
             cut = cut.transpose(Image.FLIP_LEFT_RIGHT)  # store it un-flipped; the engine flips on draw
         alpha = frame_img.getchannel("A").resize(size, Image.NEAREST)
-        out = Image.merge("RGBA", (*cut.convert("RGBA").split()[:3], alpha))
         out_path = out_dir / f"room_{index:03d}" / "frame_000@2x.png"
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out.save(out_path)
-        written.append({"name": layer["name"], "image_index": index, "path": str(out_path)})
+        record = {"name": layer["name"], "image_index": index, "path": str(out_path)}
+        own = recut_frame(cfg, background, alpha, x, y, flipped=bool(layer.get("flipped")), redrawn=redrawn,
+                          resource=f"scene_{scene:03d}/room_{index:03d}")
+        if own["frame"] is not None:
+            Image.fromarray(own["frame"], "RGBA").save(out_path)
+            common.write_json(out_path.parent / "frames.json", own["frames_json"])
+        else:
+            Image.merge("RGBA", (*cut.convert("RGBA").split()[:3], alpha)).save(out_path)
+        record["recut"] = own["record"]
+        written.append(record)
     return written
+
+
+def recut_frame(cfg: Config, background: Image.Image, alpha: Image.Image, x: int, y: int, *,
+                flipped: bool, redrawn: bool = True, resource: str = "room") -> dict:
+    """Re-cut a static room object's alpha against the redraw (LMY-89, [assemble] recut = true).
+
+    The object covers actors with its frame's alpha; the 1996 silhouette no longer matches the redraw's object,
+    so the frame ships with the refined shape as an own-alpha frame (docs/sidecar-format.md: `alpha: own` and
+    `origin`). Falls back to the native frame (returns frame None) when re-cutting is off, the layer is drawn
+    flipped, the guard rejects the cut, or the frames.json would not validate.
+    """
+    off = {"frame": None, "frames_json": None}
+    section = cfg.section("assemble")
+    if not section.get("recut") or not redrawn:
+        return {**off, "record": None}  # off, or the 1996 picture: its objects already match their frames
+    if flipped:
+        return {**off, "record": {"applied": False, "reason": "flipped layer"}}
+    img = np.asarray(background.convert("RGB"))
+    H, W = img.shape[:2]
+    prior = np.zeros((H, W), bool)
+    a = np.asarray(alpha) > 0
+    y0, x0 = 2 * y, 2 * x
+    sy, sx = max(0, -y0), max(0, -x0)
+    ch, cw = min(a.shape[0] - sy, H - max(0, y0)), min(a.shape[1] - sx, W - max(0, x0))
+    if ch <= 0 or cw <= 0:
+        return {**off, "record": {"applied": False, "reason": "off the room"}}
+    prior[max(0, y0):max(0, y0) + ch, max(0, x0):max(0, x0) + cw] = a[sy:sy + ch, sx:sx + cw]
+    pad = int(section.get("recut_pad", 20))
+    new = recut.refine(img, prior, pad=pad)
+    reason = recut.guard(prior, new)
+    stats = {"old_px": int(prior.sum()) // 4, "removed_px": int((prior & ~new).sum()) // 4,
+             "added_px": int((new & ~prior).sum()) // 4}
+    if reason:
+        return {**off, "record": {"applied": False, "reason": reason, **stats}}
+    rgba, origin = recut.own_frame(img, new, x, y)
+    doc = {"version": 1, "resource": resource, "defaults": {"origin": [0, 0], "alpha": "own", "graded": False},
+           "frames": {"0": {"origin": origin, "alpha": "own"}}}
+    errors = sidecars.validate_frames(doc)
+    native = (alpha.width // 2, alpha.height // 2)
+    errors += sidecars.check_extent((rgba.shape[1], rgba.shape[0]), 2, native)
+    if not -64 <= origin[0] <= 64 or not -64 <= origin[1] <= 64:
+        errors.append(f"origin {origin} outside +-64")
+    if errors:
+        return {**off, "record": {"applied": False, "reason": f"frames.json: {errors[0]}", **stats}}
+    return {"frame": rgba, "frames_json": doc, "record": {"applied": True, "origin": origin, **stats}}
 
 
 def scaled_offset(offset: int, scale: int) -> int:
@@ -630,12 +683,15 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     (shipped or result).save(tmp / "background@2x.png")
     if geometry_doc is not None:
         common.write_json(tmp / "geometry.json", geometry_doc)
-    sprites = room_sprites(cfg, scene, result, tmp)
+    sprites = room_sprites(cfg, scene, result, tmp, redrawn=pick["source"] == "redraw")
     ambience = ambience_sprites(cfg, scene, result, tmp)
     canims = canim_sprites(cfg, scene, result, tmp)
     record = {**pick, "fingerprint": fingerprint, **({"valid_fraction": valid_fraction} if valid_fraction is not None else {})}
     if sprites:
         record["room_sprites"] = [w["name"] for w in sprites]
+        recuts = {f"{w['image_index']:03d} {w['name']}": w["recut"] for w in sprites if w.get("recut")}
+        if recuts:
+            record["recut"] = recuts
     if ambience:
         record["ambience_sprites"] = [w["name"] for w in ambience]
     if canims:

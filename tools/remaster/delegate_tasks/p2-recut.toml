@@ -1,0 +1,20 @@
+# Delegated 2026-11-23 (LMY-89). Spec and acceptance test by Opus; implementation by OpenCode.
+# Ported from the occlusion session's prototype tools/occlusion_recut.py (function refine).
+files = ["tools/remaster/recut.py"]
+test = "python -m unittest tests.test_remaster_recut"
+timeout_s = 1800
+prompt = """
+Create tools/remaster/recut.py (Python; numpy and OpenCV cv2) with three functions: refine, guard and
+own_frame. Read the acceptance test tools/tests/test_remaster_recut.py first: its module docstring is the spec
+and its assertions define every detail; do not edit the test. Also read refine() in tools/occlusion_recut.py:
+it is the prototype to port (same GrabCut set-up), but follow the spec where they differ: the padding is given
+in 2x px (`pad`, no multiplication by a scale), the core erosion radius is the `core` argument, and
+cv2.setRNGSeed(seed) is called right before cv2.grabCut. Arrays are indexed [y, x].
+
+guard: area ratio and IoU as the spec says; format reasons with f"area {ratio:.2f}" and f"iou {iou:.2f}".
+
+own_frame: ys, xs = np.nonzero(new); x0 = (xs.min() // scale) * scale, y0 likewise; x1 = -(-(xs.max() + 1) //
+scale) * scale, y1 likewise; alpha = cv2.GaussianBlur(new[y0:y1, x0:x1].astype(np.uint8) * 255, (0, 0), 0.8);
+rgba = np.dstack([img[y0:y1, x0:x1], alpha]); origin = [int(x0 // scale - x), int(y0 // scale - y)].
+Run the test until it passes.
+"""

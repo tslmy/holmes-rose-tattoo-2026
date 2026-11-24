@@ -329,5 +329,43 @@ class StageTest(unittest.TestCase):
         self.assertIs(shipped, back)
         self.assertIn("geometry.json invalid", why)
 
+class RecutFrameTest(unittest.TestCase):
+    """LMY-89: a static room object's frame is re-cut against the redraw and ships with own alpha."""
+
+    def setup(self, tmp, recut=True):
+        cfg = make_cfg(tmp)
+        cfg.raw.setdefault("assemble", {})["recut"] = recut
+        rng = np.random.default_rng(3)
+        bg = rng.normal(60, 6, (160, 240, 3)).clip(0, 255).astype(np.uint8)
+        bg[40:120, 80:160] = (200, 40, 40)  # the redraw's table: logic x 40..79, y 20..59
+        alpha = np.zeros((80, 80), np.uint8)
+        alpha[8:80, 0:72] = 255  # the 1996 frame at logic (36, 24): 4 px left and down of the redraw's
+        return cfg, Image.fromarray(bg), Image.fromarray(alpha, "L")
+
+    def test_recut_ships_an_own_alpha_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg, bg, alpha = self.setup(tmp)
+            out = assemble.recut_frame(cfg, bg, alpha, 36, 24, flipped=False)
+            self.assertTrue(out["record"]["applied"])
+            self.assertEqual(sidecars.validate_frames(out["frames_json"]), [])
+            self.assertEqual(out["frames_json"]["frames"]["0"]["alpha"], "own")
+            origin = out["frames_json"]["frames"]["0"]["origin"]
+            self.assertEqual(origin, [4, -4])  # the redraw's table starts at logic (40, 20)
+            self.assertEqual(out["frame"].shape, (80, 80, 4))
+            self.assertGreater(out["record"]["added_px"], 0)
+
+    def test_fallbacks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg, bg, alpha = self.setup(tmp)
+            self.assertEqual(assemble.recut_frame(cfg, bg, alpha, 36, 24, flipped=True)["record"]["reason"],
+                             "flipped layer")
+            far = assemble.recut_frame(cfg, bg, alpha, 0, 0, flipped=False)  # prior far from the table
+            self.assertIsNone(far["frame"])
+            self.assertFalse(far["record"]["applied"])
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg, bg, alpha = self.setup(tmp, recut=False)
+            self.assertEqual(assemble.recut_frame(cfg, bg, alpha, 36, 24, flipped=False),
+                             {"frame": None, "frames_json": None, "record": None})
+
 if __name__ == "__main__":
     unittest.main()

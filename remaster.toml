@@ -175,6 +175,9 @@ tint_rooms = [81]
 # world layers through the warp. Rooms listed in warp_back_rooms keep the background warped back to the
 # original layout (tinted rooms always do).
 picture_space = true
+# Re-cut each static room object's alpha against the redraw and ship it as an own-alpha frame (LMY-89):
+# occluders then cover actors by the redraw's shape, not the 1996 one. Redrawn rooms only; guarded.
+recut = true
 warp_back_rooms = []
 
 [golden]

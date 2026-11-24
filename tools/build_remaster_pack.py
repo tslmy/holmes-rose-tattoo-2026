@@ -29,6 +29,10 @@ def copy_room_overrides(background_dir: Path, pack: Path) -> int:
                 continue
             target = pack / "sprites" / scene_dir.name / resource.name
             target.mkdir(parents=True, exist_ok=True)
+            sidecar = target / "frames.json"  # own-alpha re-cut frames (LMY-89) carry their shape and origin
+            sidecar.unlink(missing_ok=True)
+            if (resource / "frames.json").is_file():
+                shutil.copy2(resource / "frames.json", sidecar)
             for frame in sorted(resource.glob("frame_*@2x.png")):
                 dest = target / frame.name
                 dest.unlink(missing_ok=True)
