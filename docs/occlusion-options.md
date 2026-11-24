@@ -154,6 +154,10 @@ overlaid from `...-sprites-p3c8` (clone at `work/occlusion/pack13`, results `wor
 | 7 | 6 / 0 | the hero is never cut at the reachable spots |
 | 22, 46, 1, 4 | skipped | the walk zones leave fewer than 3 spots where he stands behind an object |
 
+On Phase 3's pack `generated/playable-overrides-2x-sprites-p3c10` (it13 plus re-matted heroes; run
+`work/occlusion/gate_c10`): room 15 7 judged / 2 failed (the same two samples), 13 3 / 0, 14 4 / 1
+((217,343), on_edge 0.46), 7 0 judged. The morgue's instrument-table cut remains the one clear failure.
+
 The gate cannot yet judge 22, 46, 1 and 4: sampling needs positions off the walk zones (the `place`
 command allows it) or a second actor. The pass line (0.55) is untuned: one failure is a near miss.
 
