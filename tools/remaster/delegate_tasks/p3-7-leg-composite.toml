@@ -1,0 +1,58 @@
+# Delegated 2026-11-24 (Phase 3, LMY-83, route (a)). Spec by Opus; implementation by OpenCode on the local model.
+files = ["tools/remaster/stages/hero_poses.py", "tools/tests/test_remaster_heroposes.py"]
+test = "python -m unittest tests.test_remaster_heroposes"
+prompt = """
+Route (a) for tools/remaster/stages/hero_poses.py (read the whole file and tools/tests/test_remaster_heroposes.py
+first; the leg-stance gate leg_stance/leg_check is already there, keep it). The model redraws the upper body
+well but invents walking legs. For pose resources, keep the redrawn upper body and composite it on the 1996
+legs from the SR-cleaned input frame, with a soft seam at the waist.
+
+1. New module-level pure function (numpy only):
+
+   def composite_legs(red: np.ndarray, src: np.ndarray, alpha_in: np.ndarray, cut: float, feather: float,
+                      band: float = 0.15) -> np.ndarray:
+       '''red: HxWx4 float32 redraw (RGBA, 0..255) at base size. src: HxWx4 float32 SR input at base size.
+       alpha_in: HxW uint8 binary input alpha (0/255). Returns HxWx4 float32 composite.'''
+       - m = alpha_in > 127; top, bottom = first and last row with any m; H = bottom - top + 1.
+         If m is empty return red unchanged.
+       - yc = top + cut*H; half = feather*H/2. Weight per row y: w = clip((y - (yc - half)) / (2*half), 0, 1)
+         (0 above the seam = redraw, 1 below = legs), broadcast to HxW.
+       - Leg colour matched to the redraw: rows yc <= y < yc + band*H form the band. For each RGB channel,
+         with S = src pixels where m and band, R = red pixels where red alpha > 127 and band: if both have at
+         least 20 pixels, legs_c = (src_c - S.mean()) / (S.std() + 1e-3) * R.std() + R.mean(), else legs_c =
+         src_c. Clip 0..255.
+       - Leg alpha = alpha_in as float (0 or 255).
+       - out RGB = red_rgb*(1-w) + legs_rgb*w; out alpha = red_a*(1-w) + leg_alpha*w.
+       - Where red alpha < 128 and leg alpha > 127, out RGB = legs_rgb (so feathered pixels do not pick up
+         the redraw's background colour).
+
+2. settings(): s.setdefault("legs_from_input", True); s.setdefault("leg_cut", {"holmes": 0.78, "watson": 0.55});
+   s.setdefault("leg_cut_default", 0.55); s.setdefault("leg_feather", 0.06). Add s["legs_from_input"],
+   s["leg_cut"], s["leg_cut_default"], s["leg_feather"] to the common.fingerprint(...) call in plan()
+   (before *sources).
+
+3. run_job(): only for pose resources, i.e. when s["legs_from_input"] is true and not res.startswith("canim_")
+   (cAnims kneel and their 1996 frames carry room pixels, so they keep the plain redraw). After `out` is
+   computed for frame i and BEFORE the halo and leg gates are measured:
+       src = Image.open(Path(params["src"]) / f"frame_{i:03d}@2x.png").convert("RGBA").resize(base.size, Image.LANCZOS)
+       cut = s["leg_cut"].get(character, s["leg_cut_default"])
+       comp = composite_legs(np.asarray(out).astype(np.float32), np.asarray(src).astype(np.float32),
+                             np.asarray(base)[..., 3], cut, s["leg_feather"])
+       out = Image.fromarray(comp.clip(0, 255).astype(np.uint8), "RGBA")
+   The halo, leg gate and written frame then use this composite. Add "legs_from_input": <bool used for this
+   job> to the summary. Change nothing else.
+
+4. Tests in tools/tests/test_remaster_heroposes.py (all existing tests must still pass):
+   - test_composite_legs_unit: red = 100x50x4 with alpha 255 everywhere in rows 10..89, cols 10..39 and RGB
+     (200, 0, 0); src = same shape with RGB (0, 0, 200) and alpha 255 in rows 10..89, cols 15..34; alpha_in =
+     src alpha as uint8. composite_legs(red, src, alpha_in, 0.5, 0.06): row 20 equals red (alpha 255 at
+     col 12, red channel ~200); row 85 has alpha 0 at col 12 (outside the 1996 legs) and alpha 255 at col 20,
+     and its colour at col 20 is close to the redraw's (red channel > 150, because the colour match maps the
+     legs onto the band's redraw colour). With alpha_in all zero the function returns red unchanged.
+   - test_stride_redraw_rescued_by_legs: with the fake stride=True (from the leg gate tests) and default
+     settings, the pose resource run is "ok" with leg_fail == [] and summary["legs_from_input"] True,
+     because the legs now come from the input.
+   - Update test_leg_gate_rejects_stride so it still tests the rejection: write the config with
+     legs_from_input = false (append "legs_from_input = false" under [sprites.hero_poses] in POSES for that
+     test only, then reload the config) and assert rejection as before.
+"""

@@ -1,0 +1,51 @@
+# Delegated 2026-11-24 (Phase 3, LMY-83). Spec by Opus; implementation by OpenCode on the local model.
+files = ["tools/remaster/stages/hero_poses.py", "tools/tests/test_remaster_heroposes.py"]
+test = "python -m unittest tests.test_remaster_heroposes"
+prompt = """
+Add a leg-stance gate to tools/remaster/stages/hero_poses.py (read the whole file and
+tools/tests/test_remaster_heroposes.py first). The redraws come out walking when the input stands; this gate
+compares the legs of the output with the 1996 input.
+
+1. New module-level pure functions in hero_poses.py (numpy only):
+
+   def leg_stance(alpha: np.ndarray) -> tuple[float, float, int]:
+       '''alpha: 2D uint8 array. Returns (spread, gap, H) in pixels.'''
+       - mask = alpha > 127. Bounding box of the mask (rows/cols with any True). H = bbox height
+         (bottom - top + 1). If the mask is empty return (0.0, 0.0, 0).
+       - spread: in the bottom 8% of H (rows from bottom - max(1, round(0.08*H)) + 1 to bottom, inclusive),
+         the horizontal extent of the union of mask columns: (max col - min col + 1), 0 if none.
+       - gap: in the band from 10% to 25% of H above the bottom (rows bottom - round(0.25*H) to
+         bottom - round(0.10*H), inclusive), for each row take the widest run of False pixels strictly between
+         that row's leftmost and rightmost True pixel; gap = the maximum over the band rows (0 if none).
+
+   def leg_check(alpha_in, alpha_out, max_spread: float, max_gap: float) -> tuple[bool, float]:
+       '''Returns (fails, spread_delta_px / H).'''
+       - Use H from the INPUT (leg_stance(alpha_in)). If H == 0 return (False, 0.0).
+       - delta = abs(spread_out - spread_in) / H.
+       - fails if delta > max_spread, or if gap_in <= max_gap*H and gap_out > max_gap*H (feet together in
+         the input, apart in the output), or gap_out <= max_gap*H and gap_in > max_gap*H (the reverse).
+       - Return (fails, round(delta, 4)).
+
+2. settings(): add s.setdefault("max_leg_spread_delta", 0.06) and s.setdefault("max_leg_gap", 0.03).
+
+3. run_job(): inside the per-frame loop, after `out` is computed, call
+   leg_check(np.asarray(base)[..., 3], np.asarray(out)[..., 3], s["max_leg_spread_delta"], s["max_leg_gap"])
+   (base and out have the same size). Collect the frame indices that fail in a list leg_fail and the deltas
+   in a list. After the loop: if leg_fail is non-empty add the reason f"legs {leg_fail}" to reasons
+   (so the job is rejected). Add "leg_fail": leg_fail and "leg_spread_delta": max(deltas) (0.0 if empty) to
+   the summary dict. Do not change anything else in the gates or outputs.
+
+4. Tests in tools/tests/test_remaster_heroposes.py (keep all existing tests passing; they draw a solid
+   rectangle, which has no gap, so they must still be "ok"):
+   - test_leg_stance_unit: build a 200x100 alpha: a standing figure (one solid column block x 40..59, rows
+     0..199) -> gap 0, spread 20. A striding figure: body rows 0..119 at x 40..59, then two legs: left leg
+     x 10..29 and right leg x 70..89 for rows 120..199 -> spread 80, gap 40. leg_check(standing, striding,
+     0.06, 0.03) -> fails True; leg_check(standing, standing, ...) -> fails False and delta 0.0.
+   - test_leg_gate_rejects_stride: add an optional argument `stride=False` to fake_run_test; when True, after
+     colouring the figure, paint the studio grey (128) back over a central vertical band of the figure in its
+     bottom 25% of height (the middle third of the seed's width, in the seed's bounding box), so the output
+     has a gap between two legs while the input rectangle has none. Run the stage with stride=True and assert
+     status "rejected", a reason starting with "legs", summary["leg_fail"] non-empty, and that
+     hero_walks.out_root(cfg)/"twr_vgs" does not exist.
+   - In test_ok_installs_frames_at_original_size also assert summary["leg_fail"] == [].
+"""

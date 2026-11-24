@@ -61,6 +61,12 @@ def settings(cfg: Config) -> dict:
     s.setdefault("max_twe_ratio", 3.0)
     s.setdefault("max_colour_shift", 40.0)
     s.setdefault("max_halo", 0.04)
+    s.setdefault("max_leg_spread_delta", 0.06)
+    s.setdefault("max_leg_gap", 0.03)
+    s.setdefault("legs_from_input", True)
+    s.setdefault("leg_cut", {"holmes": 0.78, "watson": 0.55})
+    s.setdefault("leg_cut_default", 0.55)
+    s.setdefault("leg_feather", 0.06)
     s.setdefault("pose_note", POSE_NOTE)
     return s
 
@@ -130,7 +136,8 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         picked = job["name"] in [r.upper() for r in s["colour_pick"]]
         fp = common.fingerprint(chars[job["character"]], s["descriptions"].get(job["name"]), picked,
                                 s["backend"], backend_spec, seed, s["max_twe_ratio"], s["max_colour_shift"],
-                                s["max_halo"], s["pose_note"], job["dest"], *sources, *CODE)
+                                s["max_halo"], s["pose_note"], job["dest"], s["legs_from_input"], s["leg_cut"],
+                                s["leg_cut_default"], s["leg_feather"], *sources, *CODE)
         specs.append(JobSpec(NAME, f"{job['character']}/{job['res']}", job, fp,
                              after=[f"sprite-test:{job['character']}/{s['backend']}"],
                              tags=["image-backend-provisional"]))
@@ -155,6 +162,91 @@ def write_baseline(cfg: Config, res: str, src: Path | None = None) -> int:
     return n
 
 
+def leg_stance(alpha: np.ndarray) -> tuple[float, float, int]:
+    '''alpha: 2D uint8 array. Returns (spread, gap, H) in pixels.'''
+    mask = alpha > 127
+    if not mask.any():
+        return (0.0, 0.0, 0)
+    rows = np.flatnonzero(mask.any(axis=1))
+    cols = np.flatnonzero(mask.any(axis=0))
+    top, bottom = int(rows.min()), int(rows.max())
+    H = bottom - top + 1
+    r0 = bottom - max(1, round(0.08 * H)) + 1
+    band = mask[r0:bottom + 1]
+    if band.any():
+        c = np.flatnonzero(band.any(axis=0))
+        spread = int(c.max() - c.min() + 1)
+    else:
+        spread = 0
+    lo = bottom - round(0.25 * H)
+    hi = bottom - round(0.10 * H)
+    gap = 0
+    for r in range(max(top, lo), hi + 1):
+        row = mask[r]
+        if not row.any():
+            continue
+        c = np.flatnonzero(row)
+        left, right = int(c.min()), int(c.max())
+        between = ~row[left + 1:right]
+        run = 0
+        for v in between.tolist():
+            if v:
+                run += 1
+                gap = max(gap, run)
+            else:
+                run = 0
+    return (float(spread), float(gap), H)
+
+
+def leg_check(alpha_in, alpha_out, max_spread: float, max_gap: float) -> tuple[bool, float]:
+    '''Returns (fails, spread_delta_px / H).'''
+    spread_in, gap_in, H = leg_stance(alpha_in)
+    if H == 0:
+        return (False, 0.0)
+    spread_out, gap_out, _ = leg_stance(alpha_out)
+    delta = abs(spread_out - spread_in) / H
+    fails = delta > max_spread
+    fails = fails or (gap_in <= max_gap * H and gap_out > max_gap * H)
+    fails = fails or (gap_out <= max_gap * H and gap_in > max_gap * H)
+    return (bool(fails), round(delta, 4))
+
+
+def composite_legs(red: np.ndarray, src: np.ndarray, alpha_in: np.ndarray, cut: float, feather: float,
+                   band: float = 0.15) -> np.ndarray:
+    '''red: HxWx4 float32 redraw (RGBA, 0..255) at base size. src: HxWx4 float32 SR input at base size.
+    alpha_in: HxW uint8 binary input alpha (0/255). Returns HxWx4 float32 composite.'''
+    m = alpha_in > 127
+    if not m.any():
+        return red
+    rows = np.flatnonzero(m.any(axis=1))
+    top, bottom = int(rows.min()), int(rows.max())
+    H = bottom - top + 1
+    yc = top + cut * H
+    half = feather * H / 2
+    y = np.arange(red.shape[0], dtype=np.float32)
+    w2 = np.clip((y[:, None] - (yc - half)) / (2 * half), 0.0, 1.0)      # (H, 1), per-row weight
+    w3 = w2[:, :, None]                                                  # (H, 1, 1), broadcastable onto the RGB channels
+    b0 = int(round(yc))
+    b1 = b0 + int(round(band * H))
+    red_a = red[..., 3]
+    row_band = (y[:, None] >= b0) & (y[:, None] < b1)
+    legs = np.empty_like(src[..., :3])
+    for c in range(3):
+        S = src[..., c][m & row_band]
+        R = red[..., c][(red_a > 127) & row_band]
+        if len(S) >= 20 and len(R) >= 20:
+            legs[..., c] = (src[..., c] - S.mean()) / (S.std() + 1e-3) * R.std() + R.mean()
+        else:
+            legs[..., c] = src[..., c]
+    leg_alpha = alpha_in.astype(np.float32)
+    out = np.empty(red.shape, np.float32)
+    out[..., :3] = red[..., :3] * (1 - w3) + legs * w3
+    out[..., 3] = red_a * (1 - w2) + leg_alpha * w2
+    hole = (red_a < 128) & (leg_alpha > 127)
+    out[..., :3] = np.where(hole[..., None], legs, out[..., :3])
+    return out
+
+
 def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     s = settings(cfg)
     seed = int(cfg.section("bakeoff").get("seed", 7))
@@ -170,11 +262,15 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     if name not in [r.upper() for r in s["colour_pick"]]:
         spec.pop("first_frame_seeds", None)
     size = tuple(spec.get("frame_size", [384, 768]))
+    # cAnim frames (canim_*) carry room pixels in their 1996 outlines; only the pose resources get the
+    # input-legs composite.
+    use_input_legs = bool(s["legs_from_input"]) and not res.startswith("canim_")
+    cut = s["leg_cut"].get(character, s["leg_cut_default"])
     tmp = common.scratch_dir(cfg, f"hero-pose-{character}-{res}")
     try:
         record = sprite_test.run_test(cfg, spec, s["backend"], seed, tmp, mode="chained-anchor",
                                       character=character)
-        written, shifts, halos = {}, [], []
+        written, shifts, halos, leg_fail, leg_deltas = {}, [], [], [], []
         for i in range(n):
             base = Image.open(baseline.out_root(cfg) / "sprites" / res / f"frame_{i:03d}.png").convert("RGBA")
             inp, (x, y, fw, fh) = sprite_test.fit_canvas(base, size)
@@ -184,6 +280,16 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             alpha = cv2.GaussianBlur(fg.astype(np.float32) * 255, (0, 0), 0.7).clip(0, 255).astype(np.uint8)
             canvas = Image.fromarray(np.dstack([rgb, alpha]), "RGBA")
             out = canvas.crop((x, y, x + fw, y + fh)).resize(base.size, Image.LANCZOS)
+            if use_input_legs:
+                src = Image.open(Path(params["src"]) / f"frame_{i:03d}@2x.png").convert("RGBA").resize(base.size, Image.LANCZOS)
+                comp = composite_legs(np.asarray(out).astype(np.float32), np.asarray(src).astype(np.float32),
+                                      np.asarray(base)[..., 3], cut, s["leg_feather"])
+                out = Image.fromarray(comp.clip(0, 255).astype(np.uint8), "RGBA")
+            fails, delta = leg_check(np.asarray(base)[..., 3], np.asarray(out)[..., 3],
+                                     s["max_leg_spread_delta"], s["max_leg_gap"])
+            if fails:
+                leg_fail.append(i)
+            leg_deltas.append(delta)
             shifts.append(round(npcs.colour_shift(rgb, np.asarray(inp.convert("RGB")), seed_a.astype(np.float32)), 2))
             halos.append(round(rematte.halo_share(np.asarray(out)), 4))
             written[f"frame_{i:03d}@2x.png"] = out
@@ -195,6 +301,8 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             reasons.append(f"colour shift {max(shifts)} > {s['max_colour_shift']}")
         if max(halos) > s["max_halo"]:
             reasons.append(f"halo {max(halos)} > {s['max_halo']}")
+        if leg_fail:
+            reasons.append(f"legs {leg_fail}")
         status = "rejected" if reasons else "ok"
         if status == "ok":
             dest = Path(params["dest"])
@@ -205,7 +313,9 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
         summary = {"status": status, "reasons": reasons, "frames": n if status == "ok" else 0,
                    "twe_ratio": twe, "colour_shift": shifts, "halo": halos,
                    "extra_figure_max": record["summary"].get("extra_figure_max"),
-                   "pose_iou_min": record["summary"].get("pose_iou_min")}
+                   "pose_iou_min": record["summary"].get("pose_iou_min"),
+                   "leg_fail": leg_fail, "leg_spread_delta": max(leg_deltas) if leg_deltas else 0.0,
+                    "legs_from_input": use_input_legs}
         common.write_json(tmp / "record.json", {"character": character, "name": name, "dest": params["dest"],
                                                  "frames": list(written), "summary": summary})
         common.write_stamp(tmp, fingerprint, character=character, name=name)
