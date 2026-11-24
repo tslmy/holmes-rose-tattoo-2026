@@ -38,28 +38,29 @@ from PIL import Image
 import occlusion_audit as oa
 
 ROOT = oa.ROOT
-MIN_CUT = 40
+MIN_CUT = 80  # shorter cuts (a shoe tip) are too few pixels to judge; 46-67 px cuts on real edges scored 0.17-0.54
 PASS_ON_EDGE = 0.55
+REUSE = False  # --reuse: judge the frames already rendered in OUTDIR, no engine runs
 
 
 def sample_points(scene: int, max_samples: int) -> list[tuple[int, int]]:
-    """Feet positions on the walk zones where the hero's body overlaps room objects most."""
-    meta = json.loads((ROOT / f"work/extract/rooms/scene_{scene:02d}/metadata.json").read_text())
+    """Feet positions where the hero's body overlaps in-front room objects most (anywhere in the lower room)."""
     plate = json.loads((ROOT / f"work/prepare/scene_{scene:03d}/plate.json").read_text())
     boxes = [(*(int(layer[k]) for k in ("x", "y", "width", "height")), layer.get("z") == "forward")
              for layer in plate["layers"]]
     boxes = [b for b in boxes if b[2] >= 24 and b[3] >= 24]
     scored = []
-    for z in meta["walk_zones"]:
-        for px in range(z["x"] + 6, z["x"] + z["w"] - 5, 10):
-            for py in range(z["y"] + 3, z["y"] + z["h"] - 2, 8):
-                body = (px - 25, py - 110, 50, 110)
-                # a NORMAL object is in front of the hero only while his feet are above its bottom edge
-                overlap = sum(max(0, min(body[0] + body[2], x + w) - max(body[0], x)) *
-                              max(0, min(body[1] + body[3], y + h) - max(body[1], y))
-                              for x, y, w, h, fwd in boxes if fwd or py < y + h)
-                if overlap:
-                    scored.append((overlap, (px, py)))
+    # `place` ignores the walk zones, so sample the whole lower part of the room: occluders are often
+    # where nobody can walk (behind a piano, between tables)
+    for px in range(20, 621, 10):
+        for py in range(220, 471, 8):
+            body = (px - 25, py - 110, 50, 110)
+            # a NORMAL object is in front of the hero only while his feet are above its bottom edge
+            overlap = sum(max(0, min(body[0] + body[2], x + w) - max(body[0], x)) *
+                          max(0, min(body[1] + body[3], y + h) - max(body[1], y))
+                          for x, y, w, h, fwd in boxes if fwd or py < y + h)
+            if overlap:
+                scored.append((overlap, (px, py)))
     scored.sort(reverse=True)
     pts: list[tuple[int, int]] = []
     for _, p in scored:
@@ -112,7 +113,8 @@ def run_script(pack: Path, scene: int, points, out: Path, save: Path, tag: str, 
     cmd = [sys.executable, str(ROOT / "tools/playtest_story.py"), str(script), str(run_dir), "--save", str(save),
            "--pack", str(pack), "--engine", engine, "--env", f"SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SCENE={scene}",
            "--env", "SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SETUP=1", "--timeout", "240"]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, env={**os.environ, "SDL_MAC_BACKGROUND_APP": "1"})
+    if not (REUSE and (run_dir / "stdout.log").is_file()):
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, env={**os.environ, "SDL_MAC_BACKGROUND_APP": "1"})
     where: dict[int, list[int]] = {}
     log = run_dir / "stdout.log"
     for line in (log.read_text(errors="replace").splitlines() if log.is_file() else []):
@@ -125,7 +127,23 @@ def run_script(pack: Path, scene: int, points, out: Path, save: Path, tag: str, 
     return [(run_dir / "dumps" / f"s{i:02d}.png", where.get(i)) for i in range(len(points))]
 
 
-def evaluate(occ_runs, free_runs, targets, out: Path) -> list[dict]:
+def hero_box(pack: Path, scene: int, feet: list[int]) -> tuple[int, int, int, int]:
+    """Picture-space (2x) box around the hero standing at logic `feet`: the gate judges only inside it, so
+    animating NPCs elsewhere in the room do not count as cuts."""
+    x, y = feet
+    gp = pack / f"scene_{scene:03d}" / "geometry.json"
+    if gp.is_file():
+        doc, pts, step = oa.load_geometry(gp)
+        fx, fy = x / step, y / step
+        c0, r0 = min(int(fx), pts.shape[1] - 2), min(int(fy), pts.shape[0] - 2)
+        u, v = fx - c0, fy - r0
+        p = (pts[r0, c0] * (1 - u) * (1 - v) + pts[r0, c0 + 1] * u * (1 - v)
+             + pts[r0 + 1, c0] * (1 - u) * v + pts[r0 + 1, c0 + 1] * u * v)
+        x, y = float(p[0]), float(p[1])
+    return (int((x - 45) * 2), int((y - 135) * 2), int((x + 45) * 2), int((y + 12) * 2))
+
+
+def evaluate(occ_runs, free_runs, targets, out: Path, boxes=None) -> list[dict]:
     """Samples where both runs ended with the hero in the same place."""
     keep = [i for i, ((po, wo), (pf, wf)) in enumerate(zip(occ_runs, free_runs))
             if po.is_file() and pf.is_file() and wo and wf and wo == wf
@@ -145,6 +163,11 @@ def evaluate(occ_runs, free_runs, targets, out: Path) -> list[dict]:
     for i in range(n):
         actor = np.abs(free[i] - bg.astype(np.int16)).sum(-1) > 60
         actor = cv2.morphologyEx(actor.astype(np.uint8), cv2.MORPH_OPEN, k3) > 0
+        if boxes is not None:
+            x0, y0, x1, y1 = boxes[keep[i]]
+            region = np.zeros_like(actor)
+            region[max(0, y0):max(0, y1), max(0, x0):max(0, x1)] = True
+            actor &= region
         hidden = actor & (np.abs(occ[i] - free[i]).sum(-1) > 40)
         hidden = cv2.morphologyEx(hidden.astype(np.uint8), cv2.MORPH_OPEN, k3) > 0
         visible = actor & ~hidden
@@ -173,8 +196,11 @@ def main():
     ap.add_argument("--save", required=True)
     ap.add_argument("--scenes", required=True)
     ap.add_argument("--engine", required=True, help="engine with the `place` play-test command (branch claude/occlusion-place)")
+    ap.add_argument("--reuse", action="store_true", help="re-judge existing frames in OUTDIR without rendering")
     ap.add_argument("--max-samples", type=int, default=6)
     a = ap.parse_args()
+    global REUSE
+    REUSE = a.reuse
     pack, out = Path(a.pack).resolve(), Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     report, failed = {}, 0
@@ -188,10 +214,11 @@ def main():
             report[scene] = {"note": f"only {len(pts)} sample points, skipped"}
             continue
         free_pack = out / f"free_pack_{scene:02d}"
-        make_free_pack(pack, free_pack, scene)
+        if not REUSE:
+            make_free_pack(pack, free_pack, scene)
         occ = run_script(pack, scene, pts, sdir, Path(a.save).resolve(), "occ", a.engine)
         free = run_script(free_pack, scene, pts, sdir, Path(a.save).resolve(), "free", a.engine)
-        res = evaluate(occ, free, pts, sdir)
+        res = evaluate(occ, free, pts, sdir, [hero_box(pack, scene, list(p)) for p in pts])
         for r in res:
             if r["sample"] >= 0:
                 r["at"] = list(pts[r["sample"]])

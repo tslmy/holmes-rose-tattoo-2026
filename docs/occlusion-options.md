@@ -161,6 +161,35 @@ On Phase 3's pack `generated/playable-overrides-2x-sprites-p3c10` (it13 plus re-
 The gate cannot yet judge 22, 46, 1 and 4: sampling needs positions off the walk zones (the `place`
 command allows it) or a second actor. The pass line (0.55) is untuned: one failure is a near miss.
 
+### Gate v2 (2026-11-24): every room judgeable, used as a before/after comparison
+
+Changes: samples are taken anywhere in the lower room (`place` ignores walk zones), only inside a box
+around the hero (animating NPCs no longer count), cuts under 80 px are not judged (a shoe tip), and
+`--reuse` re-judges stored frames. Run on `generated/playable-overrides-2x-sprites-p3c10` against the
+story pack (it12 + p3c7), 8 samples per room, rooms 15, 22, 46, 7, 1, 4, 13, 14
+(`work/occlusion/gate_c10c`, `gate_base`):
+
+| room | p3c10 failed / judged | story pack failed / judged |
+|---|---|---|
+| 15 | 1 / 6 | 1 / 4 |
+| 22 | 0 / 8 | 5 / 8 |
+| 46 | 2 / 4 | 3 / 3 |
+| 13 | 3 / 8 | 3 / 6 |
+| 4 | 3 / 3 | 6 / 7 |
+| 1 | 1 / 1 | 1 / 2 |
+| 7, 14 | 0 / 0 | 0 / 0 and 0 / 1 |
+| total | 10 / 30 (33%) | 19 / 31 (61%) |
+
+* The morgue instrument-table "failure" was a short cut (46-67 px) at the table's back edge, a shoe tip
+  disappearing correctly; it was a metric artefact and is gone with the 80 px minimum.
+* Room 22 (piano) went from 5 of 8 bad cuts to none: the re-cut works there.
+* Remaining failures in 4, 1, 13 and 46 are partly noise: other sprites in front of the hero (NPCs, the
+  carriage) and pose differences between the two renders leave boundaries that are not picture edges. Room 4
+  is unwarped (baseline plate), so its failures are the noise floor (6 of 7 on the old pack too). Treat the
+  gate as a regression check (failure share must not rise per room) plus `cut_NN.png` for review, not as
+  an absolute pass/fail. Room 46's camera and tripod (kept native by the re-cut guard) show a real straight
+  rectangular cut (`gate_c10c/scene_46/cut_03.png`): that is the segmentation-fallback candidate, not done.
+
 ## Corroboration from the story play-test (2026-11-24)
 
 The play-test session reports the same pale strip beside the hero's legs in scenes 1, 4, 13 and 14
