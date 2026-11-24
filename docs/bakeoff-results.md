@@ -1,5 +1,29 @@
 # Phase 1 bake-off results
 
+## Iteration 11: room objects re-cut against the redraw, pack it13 (2026-11-23)
+
+- **Why (LMY-89, `docs/occlusion-options.md`):** room objects cover actors with their frame's alpha. Those frames
+  kept the 1996 silhouettes while the redraw's objects have other shapes, so actors were cut where the
+  redraw shows floor (the morgue's body table and sheet).
+- **Change:** for every static room object in a redrawn room, `assemble` refines the 1996 silhouette against
+  the room's redraw in logic space:
+  - The cut is GrabCut, seeded so runs reproduce (`tools/remaster/recut.py`, delegated as `p2-recut`, ported
+    from the occlusion session's `tools/occlusion_recut.py`).
+  - It ships as an own-alpha frame with `frames.json` (`alpha: own` + `origin`, validated against the sidecar
+    format). The engine then covers actors by the new shape in draw order; Phase 3's actor frames are already
+    own-alpha.
+  - A guard keeps the native frame when the cut's area is outside 0.6–1.6× the 1996 shape or its IoU is
+    below 0.5. Flipped layers and baseline rooms aren't re-cut.
+  - The pack builder copies `frames.json`. Switch: `[assemble] recut = true`.
+- **Result:** 490 objects re-cut, 60 kept native (29 area, 27 IoU, 3 sidecar bounds, 1 flipped). Pack
+  `generated/playable-overrides-2x-remaster-it13`: sidecar validator clean, smoke test 80/80 on
+  `scummvm-phase4-haze2`.
+- **Review:** overlay sheets `work/assemble/recut-overlays/sheet-01..16.jpg` (`tools/recut_overlays.py`:
+  red = 1996 outline, cyan = re-cut outline, yellow = kept native). A first by-eye pass found the cuts
+  tracking the redrawn furniture well. The user's pass is queued, non-blocking (LMY-92, default: ship).
+  Rooms where the cut fails (e.g. room 46's camera on its tripod) go to the occlusion session's
+  segmentation fallback. That session also owns the render-test gate.
+
 ## Iteration 10: paste fix, dark room 8, pack it12 (2026-11-23)
 
 - **Pasted boxes (LMY-79).** The geometry stage pasted every writing/clue object's whole bounding box back
