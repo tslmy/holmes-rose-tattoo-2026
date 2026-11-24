@@ -413,3 +413,33 @@ prompt for one-offs (as `props`: "the same subject, same pose and colours") and 
 
 **Candidate pack 7: `generated/playable-overrides-2x-sprites-p3c7`** = candidate 6 with Watson's writing
 animation replaced by the hatless redraw. Sidecars clean; room 67 renders on haze2.
+
+## Hero re-matte (LMY-89, 2026-11-23)
+
+The occlusion session found a pale grey ghost beside the heroes' legs inside their own alpha
+(`docs/occlusion-options.md`; `tools/sprite_halo_audit.py` flagged 39 of 95 Watson and 7 of 95 Holmes
+frames). Cause: the hero frames' alpha came from GrabCut seeded by the 1996 silhouette; where the redrawn
+figure is narrower, studio grey stayed inside the alpha.
+
+Rules on the final PNGs failed (they store black, not studio grey, under the transparent pixels; Holmes's
+grey coat matches the studio grey, so colour thresholds and edge-aware floods either missed the ghost or cut
+the coat). **`remaster.rematte`** reruns GrabCut on the stored full-canvas redraw with better seeds: sure
+background far from the 1996 silhouette, probable background where a pixel near it matches the local
+studio grey, sure foreground inside it where a pixel is clearly not studio grey; the largest figure is
+kept, with a one-pixel soft edge. Where a stored canvas no longer matches the frame (27 Watson frames whose
+job folders were overwritten by the iteration-2 rerun) the 2x frame itself is re-seeded on a grey margin.
+
+| | Flagged before | Flagged after | Frames changing area > 12% |
+| --- | ---: | ---: | ---: |
+| `watson_vgs` | 38-39 | **0** | 0 |
+| `svgawalk_vgs` | 7 | **0** | 0 |
+
+Side effect: the old cut clipped the top of the hats; the new one keeps them. In game (room 15, the
+morgue, where the ghost was found) the patch is gone (`work/playtest/p3c8/`).
+
+**Candidate pack 8: `generated/playable-overrides-2x-sprites-p3c8`** = candidate 7 with the re-matted hero
+frames. Sidecars clean; smoke 80/80 on haze2. Old frames kept in `work/hero-walks/*-pre-rematte`.
+
+Gate: `rematte.halo_share` (the audit's heuristic) must be <= 0.04 on every hero frame before a pack ships;
+`python -m remaster.rematte` runs after `hero-walks` until the re-seeded cut moves into the stage itself
+(that would change every hero-walk fingerprint and redraw 190 frames, so it waits for the next hero rerun).
