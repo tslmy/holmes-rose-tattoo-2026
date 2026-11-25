@@ -691,3 +691,57 @@ A route that could work: use this pose-correct frame as the *input* image of the
 with the walk cast sheet as the reference ("same pose, dress and face as the reference"). Klein invented
 strides from a dark 1996 leg blob, but it may keep the stance of a clean photoreal figure. For the cAnims,
 mask the debris out of the control (silhouette plus strong edges only).
+
+### Two-stage pilot: ControlNet pose, then klein identity (2026-11-25, LMY-83) — works
+
+Stage 1: the MLX Z-Image ControlNet frame (above), each frame from its own 1996 frame. For the cAnim, the control
+is debris-masked: blur 2.5, canny 60/160 plus the silhouette outline. Stage 2: `imagegen.generate(cfg,
+"remote-flux2-klein-4b", prompt=sprite_test.FRAME_PROMPT + pose_note, images=[stage-1 frame, the job's walk
+cast.png], size=(384, 768), seed=7)`, ~7 s per frame. Same frames as before: Holmes TDOWNRG 0/9/13, 08WMATC2
+0/12/24/30. Scratch only (scratchpad scripts `cn_controls2.py`, `cn_gen.py`, `klein_stage2.py`), not kept.
+
+**By eye: works.** Klein keeps the stance of a clean photoreal figure. Watson kneels in all four frames, and
+the debris is gone. He has the striped orange-and-blue scarf, the brown suit, the bowler and the walk frames'
+moustached face, consistent across frames. Holmes stands still in his 3/4 view as the walk frames' dark-haired
+actor, with the deerstalker and Inverness cape, consistent across frames. Faults: Holmes frame 9's gesture hand is a
+pale glove-like blob (from stage 1), and his cape is closed where the walk frames show it open. In 08WMATC2
+frame 0 **the lit match is not visible** (a story-relevant light source: check every match frame).
+
+Numbers (re-matted with the stage's own GrabCut path, mapped to base size):
+
+| frame | halo | IoU vs 1996 | leg gate |
+|---|---|---|---|
+| TDOWNRG 0 / 9 / 13 | 0.002 / 0.004 / 0.049 | 0.92 / 0.90 / 0.92 | pass / fail (hand at hem) / pass |
+| 08WMATC2 0 / 12 / 24 / 30 | 0.006 / 0.008 / 0.008 / 0.006 | 0.94 / 0.95 / 0.90 / 0.93 | fail (Δ 0.15) / pass / fail (Δ 0.11) / pass |
+
+The leg-gate failures are **false positives on frames that look right.** The kneeling back foot reaches past
+the 1996 frame's debris-blurred bottom row, and Holmes's hand hangs at hem height. As a hard reject the gate
+would throw out good kneel frames.
+
+### Hand-over: wire the two-stage route (2026-11-25)
+
+This session stopped near its context limit. Next session, per the coordinating session's go-ahead (LMY-83):
+
+1. **Wire it as a `hero-poses` route** (delegate to OpenCode): a setting `route = "controlnet-klein"` (default for
+   all 9 jobs). Per frame, independent, not chained:
+   - Control: the SR 1996 frame on the sprite_test canvas (`fit_canvas`, 384x768), blur 2.5, canny 60/160,
+     OR the silhouette outline.
+   - Stage 1 runs in a subprocess of the mflux uv tool (`~/.local/share/uv/tools/mflux/bin/python -I`, with
+     `HF_HUB_OFFLINE=1`, model `mflux-community/z-image-turbo-controlnet-union-2-1-mflux-q8`, canny strength
+     1.0, `controlnet_strength` 0.9, 8 steps, seed 7). Load the model once per job, not once per frame (the
+     first step is ~95 s). Prompt: the character description + "standing still, feet together" / "kneels on one
+     knee" per resource (a `descriptions` entry) + a plain grey studio backdrop.
+   - Stage 2 is the call above.
+   - Then the existing re-matte, crop-back and gates.
+   - Disable `legs_from_input` for this route. Make the leg gate **record-only** (summary, not a reject
+     reason) for this route, since it misfires on kneels.
+   - Add the route settings to the fingerprint.
+   - Tests: a fake stage 1 and a fake `imagegen.generate`.
+2. **Run the 8 remaining jobs** (TWRIGHT has a good route-(a) result; re-run it too only if the costume should
+   match the others): ~150 s per frame on the Mac for stage 1, so ~10 h in the background (235 frames).
+   Judge by eye, against the walk frames: stance, scarf/coat/face, consistency, and the match in 08WMATC1/2.
+3. **Build p3c12** with the p3c11 command, using the new output name. Then: halo audit, sidecars, the haze2
+   smoke, the occlusion gate on 8/1/2, and confirm the engine applies the cAnim `frames.json` (first time a
+   cAnim will be in a pack).
+
+Disk: ~15 GB free; nothing was downloaded (the q8 model is already cached).
