@@ -745,3 +745,67 @@ This session stopped near its context limit. Next session, per the coordinating 
    cAnim will be in a pack).
 
 Disk: ~15 GB free; nothing was downloaded (the q8 model is already cached).
+
+### Two-stage route, full run and p3c12 (2026-11-25, LMY-83)
+
+`hero_poses` has a `route = "controlnet-klein"` setting (668a5d9, delegated as `p3-8-controlnet-klein`; review
+removed a duplicated test method and added a contact strip: 1996 input, stage 1, final). Stage 1 is
+`tools/remaster/zimage_stage1.py` under the mflux tool's Python, cached in `work/hero-walks/stage1/`; stage 2 is
+the klein edit with the walk cast sheet. The leg gate is record-only. Each resource has a posture sentence in
+`[sprites.hero_poses.poses]` (pose resources also ask for bare, empty hands, ba63dd8). All 235 stage-1 frames
+rendered overnight (~150 s each). Stage 2 needed three more passes because the image server stopped answering.
+
+| resource | gates | twe | colour | halo max | leg fails (record) | by eye | in p3c12 |
+|---|---|---|---|---|---|---|---|
+| Holmes TRIGHT | twe, halo (frames 1, 12) | 3.40 | 15.4 | 0.054 | 2 | stance kept; invented sheet of paper, black gloves, extra hanging hand | no |
+| Holmes TDOWNRG | halo (frame 13) | 2.98 | 18.9 | 0.043 | 7 | stance kept, consistent; a black object at his face in frame 8 | no |
+| Holmes TUPRIGHT | twe | 3.30 | 26.6 | 0.004 | 14 | good: stance, coat, consistent | no |
+| Watson TWRIGHT | pass | 2.80 | 8.6 | 0.006 | 0 | **front leg raised in every frame** | no (p3c11's route-a frames) |
+| Watson TWDOWNRG | halo (17 frames) | 2.48 | 16.6 | 0.146 | 1 | front leg raised in every frame | no |
+| Watson TWUPRIGH | pass | 2.13 | 14.1 | 0.001 | 0 | stands; scarf, coat, hat match; a few trimmed sleeve ends | **yes** |
+| 08WMATC1 | pass | 1.47 | 18.6 | 0.017 | 23 | kneel and costume good; **match flame gone** | no |
+| 08WMATC2 | pass | 1.54 | 10.4 | 0.016 | 6 | kneel and costume good; **match flame gone** | no |
+| 08HPKUP | halo (frames 17, 20) | 2.67 | 10.9 | 0.040 | 20 | second figure while crouching; turned round in frame 0 | no |
+
+4 of 9 pass the gates; **1 of 9 (TWUPRIGH) also passes by eye**. The match is story content (Watson lights the
+dark lounge), so both match animations stay original.
+
+What the run shows:
+- **Stage 1 is sound.** Stance, kneel, facing and the lit match are in the stage-1 frames. The failures above
+  come mostly from stage 2: raised leg, lost flame, extra hand or figure, turned figure. The pilot's seven good
+  frames did not predict this.
+- **The gates miss the raised leg.** TWRIGHT passes every gate with 0 leg fails: the matte is seeded from the
+  1996 outline and cuts the raised foot off.
+- **Stage 2 is cheap to retry** (cached stage 1; ~7 s a frame when the server is healthy, ~90 s on 2026-11-25).
+- **Prompt test 1** (scratch): an edit-style prompt ("keep the first image's pose") fixed Watson's standing
+  legs but replaced kneeling frames with the cast sheet's front view and added matches to standing frames.
+- **One server timeout fails every later job in a run:** `imagegen.availability` caches the failed health check
+  for the life of the process.
+
+`generated/playable-overrides-2x-sprites-p3c12` = p3c11's recipe on it13 + the new Watson TWUPRIGH; TWRIGHT is
+p3c11's, copied back into `work/hero-walks/twright_vgs`. The rejected two-stage outputs are in
+`work/hero-walks/rejected-by-eye/two-stage/`. No cAnim is in the pack, so the engine's cAnim `frames.json`
+(alpha own) is still unverified. Halo audit 0 flagged on all eight hero resources.
+
+Checks on p3c12: smoke 80/80 on haze2 (`work/smoke/p3c12.log`). Occlusion gate v2 on rooms 8, 1, 2
+(`work/occlusion/gate_c12`, exit 1):
+
+| room | p3c11 judged / failed | p3c12 judged / failed | p3c12 median on_edge |
+|---|---|---|---|
+| 8 | 0 / 0 | **1 / 1** | 0.08 |
+| 1 | 1 / 1 | 0 / 0 | - |
+| 2 | 4 / 0 | 4 / 0 | 0.855 |
+
+The room objects are unchanged, so the differences follow the hero frames (or the idle animation's phase between
+the gate's two renders). The new room 8 failure (sample 1, 98 px) shows by eye as a speckle along Watson's coat
+edge below the elbow, with the new TWUPRIGH frame drawn; no visible bite is taken out of him. The cause is not
+established.
+
+**Left to do (LMY-83):** eight of the nine resources. No further prompt round without the coordinating session's
+go-ahead. Candidates, untested unless said:
+- stage 2 without the word "kneeling" for standing resources (prompt test 2 was stopped after one image, so it
+  has no result);
+- composite the match flame from the stage-1 frame or the 1996 frame, deterministically;
+- other seeds for single bad frames (TDOWNRG 13, TRIGHT 12);
+- a pose check on image content that sees a raised foot;
+- `imagegen.availability` should not cache a failed health check for a whole run.
