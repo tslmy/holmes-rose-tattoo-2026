@@ -65,7 +65,8 @@ the player's save-game flags.
 The August FLUX.1 script (`tools/flux_redraw_rosetattoo_backgrounds.py`) and the optional GPT
 Image pass (`tools/openai_image_rosetattoo_pass.py`) were removed on 2026-11-22; see
 [`code-archive.md`](code-archive.md) for the commits that still have them. The backgrounds are now
-redrawn by the `remaster` pipeline (`uv run remaster redraw-bg`, then `qa` and `assemble`; backends
+redrawn by the `remaster` pipeline (`uv run remaster redraw-bg`, then `qa`, `clean-plates` (paints
+story-flag-gated objects out of the pick) and `assemble`; backends
 in `remaster.toml`, results in [`bakeoff-results.md`](bakeoff-results.md)).
 
 For an image-editing backend that can consume masks, use the state directory

@@ -31,12 +31,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
-from .. import bakeoff, plates, recut, roomgeom, sidecars
+from .. import bakeoff, gated, plates, recut, roomgeom, sidecars
 from ..config import Config
 from ..jobs import JobSpec
 from ..warp import GridWarp
@@ -618,7 +619,8 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
     specs = []
     for scene in common.resolve_scenes(cfg, args.scenes, args.all):
         base = baseline.out_root(cfg) / f"scene_{scene:03d}"
-        fp = common.fingerprint(*_qa_texts(cfg, scene), cfg.section("assemble"),
+        fp = common.fingerprint(*_qa_texts(cfg, scene), cfg.section("assemble"), cfg.section("clean_plates"),
+                                cfg.work / "clean-plates" / f"scene_{scene:03d}" / "clean.png",
                                 common.read_stamp(base).get("fingerprint"), *CODE)
         specs.append(JobSpec(NAME, f"room/{scene:03d}", {"scene": scene}, fp,
                              after=[f"baseline:scene/{scene:03d}"]))
@@ -660,6 +662,11 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
         return {**(json.loads((target / "pick.json").read_text(encoding="utf-8"))) | {"skipped": True}}
     valid_fraction = None
     shipped, geometry_doc = None, None
+    from . import clean_plates  # imports this module
+
+    # LMY-94: the room without its story-flag-gated objects; `original` keeps them for their sprites.
+    clean = clean_plates.cleaned(cfg, scene, pick)
+    original = None
     if pick["source"] == "redraw":
         out_size = (base_img.width, base_img.height)
         sidecar = _read(geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "geometry.json")
@@ -667,10 +674,16 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             out_size = (int(sidecar["original_size"][0]) * SCALE, int(sidecar["original_size"][1]) * SCALE)
         warp = GridWarp.from_json(sidecar["warp"])
         picture = Image.open(geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "final.png").convert("RGB")
+        if clean:
+            kept = clean.with_name("kept.png")
+            original, _ = warp_back(Image.open(kept).convert("RGB") if kept.is_file() else picture, warp,
+                                    out_size, base_img)
+            picture = Image.open(clean).convert("RGB")
         result, valid = warp_back(picture, warp, out_size, base_img)
         valid_fraction = round(float(valid.mean()), 4)
         if scene in {int(s) for s in cfg.section("assemble").get("tint_rooms") or []}:
             result = tint_to_original(result, base_img)
+            original = tint_to_original(original, base_img) if original else None
             pick = {**pick, "tinted": True}
         if picture_space(cfg, scene):
             shipped, geometry_doc, fallback = ship_background(scene, picture, warp, result)
@@ -679,13 +692,23 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
                     **({"picture_space_fallback": fallback} if fallback else {})}
     else:
         result = base_img
+        if clean:
+            original, result = base_img, Image.open(clean).convert("RGB")
     tmp = common.scratch_dir(cfg, f"assemble-{scene}")
     (shipped or result).save(tmp / "background@2x.png")
     if geometry_doc is not None:
         common.write_json(tmp / "geometry.json", geometry_doc)
     sprites = room_sprites(cfg, scene, result, tmp, redrawn=pick["source"] == "redraw")
-    ambience = ambience_sprites(cfg, scene, result, tmp)
-    canims = canim_sprites(cfg, scene, result, tmp)
+    # Animated and cutscene frames take the redraw where they match the 1996 plate, which has the gated
+    # objects: those pixels depict them, so they come from the uncleaned picture (LMY-94).
+    ambience = ambience_sprites(cfg, scene, original or result, tmp)
+    canims = canim_sprites(cfg, scene, original or result, tmp)
+    if original is not None:
+        kept = common.scratch_dir(cfg, f"assemble-{scene}-gated")
+        room_sprites(cfg, scene, original, kept, redrawn=pick["source"] == "redraw")
+        pick = {**pick, "cleaned": True,
+                "gated_sprites": gated.restore_dirs(tmp, kept, clean_plates.gated_images(cfg, scene))}
+        shutil.rmtree(kept)
     record = {**pick, "fingerprint": fingerprint, **({"valid_fraction": valid_fraction} if valid_fraction is not None else {})}
     if sprites:
         record["room_sprites"] = [w["name"] for w in sprites]

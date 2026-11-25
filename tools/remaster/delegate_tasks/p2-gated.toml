@@ -1,0 +1,16 @@
+# Delegated 2026-11-25 (LMY-94). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/gated.py"]
+test = "python -m unittest tests.test_remaster_gated"
+timeout_s = 1800
+prompt = """
+Create tools/remaster/gated.py (Python; numpy, OpenCV cv2, PIL). Read the acceptance test
+tools/tests/test_remaster_gated.py first: its module docstring is the spec and its assertions define every
+detail; do not edit the test. Also read tools/remaster/plates.py (Layer, build_plate) and
+tools/remaster/warp.py (GridWarp.inverse_maps).
+
+footprint: for each layer call plates.build_plate(Image.new("RGB", size), [layer]) and use the returned layer
+index image > 0 (this handles flip, size and clipping), upscaled by `scale` with np.repeat on both axes; then
+OR in the boxes and masks.
+to_picture: follow the spec literally; cv2.remap the mask as uint8 0/255.
+Run the test until it passes. Keep the module short, with a one-paragraph docstring.
+"""

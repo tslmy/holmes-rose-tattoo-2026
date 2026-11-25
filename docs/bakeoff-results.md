@@ -1,5 +1,42 @@
 # Phase 1 bake-off results
 
+## Iteration 12: story-state objects painted out of the backgrounds, pack it14 (2026-11-25)
+
+- **Why (LMY-94, `docs/playtest-story.md` F12):** redraws come from 1996 plates with every story flag off, so
+  objects that vanish with story state (room 6's fire wagon, the morgue's covered body) were painted in.
+- **List:** `remaster clean-plates` writes every flag-gated object of every room to
+  `work/clean-plates/gated_objects.json` (`painted` = in the 1996 plate, `cleaned` = painted out).
+- **Which count:** only objects whose removal changes the 1996 picture. Many gated objects have a never-gated
+  twin (same image, same place: rooms 7's door, 31's hoop and blanket, 39's cabinet) or are already part of
+  `background.png` (13, 52), so the original game shows them in every state. Checked in the engine without a
+  pack for rooms 31 and 39 as Holmes. So part of F12's list was not a bug.
+- **Cleaned (16 rooms):** 1, 2, 4, 6, 7, 8, 11, 14, 15, 17, 18, 22, 25, 32, 44, 73.
+  - Redrawn rooms: the 1996 background without the objects is warped into the footprint (1996 alpha plus the
+    redraw's re-cut silhouette, dilated), then repainted by `remote-flux2-klein-9b` on a crop; only the
+    footprint is taken back. Inpainting from nothing would have lost what is behind (lamp post, morgue table).
+  - Baseline rooms: the ESRGAN upscale of the same clean 1996 plate, in the footprint.
+  - Seeds picked by eye: 6 s2; 7, 14, 17 s3; others s1.
+- **Sprites:** gated objects' frames are still cut from the uncleaned picture, as are animated and cutscene
+  frames; other static objects are cut from the clean one. `[clean_plates]` in `remaster.toml`.
+- **LMY-95:** `extra_boxes` repaints room 6's entrance steps the same way, in the background and under the
+  wagon's shadow sprite.
+- **Packs:** `generated/playable-overrides-2x-remaster-it14` (APFS clone of it13 with the 16 rooms
+  re-assembled; redraw picks unchanged) and `generated/playable-overrides-2x-sprites-it14` (clone of p3c12
+  with the same files; **the new working sprite pack**).
+- **Checks:** smoke 80/80 on `scummvm-phase4-haze2` (`work/smoke/it14-sprites.log`); the pipeline tests pass.
+  Engine renders (`work/playtest/lmy94/`): room 6 as Holmes (wagon gone, lamp post and planks behind it, as
+  without the pack) and as Watson (wagon shown, no beams on the steps); room 2 Watson's hat on the rack only
+  as Watson; rooms 1, 11, 15, 73 show their objects as the flags say.
+- **Occlusion:** the gate (`scummvm-occ`) cannot score it14 against itself, because its occluder-free renders
+  no longer have the gated objects in the background. Scored against p3c12's free renders
+  (`work/occlusion/lmy94_*`), failed / judged p3c12 vs it14: room 15 0/4 vs 1/4, room 6 3/3 vs 3/3, room 8
+  1/1 vs 3/3, room 2 0/4 vs 0/4. The extra fails are on hands and the hero's outline (idle animation differing
+  between the two runs, by eye), not on an occluder; gated frames are unchanged from it13 except room 6's
+  (LMY-95). Not a clean automated pass.
+- **Not checked:** the removed state in the engine for rooms other than 2 and 6 (no save sets their flags).
+- **Weak spots:** room 8's tiny clock face leaves a faint smear; room 14's paper behind is softer than the
+  redraw; room 17 gained a small scrap on the floor.
+
 ## Iteration 11: room objects re-cut against the redraw, pack it13 (2026-11-23)
 
 - **Why (LMY-89, `docs/occlusion-options.md`):** room objects cover actors with their frame's alpha. Those frames

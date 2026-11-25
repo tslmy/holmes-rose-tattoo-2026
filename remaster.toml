@@ -180,6 +180,20 @@ picture_space = true
 recut = true
 warp_back_rooms = []
 
+[clean_plates]
+# Paint story-flag-gated objects out of the room backgrounds (LMY-94): `remaster clean-plates`, then
+# `assemble`. extra_boxes ("scene" = [[x0, y0, x1, y1]], logic px) repaints more of a room the same way;
+# 6: the redraw put charred beams and glass across the entrance steps (LMY-95). seeds: per-room override.
+enabled = true
+backend = "remote-flux2-klein-9b"
+steps = 8
+seed = 1
+seeds = { "6" = 2, "7" = 3, "14" = 3, "17" = 3 }
+dilate = 7          # picture px around the footprint
+pad = 96            # picture px of context around the footprint in the edit crop
+baseline_dilate = 5 # baseline rooms: 2x px (kernel size)
+extra_boxes = { "6" = [[216, 322, 432, 385]] }
+
 [golden]
 # About six scenes (plus 36, added by decision #5): street, interior, haze room, a clue with writing,
 # a scrolling room, a dark room. See docs/remaster-plan.md, Phase 0.
