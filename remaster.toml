@@ -314,12 +314,12 @@ max_colour_shift = 40   # the 1996 scarf is grey-brown; the walk redraws' scarf 
 route = "controlnet-klein"
 # Stage-1 posture sentence per resource (the control image gives the exact pose; this gives facing and action).
 [sprites.hero_poses.poses]
-"TRIGHT.VGS" = "He stands still with his feet together in side profile, facing right."
-"TDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right."
-"TUPRIGHT.VGS" = "He stands still with his feet together, seen from behind, turned away from the camera and slightly to the right."
-"TWRIGHT.VGS" = "He stands still with his feet together in side profile, facing right."
-"TWDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right."
-"TWUPRIGH.VGS" = "He stands still with his feet together, seen from behind, turned away from the camera and slightly to the right."
+"TRIGHT.VGS" = "He stands still with his feet together in side profile, facing right. His hands are bare and empty, with no gloves and nothing held."
+"TDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right. His hands are bare and empty, with no gloves and nothing held."
+"TUPRIGHT.VGS" = "He stands still with his feet together, seen from behind, turned away from the camera and slightly to the right. His hands are bare and empty, with no gloves and nothing held."
+"TWRIGHT.VGS" = "He stands still with his feet together in side profile, facing right. His hands are bare and empty, with no gloves and nothing held."
+"TWDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right. His hands are bare and empty, with no gloves and nothing held."
+"TWUPRIGH.VGS" = "He stands still with his feet together, seen from behind, turned away from the camera and slightly to the right. His hands are bare and empty, with no gloves and nothing held."
 "08WMATC1" = "He goes down on one knee to search the floor, holding a small match; once struck, the match burns with a small bright flame in his hand. Seen from the side, facing right."
 "08WMATC2" = "He kneels on one knee searching the floor by the light of a small burning match held in his hand, then gets up. Seen from the side, facing right."
 "08HPKUP" = "He crouches down to pick something up from the floor and stands again, seen from behind and the side."
