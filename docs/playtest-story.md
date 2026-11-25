@@ -207,6 +207,82 @@ chain above into the Yard, take the permission item, show it to Forbes, then in
 scene 8 pick up the Bull's Eye Lantern and use Illuminate on `wreckage4`. Check
 LMY-94's other rooms as you reach them (7 first, then 15).
 
+## Seventh pass: the Yard, the permission slip, the Club and the lantern (pack it14)
+
+Pack `generated/playable-overrides-2x-sprites-it14`, engine
+`scummvm-phase4-haze2-downup`, `--text`. Started from `holmes_yard.000`. No save
+flag was edited. Evidence in `work/playtest/story-5/keep/`, saves in
+`work/playtest/story-saves/` (neither committed). This pass ran well past its
+context budget, so it stopped at the chain puzzle.
+
+**Reached, all through the game's own gates:**
+
+1. Augie's Holmes topics. The second leads into the three-card game (scene 81):
+   click the coin or wait, then **click the dealer's hand** (about (379,175));
+   Holmes catches the cheat (flag 305).
+2. The constable's four Holmes topics, which let Holmes into the Yard (scene 5).
+3. In the Yard: Look at Lestrade, both libraries, the prisoner, the evidence
+   chest and Gregson; sergeant (word with Lestrade, then when available); Watson
+   (diagnosing from ravings); sergeant (prisoner is ill, then Encyclopaedia);
+   Lestrade, two topics. This gives the permission slip.
+4. Club exterior: **Show** the slip to Forbes, then his "go in now" topic. Holmes
+   is in the hall (scene 7) and the lounge (scene 8).
+5. The Bull's Eye Lantern is **not** lying in room 8 at the start. It is in the
+   221B roll-top desk (scene 2: Open the desk, then Pick Up). The room 8 object
+   at (985,317) is presumably where it sits after Illuminate (unverified).
+6. Back in room 8 with the lantern. **Not done:** Illuminate. `wreckage4` stays
+   hidden until the beam is dislodged with the chain (`Free` the chain, then
+   `Dislodge` on the beam, scene 8 object `Reckage`), and Forbes refuses to let
+   Holmes touch the chain.
+
+**Not reached:** Mycroft's flat, Lord Lawton's, room 46 (LMY-89), room 15
+(LMY-96), the Stranger's Room lit by the lantern.
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-5/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F14 | Scene 81, card game | The police sign is replaced by invented card-room lettering; the card panel is painted into the background under the live sprites | high | `monte81.png`, `s81_orig_vs_pack.png`, `s81_plate.png` | LMY-97 |
+| F15 | Inventory, any room | The item verb popup and hover names are drawn under the hi-res icons, so the verb cannot be read; correct with `--no-pack` | high | `item_menu_under_icon.png`, `item_menu_nopack.png` | LMY-98 |
+| F16 | Room 7 | Bright, with chandelier candles and bar lamps lit; the original is a dim ruin with them out. Portraits read as modern photographs | medium | `hall7_pack.png`, `hall7_nopack.png` | LMY-99 |
+| F17 | Room 8 | Fallen chandelier and round table missing before the fireplace (hotspots remain); the geometry warp slants the hanging chain, a puzzle object | medium | `lounge8_chain_pack.png`, `lounge8_chain_nopack.png` | LMY-100 |
+| (known) | London map | Besides modern buildings, the redraw has motor cars, a double-decker bus and motor boats | high | `map_modern_vehicles.png`, `map_nopack.png` | LMY-82 (comment) |
+
+Counts, new this pass: high 2, medium 2.
+
+Gated plates (LMY-94): room 6 as Holmes no longer shows the fire wagon
+(`club6_it14.png`). Room 7's door with the axe matches the original. Rooms 5 and
+2 looked right. No other it14 cleaned room was visited.
+
+Seen again: low-res idle and NPC figures (F3; the whole Yard is full of them),
+the boot props on Baker Street (F4, LMY-84). Room 8's lounge stays dark; its
+right-hand ruin is brighter than the 1996 art (noted in LMY-100 for LMY-77).
+
+Saves, each at a gate: `augie6` (before Augie's second topic), `yard305` (cheat
+caught), `burn7`, `station5` (inside the Yard), `y_perm` (slip held), `lantern`
+(221B, lantern held), `lantern_h7` (Club hall), `lantern_l8` (lounge, lantern
+held).
+
+Hand-over for the next pass: load `lantern_l8.000` with the patched engine.
+Forbes must be distracted before the chain can be freed. The talk gates are in
+`FORB07A/FORB08A.TLK` and `WATS07A/WATS08A.TLK` (decode with
+`tools/playtest_talk.py`): `WATS07A` #5 asks Watson to distract him and needs
+flag 106, from #4, which needs 101 from Forbes's hall topics `FORB07A` #1-#3.
+Then `Free` the chain (screen (314,200) after loading), `Dislodge` it on the
+beam, and use **Illuminate** from the lantern's item menu with the first
+right-click on the wreckage. After the Club: Mycroft's flat, Lord Lawton's,
+room 46 (LMY-89), room 15 (LMY-96).
+
+Scripting lessons:
+
+- The Options menu and the save list are placed relative to the right-click.
+  Right-click (400,420): Save is at (400,306), slot 1 at (240,291) when the menu
+  clamps; right-click (420,345): (420,282) and (270,267). A failed save raises no
+  error, so compare the file with the input save.
+- Talk advance clicks must land on nothing: a click on a floor hotspot after the
+  talk opens a description and `waitidle` times out.
+- The lantern is on the inventory's second page (click the down arrow twice).
+  Item verbs offered depend on the object first right-clicked.
+- Set flags are not shown anywhere, so check progress by reopening the talk menu.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
