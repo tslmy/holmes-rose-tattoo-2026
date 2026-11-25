@@ -668,3 +668,26 @@ Next: the five rejected pose resources fail on the upper body (crawl in Watson T
 TUPRIGHT, halo in TRIGHT frame 8, a profile turn in TDOWNRG), not on the legs. The scene-8 cAnims need a
 non-chained route (every frame from its own 1996 frame plus a kneeling reference) and debris-free legs. A
 profile-stride check needs image content (for example leg edges vs the input), not the silhouette.
+
+### Route (b) pilot after all: MLX Z-Image ControlNet (2026-11-25, LMY-83)
+
+No download was needed. `mflux-community/z-image-turbo-controlnet-union-2-1-mflux-q8` in the shared HF cache is a
+complete model (transformer with the ControlNet, text encoder, VAE; 11.0 GB of real files in `hub/blobs`,
+which per-repo `du` does not show). It loads with `HF_HUB_OFFLINE=1` through the mflux uv tool
+(`ZImageTurboControlnet`, `model_path` = that repo) on the M2 Max, at ~150 s per 384x768 frame, 8 steps.
+That is ~10 h for the 235 frames of the 9 jobs.
+Pilot: each frame from its own 1996 frame (canny of the SR frame + silhouette outline, strength 0.9, seed 7),
+not chained. Holmes TDOWNRG 0/9/13, 08WMATC2 0/12/24/30. Scratch only, not kept.
+
+- **Pose: right.** Watson kneels in every 08WMATC2 frame, including the getting-up frame 30. Holmes stands
+  in his 3/4 view with the gesture, feet together. The leg composite is not needed.
+- **Costume and identity: wrong.** The pipeline is text-to-image plus control, with no reference input.
+  Watson has no striped scarf and wears a black leather-looking coat. His face changes from frame to frame,
+  and the floor debris inside the 1996 outline turns into patches on the coat. Holmes has the cape and
+  deerstalker but is a different, red-haired actor in every frame. Neither matches the walk cast sheets.
+- **Stopped:** not run on the other 8, no p3c12.
+
+A route that could work: use this pose-correct frame as the *input* image of the FLUX.2 klein reference edit,
+with the walk cast sheet as the reference ("same pose, dress and face as the reference"). Klein invented
+strides from a dark 1996 leg blob, but it may keep the stance of a clean photoreal figure. For the cAnims,
+mask the debris out of the control (silhouette plus strong edges only).
