@@ -1,0 +1,108 @@
+# Delegated 2026-11-25 (Phase 3, LMY-83, two-stage route). Spec by Opus; implementation by OpenCode on the local model.
+files = ["tools/remaster/stages/hero_poses.py", "tools/remaster/zimage_stage1.py", "tools/tests/test_remaster_heroposes.py"]
+test = "python -m unittest tests.test_remaster_heroposes"
+prompt = """
+Add a second route, "controlnet-klein", to tools/remaster/stages/hero_poses.py (read the whole file and
+tools/tests/test_remaster_heroposes.py first). Each frame is drawn independently in two stages: stage 1 is a
+local Z-Image ControlNet render (pose), stage 2 is the existing image backend's reference edit (costume, face).
+The old chained-anchor route stays and is selected with route = "chained-anchor".
+
+1. New file tools/remaster/zimage_stage1.py. It runs under ANOTHER Python (the mflux tool's), so it must not
+   import anything from the remaster package, and mflux imports go inside main(). Usage:
+   `python -I zimage_stage1.py manifest.json`. The manifest is
+   {"model": str, "steps": int, "seed": int, "controlnet_strength": float, "canny_strength": float,
+    "width": int, "height": int, "frames": [{"control": path, "prompt": str, "out": path}, ...]}.
+   Load the model ONCE, then render every frame:
+       from mflux.models.common.config import ModelConfig
+       from mflux.models.z_image.variants.controlnet.z_image_turbo_controlnet import ZImageTurboControlnet
+       from mflux.models.z_image.variants.controlnet.control_types import ControlSpec, ControlType
+       m = ZImageTurboControlnet(model_config=ModelConfig.z_image_turbo_controlnet_union_2_1(), model_path=model)
+       img = m.generate_image(seed=seed, prompt=prompt,
+                              controls=[ControlSpec(type=ControlType.canny, image_path=Path(control), strength=canny_strength)],
+                              num_inference_steps=steps, width=width, height=height,
+                              controlnet_strength=controlnet_strength)
+       img.image.save(out)
+   Skip a frame whose "out" file already exists. Save to out + ".tmp.png" then rename, so a killed run leaves
+   no partial file. Print one line per frame with its seconds, flush=True.
+
+2. settings() defaults:
+   route "controlnet-klein"; controlnet_python "~/.local/share/uv/tools/mflux/bin/python" (expanduser when used);
+   controlnet_model "mflux-community/z-image-turbo-controlnet-union-2-1-mflux-q8"; controlnet_steps 8;
+   controlnet_strength 0.9; canny_strength 1.0; control_blur 2.5; canny_low 60; canny_high 160; poses {}.
+   `poses` maps resource NAME (upper case, e.g. "TDOWNRG.VGS" or "08WMATC2") to a posture sentence;
+   default for a missing name: "He is standing still, feet together.".
+
+3. New module-level pure function:
+       def control_image(sr: Image.Image, base_alpha: Image.Image, size, blur, low, high)
+           -> tuple[Image.Image, np.ndarray, tuple[int,int,int,int]]
+   sr = the 2x input frame RGBA; base_alpha = the "A" channel of the baseline frame (same size as sr, binary).
+       sr = sr.copy(); sr.putalpha(base_alpha)
+       inp, (x, y, fw, fh) = sprite_test.fit_canvas(sr, size)
+       a = zeros (size[1], size[0]) uint8; a[y:y+fh, x:x+fw] = base_alpha resized to (fw, fh) NEAREST
+       g = cv2.GaussianBlur(cv2.cvtColor(np.asarray(inp), cv2.COLOR_RGB2GRAY), (0, 0), blur)
+       e = cv2.Canny(g, low, high) | cv2.Canny((a > 127).astype(np.uint8) * 255, 50, 150)
+   Return (Image.fromarray(e).convert("RGB"), a, (x, y, fw, fh)).
+
+4. New function run_controlnet(cfg, s, manifest_path: Path) -> None:
+       subprocess.run([os.path.expanduser(s["controlnet_python"]), "-I",
+                       str(Path(__file__).resolve().parents[1] / "zimage_stage1.py"), str(manifest_path)],
+                      check=True, env={**os.environ, "HF_HUB_OFFLINE": "1"})
+   Tests replace this function with a fake.
+
+5. New function run_two_stage(cfg, s, spec, character, name, res, src: Path, n, seed, tmp) -> dict
+   which fills tmp/"frames" with NNN.png and NNN_seed_alpha.png exactly as sprite_test.run_test does, so the
+   existing per-frame loop in run_job (re-matte, crop back, gates) works unchanged:
+   - cast = sprite_test.job_dir(cfg, character, s["backend"]) / "cast.png"; raise FileNotFoundError if missing.
+     Copy it to tmp/"cast.png".
+   - A persistent cache folder for stage 1, so a failed job (server down) does not redo hours of rendering:
+     cache = hero_walks.out_root(cfg) / "stage1" / res / key, where key = common.fingerprint(
+     description, posture, s["controlnet_model"], s["controlnet_steps"], s["controlnet_strength"],
+     s["canny_strength"], s["control_blur"], s["canny_low"], s["canny_high"], seed, list(size),
+     *sorted(src.glob("frame_*@2x.png")))[:16]
+   - description = s["descriptions"].get(name, spec.get("description", "")) WITHOUT the pose note;
+     posture = s["poses"].get(name, default). size = tuple(spec.get("frame_size", [384, 768])).
+   - Stage-1 prompt: f"{description.rstrip('. ')}. {posture} Full-length photograph of a Victorian actor on a "
+     "plain flat grey studio backdrop, soft even light, sharp focus, photoreal."
+   - For each i in range(n): base = baseline frame (baseline.out_root(cfg)/"sprites"/res/f"frame_{i:03d}.png"),
+     sr = Image.open(src / f"frame_{i:03d}@2x.png").convert("RGBA"); control, seed_alpha, _ = control_image(...).
+     Save control to cache/f"{i:03d}_control.png", seed_alpha (mode L) to tmp/"frames"/f"{i:03d}_seed_alpha.png".
+     Manifest frame: control, prompt, out = cache/f"{i:03d}_pose.png".
+   - If any pose file is missing: common.write_json the manifest to cache/"manifest.json" and call
+     run_controlnet(cfg, s, that path) ONCE.
+   - Stage 2, per frame:
+       imagegen.generate(cfg, s["backend"],
+           prompt=sprite_test.FRAME_PROMPT.format(description=description) + " " + s["pose_note"],
+           images=[cache/f"{i:03d}_pose.png", tmp/"cast.png"], size=size, seed=seed,
+           out=tmp/"frames"/f"{i:03d}.png", log_dir=tmp/"logs")
+   - Return a record {"summary": {...}} with twe_ratio, extra_figure_max and pose_iou_min. Compute them the
+     same way sprite_test.run_test does (read its section "# 3. scores against the baseline" and the loop that
+     builds red_cut, red_alpha, base_cut, base_alpha, ious, extras, using sprite_test.cutout,
+     sprite_test.sequence_scores and sprite_test.extra_figure) and reuse sprite_test's functions for the
+     twe_ratio. Do NOT edit sprite_test.py. If the ratio needs more than those functions, call the same
+     helpers sprite_test calls.
+
+6. run_job: if s["route"] == "controlnet-klein", call run_two_stage instead of sprite_test.run_test (spec as
+   built today is fine, but pass the description without pose_note as described). For this route
+   use_input_legs is False, and leg failures are RECORD ONLY: summary["leg_fail"] is filled but no "legs ..."
+   reason is added. Add summary["route"] = s["route"]. The chained-anchor route behaves exactly as now.
+   Note the frame loop already works on cAnim frames too.
+
+7. plan(): add s["route"], the controlnet_* settings, canny_strength, control_blur, canny_low, canny_high,
+   s["poses"].get(job["name"]) and the path of zimage_stage1.py (add it to CODE) to the fingerprint. The
+   after=[sprite-test:...] dependency stays. Update the module docstring to describe the two routes briefly.
+
+8. Tests (all existing tests must still pass). The existing tests exercise the chained-anchor route: add
+   `route = "chained-anchor"` to the POSES config string. Add tests for the default route (remove that line):
+   - fake run_controlnet (mock.patch.object(hero_poses, "run_controlnet", fake)) that reads the manifest and,
+     for each frame, writes a grey (128) RGB image of the manifest width/height to "out"; count its calls.
+   - fake imagegen.generate (mock.patch.object(imagegen, "generate", fake)) that draws a dark figure
+     (60, 40, 30) on grey 128 inside the seed alpha found next to `out` (out.with_name(out.stem +
+     "_seed_alpha.png")) and returns {"seconds": 0.0}; record its kwargs.
+   - write a cast.png at sprite_test.job_dir(cfg, "watson", "x")/"cast.png" first.
+   - If computing scores needs a heavy model, mock it; do not download anything.
+   Assert: status "ok", route "controlnet-klein", legs_from_input False, run_controlnet called once, one
+   generate call per frame with images[1] named cast.png and the pose note in the prompt, frames installed at
+   original size. Second test: a stride-drawing fake generate keeps status free of any "legs" reason but
+   summary["leg_fail"] non-empty. Third test: when generate raises on the first run, a second run_job does not
+   call run_controlnet again (stage-1 cache).
+"""

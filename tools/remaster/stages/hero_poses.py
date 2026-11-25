@@ -4,9 +4,18 @@ Besides the 95-frame walk resources (stage `hero-walks`), each hero has three 20
 engine draws whenever he stands and talks (Holmes TRIGHT, TDOWNRG, TUPRIGHT; Watson TWRIGHT, TWDOWNRG,
 TWUPRIGH). Until these are redrawn the hero is photoreal while walking and a 1996 cut-out when idle.
 
-Each resource is one chained-anchor run of sprite_test with the character's walk cast sheet (so the look
-matches the walk redraws), re-matted with remaster.rematte's seeded GrabCut, mapped back onto the 2x
-sprite canvas, and installed only if it passes the gates:
+Two routes, selected by `route` (default "controlnet-klein"):
+
+  controlnet-klein  two independent stages per frame. Stage 1 renders the pose with a local
+                    Z-Image ControlNet (zimage_stage1.py, run under the mflux tool's Python; the
+                    control image is the figure's canny edges on the canvas). Stage 2 is the
+                    existing image backend's reference edit: costume and face come from the
+                    character's walk cast sheet, pose from the stage-1 render.
+  chained-anchor    the old route: one chained-anchor run of sprite_test with the character's
+                    walk cast sheet (so the look matches the walk redraws).
+
+Both re-matte with remaster.rematte's seeded GrabCut, map back onto the 2x sprite canvas, and
+install only if the gates pass:
 
   twe_ratio     texture crawl vs the SR floor   <= max_twe_ratio (default 3.0)
   colour shift  mean RGB shift vs the input      <= max_colour_shift (default 40: the scarf is meant to change)
@@ -29,7 +38,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
+import subprocess
 from pathlib import Path
 
 import cv2
@@ -48,16 +59,29 @@ SUMMARY = "Redraw the heroes' talk/turn pose resources with their walk cast shee
 POSE_NOTE = ("He is not walking: keep his legs and feet exactly as they are in the first image, whether standing "
              "still or kneeling; only his head, arms and hands move. Copy the exact arm and hand position of the "
              "figure in the first image, including anything he holds.")
-CODE = [Path(__file__), Path(sprite_test.__file__), Path(rematte.__file__)]
+CODE = [Path(__file__), Path(sprite_test.__file__), Path(rematte.__file__),
+        Path(__file__).resolve().parents[1] / "zimage_stage1.py"]
+
+DEFAULT_POSTURE = "He is standing still, feet together."
 
 
 def settings(cfg: Config) -> dict:
     s = dict(cfg.section("sprites").get("hero_poses", {}))
+    s.setdefault("route", "controlnet-klein")
     s.setdefault("backend", hero_walks.settings(cfg).get("backend", "remote-flux2-klein-4b"))
     s.setdefault("resources", {})
     s.setdefault("canims", {})
     s.setdefault("colour_pick", [])
     s.setdefault("descriptions", {})
+    s.setdefault("poses", {})
+    s.setdefault("controlnet_python", "~/.local/share/uv/tools/mflux/bin/python")
+    s.setdefault("controlnet_model", "mflux-community/z-image-turbo-controlnet-union-2-1-mflux-q8")
+    s.setdefault("controlnet_steps", 8)
+    s.setdefault("controlnet_strength", 0.9)
+    s.setdefault("canny_strength", 1.0)
+    s.setdefault("control_blur", 2.5)
+    s.setdefault("canny_low", 60)
+    s.setdefault("canny_high", 160)
     s.setdefault("max_twe_ratio", 3.0)
     s.setdefault("max_colour_shift", 40.0)
     s.setdefault("max_halo", 0.04)
@@ -135,9 +159,12 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         sources = sorted(Path(job["src"]).glob("frame_*@2x.png"))
         picked = job["name"] in [r.upper() for r in s["colour_pick"]]
         fp = common.fingerprint(chars[job["character"]], s["descriptions"].get(job["name"]), picked,
-                                s["backend"], backend_spec, seed, s["max_twe_ratio"], s["max_colour_shift"],
+                                s["route"], s["backend"], backend_spec, seed, s["max_twe_ratio"], s["max_colour_shift"],
                                 s["max_halo"], s["pose_note"], job["dest"], s["legs_from_input"], s["leg_cut"],
-                                s["leg_cut_default"], s["leg_feather"], *sources, *CODE)
+                                s["leg_cut_default"], s["leg_feather"], s["poses"].get(job["name"]),
+                                s["controlnet_python"], s["controlnet_model"], s["controlnet_steps"],
+                                s["controlnet_strength"], s["canny_strength"], s["control_blur"],
+                                s["canny_low"], s["canny_high"], *sources, *CODE)
         specs.append(JobSpec(NAME, f"{job['character']}/{job['res']}", job, fp,
                              after=[f"sprite-test:{job['character']}/{s['backend']}"],
                              tags=["image-backend-provisional"]))
@@ -247,6 +274,126 @@ def composite_legs(red: np.ndarray, src: np.ndarray, alpha_in: np.ndarray, cut: 
     return out
 
 
+def control_image(sr: Image.Image, base_alpha: Image.Image, size, blur, low, high
+                  ) -> tuple[Image.Image, np.ndarray, tuple[int, int, int, int]]:
+    """Canny control image for stage 1: the 2x figure's edges on the canvas, plus its silhouette.
+
+    sr = the 2x input frame (RGBA); base_alpha = the "A" channel of the baseline frame (same size,
+    binary). Returns (control RGB, silhouette mask on the canvas (0/255 uint8), (x, y, fw, fh)).
+    """
+    sr = sr.copy()
+    sr.putalpha(base_alpha)
+    inp, (x, y, fw, fh) = sprite_test.fit_canvas(sr, size)
+    a = np.zeros((size[1], size[0]), np.uint8)
+    a[y:y + fh, x:x + fw] = np.asarray(base_alpha.resize((fw, fh), Image.NEAREST))
+    g = cv2.GaussianBlur(cv2.cvtColor(np.asarray(inp), cv2.COLOR_RGB2GRAY), (0, 0), blur)
+    e = cv2.Canny(g, low, high) | cv2.Canny((a > 127).astype(np.uint8) * 255, 50, 150)
+    return Image.fromarray(e).convert("RGB"), a, (x, y, fw, fh)
+
+
+def run_controlnet(cfg: Config, s: dict, manifest_path: Path) -> None:
+    """Run the stage-1 ControlNet render under the mflux tool's Python (zimage_stage1.py)."""
+    subprocess.run([os.path.expanduser(s["controlnet_python"]), "-I",
+                    str(Path(__file__).resolve().parents[1] / "zimage_stage1.py"), str(manifest_path)],
+                   check=True, env={**os.environ, "HF_HUB_OFFLINE": "1"})
+
+
+def _two_stage_scores(size, loop, red_cut, red_alpha, base_cut, base_alpha, ious, extras) -> dict:
+    """twe_ratio, extra_figure_max and pose_iou_min, computed the way sprite_test.run_test does it."""
+    red_twe = sprite_test.temporal_warp_error(red_cut, base_alpha, flow_frames=base_cut, loop=loop)
+    base_twe = sprite_test.temporal_warp_error(base_cut, base_alpha, loop=loop)
+    twe_ratio = (red_twe["e_hf"] / base_twe["e_hf"]
+                 if red_twe["e_hf"] and base_twe["e_hf"] else None)
+    return {"twe_ratio": round(twe_ratio, 3) if twe_ratio else None,
+            "extra_figure_max": max(extras), "extra_figure": extras,
+            "pose_iou_min": min(ious) if ious else None}
+
+
+def run_two_stage(cfg: Config, s: dict, spec: dict, character: str, name: str, res: str,
+                  src: Path, n: int, seed: int, tmp: Path) -> dict:
+    """Route "controlnet-klein": two independent stages per frame, filling tmp/frames like
+    sprite_test.run_test (NNN.png + NNN_seed_alpha.png) so the per-frame loop in run_job
+    (re-matte, crop back, gates) works unchanged.
+
+    Stage 1: local Z-Image ControlNet render of the pose from the 2x frame's canny control image,
+    cached under work/hero-walks/stage1 so a failed job (server down) does not redo it.
+    Stage 2: the existing image backend's reference edit (costume, face from the walk cast sheet),
+    conditioned on the stage-1 pose render.
+    """
+    (tmp / "frames").mkdir(parents=True, exist_ok=True)
+    cast = sprite_test.job_dir(cfg, character, s["backend"]) / "cast.png"
+    if not cast.exists():
+        raise FileNotFoundError(cast)
+    shutil.copyfile(cast, tmp / "cast.png")
+    description = s["descriptions"].get(name, spec.get("description", ""))
+    if description.endswith(s["pose_note"]):
+        description = description[:-len(s["pose_note"])].rstrip()
+    posture = s["poses"].get(name, DEFAULT_POSTURE)
+    size = tuple(spec.get("frame_size", [384, 768]))
+    loop = bool(spec.get("loop", False))
+    sources = sorted(src.glob("frame_*@2x.png"))
+    key = common.fingerprint(description, posture, s["controlnet_model"], s["controlnet_steps"],
+                             s["controlnet_strength"], s["canny_strength"], s["control_blur"],
+                             s["canny_low"], s["canny_high"], seed, list(size), *sources)[:16]
+    cache = hero_walks.out_root(cfg) / "stage1" / res / key
+    cache.mkdir(parents=True, exist_ok=True)
+    prompt1 = (f"{description.rstrip('. ')}. {posture} Full-length photograph of a Victorian actor on a "
+               "plain flat grey studio backdrop, soft even light, sharp focus, photoreal.")
+    base_dir = baseline.out_root(cfg) / "sprites" / res
+    manifest = []
+    for i in range(n):
+        base = Image.open(base_dir / f"frame_{i:03d}.png").convert("RGBA")
+        sr = Image.open(src / f"frame_{i:03d}@2x.png").convert("RGBA")
+        control, seed_alpha, _box = control_image(sr, base.getchannel("A"), size,
+                                                  float(s["control_blur"]),
+                                                  int(s["canny_low"]), int(s["canny_high"]))
+        control_path = cache / f"{i:03d}_control.png"
+        control.save(control_path)
+        Image.fromarray(seed_alpha, "L").save(tmp / "frames" / f"{i:03d}_seed_alpha.png")
+        manifest.append({"control": str(control_path), "prompt": prompt1,
+                         "out": str(cache / f"{i:03d}_pose.png")})
+    if any(not Path(f["out"]).exists() for f in manifest):
+        common.write_json(cache / "manifest.json", {
+            "model": s["controlnet_model"], "steps": int(s["controlnet_steps"]), "seed": seed,
+            "controlnet_strength": float(s["controlnet_strength"]),
+            "canny_strength": float(s["canny_strength"]), "width": size[0], "height": size[1],
+            "frames": manifest})
+        run_controlnet(cfg, s, cache / "manifest.json")
+    red_cut, red_alpha, base_cut, base_alpha, ious, extras = [], [], [], [], [], []
+    prompt2 = sprite_test.FRAME_PROMPT.format(description=description) + " " + s["pose_note"]
+    for i in range(n):
+        base = Image.open(base_dir / f"frame_{i:03d}.png").convert("RGBA")
+        seed_alpha = np.asarray(Image.open(tmp / "frames" / f"{i:03d}_seed_alpha.png"))
+        imagegen.generate(cfg, s["backend"], prompt=prompt2,
+                          images=[cache / f"{i:03d}_pose.png", tmp / "cast.png"],
+                          size=size, seed=seed, out=tmp / "frames" / f"{i:03d}.png",
+                          log_dir=tmp / "logs")
+        redraw = Image.open(tmp / "frames" / f"{i:03d}.png").convert("RGB")
+        if redraw.size != size:
+            redraw = redraw.resize(size, Image.LANCZOS)
+        rgba, alpha = sprite_test.cutout(redraw, seed_alpha)
+        canvas, (x, y, fw, fh) = sprite_test.fit_canvas(base, size)
+        red_cut.append(np.asarray(redraw))
+        red_alpha.append(alpha)
+        base_cut.append(np.asarray(canvas))
+        base_alpha.append(seed_alpha.astype(np.float32) / 255)
+        seed_b = seed_alpha > 127
+        inter = np.logical_and(alpha > 0.5, seed_b).sum()
+        union = np.logical_or(alpha > 0.5, seed_b).sum()
+        ious.append(round(float(inter / max(union, 1)), 3))
+        extras.append(sprite_test.extra_figure(np.asarray(redraw), seed_alpha))
+    # contact strip for the by-eye check: 1996 input, stage-1 pose, final redraw
+    cell = (size[0] // 2, size[1] // 2)
+    strip = Image.new("RGB", (cell[0] * n, cell[1] * 3), sprite_test.GREY)
+    for i in range(n):
+        for row, im in enumerate((Image.fromarray(base_cut[i]), Image.open(cache / f"{i:03d}_pose.png").convert("RGB"),
+                                  Image.fromarray(red_cut[i]))):
+            strip.paste(im.resize(cell, Image.LANCZOS), (i * cell[0], row * cell[1]))
+    strip.save(tmp / "strip.jpg", quality=88)
+    return {"summary": _two_stage_scores(size, loop, red_cut, red_alpha, base_cut, base_alpha,
+                                         ious, extras)}
+
+
 def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     s = settings(cfg)
     seed = int(cfg.section("bakeoff").get("seed", 7))
@@ -264,12 +411,18 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     size = tuple(spec.get("frame_size", [384, 768]))
     # cAnim frames (canim_*) carry room pixels in their 1996 outlines; only the pose resources get the
     # input-legs composite.
-    use_input_legs = bool(s["legs_from_input"]) and not res.startswith("canim_")
+    is_cnet = s["route"] == "controlnet-klein"
+    # the two-stage route keeps the pose from stage 1, so the input-legs composite never applies;
+    # for it, leg failures are recorded only (summary["leg_fail"]), never a rejection reason
+    use_input_legs = bool(s["legs_from_input"]) and not res.startswith("canim_") and not is_cnet
     cut = s["leg_cut"].get(character, s["leg_cut_default"])
     tmp = common.scratch_dir(cfg, f"hero-pose-{character}-{res}")
     try:
-        record = sprite_test.run_test(cfg, spec, s["backend"], seed, tmp, mode="chained-anchor",
-                                      character=character)
+        if s["route"] == "controlnet-klein":
+            record = run_two_stage(cfg, s, spec, character, name, res, Path(params["src"]), n, seed, tmp)
+        else:
+            record = sprite_test.run_test(cfg, spec, s["backend"], seed, tmp, mode="chained-anchor",
+                                          character=character)
         written, shifts, halos, leg_fail, leg_deltas = {}, [], [], [], []
         for i in range(n):
             base = Image.open(baseline.out_root(cfg) / "sprites" / res / f"frame_{i:03d}.png").convert("RGBA")
@@ -301,7 +454,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             reasons.append(f"colour shift {max(shifts)} > {s['max_colour_shift']}")
         if max(halos) > s["max_halo"]:
             reasons.append(f"halo {max(halos)} > {s['max_halo']}")
-        if leg_fail:
+        if leg_fail and not is_cnet:
             reasons.append(f"legs {leg_fail}")
         status = "rejected" if reasons else "ok"
         if status == "ok":
@@ -311,6 +464,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             for name, im in written.items():
                 im.save(dest / name)
         summary = {"status": status, "reasons": reasons, "frames": n if status == "ok" else 0,
+                   "route": s["route"],
                    "twe_ratio": twe, "colour_shift": shifts, "halo": halos,
                    "extra_figure_max": record["summary"].get("extra_figure_max"),
                    "pose_iou_min": record["summary"].get("pose_iou_min"),

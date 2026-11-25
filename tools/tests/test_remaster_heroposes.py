@@ -1,8 +1,12 @@
-"""hero-poses stage: talk/turn resources via sprite_test chained-anchor, re-matted, gated, mapped back to 2x.
+"""hero-poses stage: talk/turn resources, re-matted, gated, mapped back to 2x.
 
-sprite_test.run_test is replaced by a fake that draws a dark figure on studio grey inside the seed silhouette.
+The chained-anchor route runs sprite_test.run_test (replaced by a fake that draws a dark figure on
+studio grey inside the seed silhouette). The controlnet-klein route runs run_two_stage: its stage 1
+(run_controlnet) and stage 2 (imagegen.generate) are both replaced by fakes, so no model and no
+network are used.
 """
 
+import json
 import sys
 import tempfile
 import unittest
@@ -13,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from remaster import imagegen  # noqa: E402
 from remaster.config import load_config  # noqa: E402
 from remaster.stages import hero_poses, hero_walks, sprite_test  # noqa: E402
 from tests.test_remaster_herowalks import CONFIG  # noqa: E402
@@ -23,6 +28,8 @@ backend = "x"
 resources = { watson = ["TWR.VGS"] }
 colour_pick = []
 """
+# The chained-anchor route's config: the existing tests exercise that route explicitly.
+POSES_CHAINED = POSES + 'route = "chained-anchor"\n'
 
 SIZES = {i: (40 + i, 110 + 2 * i) for i in range(4)}
 
@@ -63,7 +70,7 @@ class HeroPosesTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        (self.root / "remaster.toml").write_text(CONFIG + POSES)
+        (self.root / "remaster.toml").write_text(CONFIG + POSES_CHAINED)
         self.cfg = load_config(self.root / "remaster.toml")
         src = hero_poses.source_dir(self.cfg, "twr_vgs")
         src.mkdir(parents=True)
@@ -93,7 +100,7 @@ class HeroPosesTest(unittest.TestCase):
         src.mkdir(parents=True)
         for f in hero_poses.source_dir(self.cfg, "twr_vgs").glob("*.png"):
             (src / f.name).write_bytes(f.read_bytes())
-        (self.root / "remaster.toml").write_text(CONFIG + POSES + 'canims = { "08wmatc2" = "watson" }\n')
+        (self.root / "remaster.toml").write_text(CONFIG + POSES_CHAINED + 'canims = { "08wmatc2" = "watson" }\n')
         self.cfg = load_config(self.root / "remaster.toml")
         self.assertEqual(sorted(s.key for s in hero_poses.plan(self.cfg, None)),
                          ["watson/canim_s008_c023", "watson/twr_vgs"])
@@ -168,7 +175,7 @@ class HeroPosesTest(unittest.TestCase):
 
     def test_leg_gate_rejects_stride(self):
         # the input-legs composite is off for this test, so the stride is still caught by the leg gate
-        (self.root / "remaster.toml").write_text(CONFIG + POSES + "legs_from_input = false\n")
+        (self.root / "remaster.toml").write_text(CONFIG + POSES_CHAINED + "legs_from_input = false\n")
         self.cfg = load_config(self.root / "remaster.toml")
         summary, _ = self.run_stage(stride=True)
         self.assertEqual(summary["status"], "rejected")
@@ -186,6 +193,125 @@ class HeroPosesTest(unittest.TestCase):
         summary, _ = self.run_stage(colour=(200, 40, 30))
         self.assertEqual(summary["status"], "rejected")
         self.assertTrue(any("colour" in r for r in summary["reasons"]))
+
+
+class ControlnetKleinTest(unittest.TestCase):
+    """The default route (controlnet-klein): stage 1 = fake run_controlnet, stage 2 = fake generate."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.cnet_calls = []
+        self.gen_calls = []
+        # no route line in the config: the default route is "controlnet-klein". max_twe_ratio is raised
+        # because the fake generate returns constant frames (zero motion: the tween ratio is noise).
+        (self.root / "remaster.toml").write_text(CONFIG + POSES + "max_twe_ratio = 1000.0\n")
+        self.cfg = load_config(self.root / "remaster.toml")
+        src = hero_poses.source_dir(self.cfg, "twr_vgs")
+        src.mkdir(parents=True)
+        for i, (w, h) in SIZES.items():
+            a = np.zeros((h, w, 4), np.uint8)
+            a[..., :3] = (70, 50, 40)
+            a[6:h - 6, 8:w - 8, 3] = 255
+            a[4:6, 8:w - 8, 3] = 90          # soft edge in the SR frame: baseline alpha must be binary
+            Image.fromarray(a, "RGBA").save(src / f"frame_{i:03d}@2x.png")
+        cast_dir = sprite_test.job_dir(self.cfg, "watson", "x")
+        cast_dir.mkdir(parents=True)
+        Image.new("RGB", (64, 64), (90, 60, 50)).save(cast_dir / "cast.png")
+        self.specs = {s.key: s for s in hero_poses.plan(self.cfg, None)}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fake_run_controlnet(self):
+        def fake(cfg, s, manifest_path):
+            self.cnet_calls.append(Path(manifest_path))
+            m = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+            for f in m["frames"]:
+                Image.new("RGB", (m["width"], m["height"]), 128).save(f["out"])
+        return fake
+
+    def fake_generate(self, stride=False):
+        def fake(cfg, backend, **kw):
+            self.gen_calls.append(kw)
+            out = kw["out"]
+            seed = np.asarray(Image.open(out.with_name(out.stem + "_seed_alpha.png")))
+            rgb = np.full(seed.shape + (3,), 128, np.uint8)
+            rgb[seed > 127] = (60, 40, 30)
+            if stride:
+                rows = np.flatnonzero(seed.any(axis=1))
+                cols = np.flatnonzero(seed.any(axis=0))
+                top, bot = int(rows.min()), int(rows.max())
+                c0, c1 = int(cols.min()), int(cols.max())
+                lo = bot - int(round(0.25 * (bot - top + 1)))
+                left = c0 + (c1 - c0 + 1) // 3
+                right = c1 - (c1 - c0 + 1) // 3 + 1
+                rgb[lo:bot + 1, left:right] = 128
+            Image.fromarray(rgb).save(out)
+            return {"seconds": 0.0}
+        return fake
+
+    def run_stage(self, **kw):
+        spec = self.specs["watson/twr_vgs"]
+        with mock.patch.object(hero_poses, "run_controlnet", self.fake_run_controlnet()), \
+                mock.patch.object(imagegen, "generate", self.fake_generate(**kw)):
+            return hero_poses.run_job(self.cfg, spec.params, spec.fingerprint)
+
+    def test_default_route_two_stage(self):
+        summary = self.run_stage()
+        self.assertEqual(summary["status"], "ok", summary)
+        self.assertEqual(summary["route"], "controlnet-klein")
+        self.assertFalse(summary["legs_from_input"])
+        self.assertEqual(summary["leg_fail"], [])
+        self.assertEqual(len(self.cnet_calls), 1)
+        manifest = json.loads(self.cnet_calls[0].read_text(encoding="utf-8"))
+        self.assertEqual([f["out"].split("/")[-1] for f in manifest["frames"]],
+                         [f"{i:03d}_pose.png" for i in range(4)])
+        self.assertEqual(len(self.gen_calls), 4)
+        for i, kw in enumerate(self.gen_calls):
+            self.assertEqual(len(kw["images"]), 2)
+            self.assertEqual(kw["images"][1].name, "cast.png")
+            self.assertEqual(kw["images"][0].name, f"{i:03d}_pose.png")
+            self.assertIn(hero_poses.POSE_NOTE, kw["prompt"])
+            self.assertNotIn(hero_poses.DEFAULT_POSTURE, kw["prompt"])
+            stage1_prompt = manifest["frames"][i]["prompt"]
+            self.assertNotIn(hero_poses.POSE_NOTE, stage1_prompt)
+            self.assertIn(hero_poses.DEFAULT_POSTURE, stage1_prompt)
+            self.assertIn("photoreal", stage1_prompt)
+        out = hero_walks.out_root(self.cfg) / "twr_vgs"
+        for i, (w, h) in SIZES.items():
+            im = Image.open(out / f"frame_{i:03d}@2x.png")
+            self.assertEqual(im.size, (w, h))
+        self.assertIsNotNone(summary["twe_ratio"])
+        self.assertIsNotNone(summary["pose_iou_min"])
+        strip = hero_poses.job_dir(self.cfg, "watson", "twr_vgs") / "strip.jpg"
+        self.assertEqual(Image.open(strip).size, (48 * 4, 64 * 3))
+
+    def test_stride_recorded_only(self):
+        summary = self.run_stage(stride=True)
+        self.assertTrue(summary["leg_fail"])
+        self.assertNotIn("legs", [r.split(" ")[0] for r in summary["reasons"]])
+        self.assertFalse(any(r.startswith("legs") for r in summary["reasons"]))
+        self.assertEqual(summary["status"], "ok", summary)
+        self.assertEqual(len(self.cnet_calls), 1)
+
+    def test_stage1_cached_on_rerun(self):
+        spec = self.specs["watson/twr_vgs"]
+        attempts = {"n": 0}
+
+        def flaky(cfg, backend, **kw):
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise RuntimeError("server down")
+            return self.fake_generate()(cfg, backend, **kw)
+
+        with mock.patch.object(hero_poses, "run_controlnet", self.fake_run_controlnet()):
+            with self.assertRaises(RuntimeError):
+                hero_poses.run_job(self.cfg, spec.params, spec.fingerprint)
+            self.assertEqual(len(self.cnet_calls), 1)
+            summary = self.run_stage()
+        self.assertEqual(summary["status"], "ok", summary)
+        self.assertEqual(len(self.cnet_calls), 1)     # stage 1 was cached; not re-run
 
 
 if __name__ == "__main__":

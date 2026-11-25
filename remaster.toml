@@ -309,6 +309,20 @@ colour_pick = ["TWRIGHT.VGS", "TWDOWNRG.VGS"]
 canims = { "08WMATC1" = "watson", "08WMATC2" = "watson", "08HPKUP" = "holmes" }
 max_twe_ratio = 3.0
 max_colour_shift = 40   # the 1996 scarf is grey-brown; the walk redraws' scarf is striped orange and blue
+# Two-stage route (LMY-83): Z-Image ControlNet from each 1996 frame for pose (stage 1, local mflux), then the
+# klein reference edit with the walk cast sheet for costume and face. The leg gate is record-only on this route.
+route = "controlnet-klein"
+# Stage-1 posture sentence per resource (the control image gives the exact pose; this gives facing and action).
+[sprites.hero_poses.poses]
+"TRIGHT.VGS" = "He stands still with his feet together in side profile, facing right."
+"TDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right."
+"TUPRIGHT.VGS" = "He stands still with his feet together, seen from behind, turned away from the camera and slightly to the right."
+"TWRIGHT.VGS" = "He stands still with his feet together in side profile, facing right."
+"TWDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right."
+"TWUPRIGH.VGS" = "He stands still with his feet together, seen from behind, turned away from the camera and slightly to the right."
+"08WMATC1" = "He goes down on one knee to search the floor, holding a small match; once struck, the match burns with a small bright flame in his hand. Seen from the side, facing right."
+"08WMATC2" = "He kneels on one knee searching the floor by the light of a small burning match held in his hand, then gets up. Seen from the side, facing right."
+"08HPKUP" = "He crouches down to pick something up from the floor and stands again, seen from behind and the side."
 
 [bakeoff.sprite_test]
 # Phase 3 bake-off (2026-11-22): 4B only, a whole walk loop (24-35 loops back to 24), three modes.
