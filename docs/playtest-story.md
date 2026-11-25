@@ -152,6 +152,61 @@ Findings: none new. F3 again: idle and kneeling (`08WMATC2`) Watson is the low-r
 
 Hand-over for the next pass: start from `face221.000` (221B, Clock Face in inventory). Solve the scene 92 puzzle: read `work/extract/rooms/scene_92/metadata.json` (uses: scraper on `92clock`, bottles Toggle, beakers, matches on burner; `92011G` runs `Cboom92d` then scene 83) and find how the engine takes a Toggle pick-up (likely press and drag, or a different mouse mode), then play Holmes's half; for the Stranger's Room, Pick Up the Bull's Eye Lantern (scene 8, around (985,317)) and use Illuminate on the wreckage (`wreckage4`).
 
+## Sixth pass: lab solved, Holmes takes over (pack p3c11)
+
+Pack `generated/playable-overrides-2x-sprites-p3c11`. Engine: the phase-4 build
+`966b5d62a` plus two script commands, `down X Y` and `up X Y`
+(`tools/playtest_scripts/engine-down-up.patch`; local binary
+`work/engine/p4-tests/frozen/scummvm-phase4-haze2-downup`, pass it with
+`--engine`). No save was edited. Disk was under 15 GB throughout, so runs were
+kept small and scratch dumps deleted.
+
+**Lab puzzle (scene 92), solved.** The lab is drag and drop: press on an item,
+release on its target. A scripted `click` presses and releases in one place, so
+it could never work. Drags (screen coordinates): scraper (490,430) to clock face
+(168,427); sodium sulphate (39,227) to beaker (355,275); distilled water
+(484,350) to beaker; matches (244,380) to burner (357,400). Then the cutscene
+(scene 83) runs and Holmes has control in 221B, with Watson seated at the table
+(`tools/playtest_scripts/story4_lab_handover.txt`, from `face221.000`).
+
+**Holmes's half, as far as played.** 221B front door to Baker Street (Holmes and
+Watson), map (Scotland Yard, St Bart's, Diogenes Club, Baker Street), Diogenes
+Club exterior, Scotland Yard street
+(`story4_yard_as_holmes.txt`). Saves:
+`work/playtest/story-saves/{holmes221,holmes_street,holmes_yard}.000`.
+
+**Not reached: the lantern and the Stranger's Room.** Forbes keeps Holmes out of
+the Club until he is shown a `permission` item (`Forb06a`, Show, flag 94). The
+item looks to come from scene 5 (hidden object `Permission`), the Yard
+interior (unverified). The constable lets Holmes in after Augie's topics
+(`TRIM04A.TLK` #6, #7, #8: flags 1477, 1478, then a card trick that should set
+305) and then his own (`BURN04A.TLK` #6, #7, #8, #9: 1470, 1471, 1004). Only
+Augie's first topic was reached. Mycroft's flat, Lord Lawton's and room 46
+(LMY-89) were not visited.
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-4/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F12 | Room 6 as Holmes; also 7, 11, 15, 17, 22, 31, 39, 44, 73 | Plates are built with all story flags off, so flag-gated objects are painted into the background and never go away. Room 6: the fire wagon stays and Watson stands on it. Others (from images, not seen in game): door with axe, book, covered body, papers, sheet music, side-table object, closed cabinet, register item, a person | high | `club6_holmes.png` vs `club6_holmes_nopack.png`; `gated0.jpg`, `gated1.jpg`; script `../gated.py` | LMY-94 |
+| F13 | Room 6 | The redraw adds charred beams and glass across the entrance steps that the original and the redraw input lack | low | same pair | LMY-95 |
+
+Counts, new this pass: high 1, low 1.
+
+Known items seen again: low-res idle and NPC figures (F3: Holmes standing in
+221B, Forbes, the constable, Augie, the kiosk man); the two pairs of boots and
+lamp speckle on Baker Street (F4, LMY-84).
+
+Checked and fine: the hand-over and its cutscene; the lab close-up and its
+labels' positions; all lab items answer under their hotspots; 221B front door
+and both halves of the room; inventory icons (calling card readable, clock face,
+ring); map icons and tooltips; Scotland Yard signs match the original (they are
+as hard to read there); Baker Street headline readable.
+
+Hand-over for the next pass: load `holmes_yard.000` with the patched engine.
+Talk to Augie (about (32,270), first topic row about (125,205)), finish the
+chain above into the Yard, take the permission item, show it to Forbes, then in
+scene 8 pick up the Bull's Eye Lantern and use Illuminate on `wreckage4`. Check
+LMY-94's other rooms as you reach them (7 first, then 15).
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not

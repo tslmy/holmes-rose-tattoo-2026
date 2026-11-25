@@ -1,0 +1,23 @@
+waitidle 30000
+click 620 300
+waitframes 500
+move 320 478
+waitframes 200
+move 320 240
+waitframes 20
+move 1 240
+waitframes 200
+move 320 240
+waitframes 20
+dump mapl
+click 160 132
+waitframes 600
+click 330 440
+waitframes 100
+click 330 440
+waitframes 300
+waitidle 60000
+log yard
+dump yard
+objects
+quit

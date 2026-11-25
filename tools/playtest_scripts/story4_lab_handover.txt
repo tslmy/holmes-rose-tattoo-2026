@@ -1,0 +1,130 @@
+waitidle 30000
+click 630 330
+waitframes 400
+waitidle 30000
+click 630 330
+waitframes 300
+waitidle 30000
+rclick 350 232
+waitframes 25
+verb Inventory
+waitframes 60
+rclick 375 277
+waitframes 25
+move 375 285
+waitframes 10
+click 375 285
+waitframes 30
+click 350 232
+waitframes 600
+click 600 100
+waitframes 200
+down 490 430
+waitframes 15
+move 168 427
+waitframes 15
+up 168 427
+waitframes 600
+waitidle 60000
+down 39 227
+waitframes 15
+move 355 275
+waitframes 15
+up 355 275
+waitframes 600
+waitidle 60000
+down 484 350
+waitframes 15
+move 355 275
+waitframes 15
+up 355 275
+waitframes 600
+waitidle 60000
+down 244 380
+waitframes 15
+move 357 400
+waitframes 15
+up 357 400
+waitframes 600
+waitidle 60000
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 30
+dump k6
+log k6
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 30
+dump k12
+log k12
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 30
+dump k18
+log k18
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 30
+dump k24
+log k24
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 120
+click 330 440
+waitframes 30
+dump k30
+log k30
+waitidle 90000
+waitframes 60
+dump end
+log end
+objects
+quit

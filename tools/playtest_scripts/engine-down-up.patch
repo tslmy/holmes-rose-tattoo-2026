@@ -1,0 +1,14 @@
+--- engines/sherlock/tattoo/tattoo_playtest.cpp	2026-11-22 08:40:09
++++ engines/sherlock/tattoo/tattoo_playtest.cpp	2026-11-24 23:55:26
+@@ -211,8 +211,9 @@
+ 		if (op == "wait" || op == "waitframes") {
+ 			cmd._op = op == "wait" ? OP_WAIT : OP_WAITFRAMES;
+ 			ok = args == 1 && parseInt(tok[1], cmd._x) && cmd._x >= 0;
+-		} else if (op == "move" || op == "click" || op == "rclick") {
+-			cmd._op = op == "move" ? OP_MOVE : op == "click" ? OP_CLICK : OP_RCLICK;
++		} else if (op == "move" || op == "click" || op == "rclick" || op == "down" || op == "up") {
++			cmd._op = op == "move" ? OP_MOVE : op == "click" ? OP_CLICK : op == "down" ? OP_DOWN :
++				op == "up" ? OP_UP : OP_RCLICK;
+ 			ok = args == 2 && parseInt(tok[1], cmd._x) && parseInt(tok[2], cmd._y) &&
+ 				cmd._x >= 0 && cmd._x < SHERLOCK_SCREEN_WIDTH && cmd._y >= 0 && cmd._y < SHERLOCK_SCREEN_HEIGHT;
+ 		} else if (op == "key") {
