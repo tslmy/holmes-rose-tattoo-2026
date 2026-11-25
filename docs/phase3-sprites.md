@@ -607,3 +607,64 @@ State:
   changes.
 - Disk was at 16 GB, just above the 15 GB floor.
 - Scratch independent-mode pilot: not kept, finding recorded above.
+
+### Leg gate and route (a): 1996 legs under the redraw (2026-11-24, night, LMY-83)
+
+**Leg-stance gate** (`hero_poses.leg_stance` / `leg_check`, delegated as `p3-6-leg-gate`; review fixed the
+gap band, which was measured from row 0 instead of the figure's top). It compares the output alpha with the
+1996 input's: ankle spread in the bottom 8% of H (fail if the change is > 0.06·H) and the widest interior gap
+10–25% of H above the bottom (fail if one side has a gap > 0.03·H and the other has none). The summary
+records `leg_fail` and `leg_spread_delta`.
+
+**Calibration: it does not meet the hand-over's acceptance.** It catches a lost kneel or a front-view
+stride (08WMATC2 run 2: 30 of 38 frames fail, Holmes TDOWNRG: 7 of 20). It **passes the run-2 TWRIGHT stride**
+(0 of 20). The re-matte is seeded from the 1996 silhouette, so a stride outside that outline is cut away
+before any alpha gate sees it. The model's own `NNN_rgba.png` is clipped the same way, and a matte keyed off
+the studio grey picks up the floor shadow, so every frame fails, walks included. The 95-frame walks fail it
+against their own inputs (Holmes 44, Watson 22 of 95), so it is no walk gate either. It stays as a backstop.
+A profile stride needs an image-content check, not a silhouette one.
+
+**Route (b), pose/edge ControlNet: skipped, no hardware.** `z_image_controlnet_cuda.py` and SDXL fp16 need
+CUDA, and there is no CUDA host. The image server at 10.0.0.26 only serves the FLUX.2 klein edit API. The MLX
+route (`z_image_controlnet.py`, mflux, would run on this M2 Max) has only stub caches here (the base
+weights are not downloaded, ~6 GB, with disk at the 15 GB floor). It also takes no cast-sheet reference, so
+it would not match the walk costume.
+
+**Route (a), chosen** (`hero_poses.composite_legs`, delegated as `p3-7-leg-composite`): for pose resources,
+the redraw is kept above a seam at `leg_cut` of H (Watson 0.55, Holmes 0.78 at his coat hem). Below the seam
+come the SR-cleaned 1996 frame's pixels and binary alpha, colour-matched to the redraw's band below the seam.
+The seam is feathered over 6% of H. cAnims keep the plain redraw. Scratch pilot on the saved run-2 redraws:
+TWRIGHT stands correctly by eye. **08WMATC2 does not work with either route.** After frame 0 the chained
+redraw loses the head and floats the scarf, and the 1996 legs carry floor debris, so the composite is worse
+than the input.
+
+**Run 3, all 9 jobs** (same redraws as run 2, which is deterministic; only the composite and the gate are new):
+
+| job | result | twe | colour | halo | leg fails |
+|---|---|---|---|---|---|
+| Watson TWRIGHT | **ok** | 2.31 | 15.5 | 0.001 | 0 |
+| Watson TWDOWNRG | rejected: twe | 3.48 | 28.2 | 0.011 | 0 |
+| Watson TWUPRIGH | rejected: twe | 6.09 | 36.8 | 0.011 | 0 |
+| Holmes TRIGHT | rejected: halo | 2.37 | 8.5 | 0.051 | 0 |
+| Holmes TDOWNRG | rejected: legs | 2.02 | 14.8 | 0.026 | 5 |
+| Holmes TUPRIGHT | rejected: twe | 3.86 | 16.4 | 0.031 | 0 |
+| 08WMATC1 / 08WMATC2 / 08HPKUP | rejected: colour, halo, legs | | | 0.12–0.32 | 26–31 |
+
+The remaining rejections are upper-body problems that route (a) does not touch. Holmes TDOWNRG's "legs"
+fail is his arm hanging beside the coat at hem height. The redraw also turns his 3/4 view into a profile,
+so the rejection stands. The alpha feather at the seam leaves a half-transparent strip where the redrawn
+coat is wider than the 1996 hem. A hard alpha switch at the seam removes it, with no change to any gate
+result (not applied).
+
+**`generated/playable-overrides-2x-sprites-p3c11`** = p3c10's recipe on it13 + Watson TWRIGHT (route a).
+No cAnim passed, so the engine's cAnim `frames.json` (alpha own) is still unverified. Halo audit 0/0 on all
+eight hero resources. Sidecars clean. By eye: Watson stands still with his feet planted, and the gestures
+follow the 1996 frames. The 1996 legs are visibly softer than the redrawn coat.
+Smoke 80/80 on haze2 (`work/smoke/p3c11.log`). Occlusion gate v2 on rooms 8, 1, 2 (`work/occlusion/gate_c11`):
+room 1 fails 1 of 1 judged (on_edge 0.51), the same cut p3c10 failed (0.49, `gate_c10c`). Room 2 passes 4 of 4.
+Room 8 has no judgeable sample. No regression: the room objects are p3c10's. **p3c11 is the working pack.**
+
+Next: the five rejected pose resources fail on the upper body (crawl in Watson TWDOWNRG/TWUPRIGH and Holmes
+TUPRIGHT, halo in TRIGHT frame 8, a profile turn in TDOWNRG), not on the legs. The scene-8 cAnims need a
+non-chained route (every frame from its own 1996 frame plus a kneeling reference) and debris-free legs. A
+profile-stride check needs image content (for example leg edges vs the input), not the silhouette.
