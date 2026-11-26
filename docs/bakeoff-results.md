@@ -26,6 +26,47 @@
 - **Weak spots:** room 7's clean-plates repaint leaves a small pale blob on the bar top, and the redraw has a
   faint scrawl on the marble dado left of the bar.
 
+### Second run: room 8 and room 46 restores, packs it16 (2026-11-26, side session)
+
+- **Why the repair round changed:** `L2-repair` only removes or restores what QA flags, and room 8's had nothing
+  flagged, so a room note could not reach it. New `restore = true` variant (`L2-restore`,
+  `[bakeoff.restore.<room>]`): one edit of a named redraw inside hand-chosen boxes, optionally with the 1996
+  plate's pixels pasted in first; optional `shade` and `identity_warp`. Implemented by OpenCode
+  (`delegate --resources it13-restore`), with one fix by hand: the identity warp was overwritten again for L2.
+- **Room 8 was also bent:** the redraw already lines up with the 1996 art, but the fitted warp (p95 48 px) bent
+  the pillars and fireplace in the warped-back it15 background. It now ships the identity warp.
+- **Room 8 (LMY-100):** from `L2-repair`, seed 7: the low round table and the fallen brass pieces are back at
+  their 1996 place; the right of the room is darkened to the plate's local brightness (pink sky kept); no new
+  light. Holmes stands on the table in `08HCHAIN` (F20), the chain hangs straight, Illuminate still reports the
+  glint. QA fails it on false positives (debris read as benches, the red sofa is there): `[assemble] accepted`.
+- **Room 46 (LMY-111):** from `L2-clean-s47`: the camera cloth is plain dark velvet in the same outline; QA
+  passes (0.924). Two earlier prompts: one lengthened the drape, one left it flat as card.
+- **LMY-109:** `clean-plates --scenes 8` rerun before assembling; the check itself is still not fixed.
+- **Packs:** `generated/playable-overrides-2x-remaster-it16` (APFS clone of it15 with rooms 8 and 46 replaced)
+  and `generated/playable-overrides-2x-sprites-it16` (`sprite_pack` with the same freezes; counts as it15; log
+  `work/it16-sprite-pack.log`). New names so that it15 did not have to be deleted. **it16 is current.**
+- **Smoke:** `scummvm-phase4-menubg`: 79/80 in `work/smoke/it16-sprites.log`; scene 48 hit the host's SDL blit
+  error six times and rendered first time alone (`work/smoke/it16-r48-2.log`).
+- **Occlusion** (`scummvm-occ`, `baker.000`, `work/occlusion/it16run_*`), failed / judged:
+
+  | room | it16 plain | p3c12 plain | it16 vs p3c12 free |
+  |---|---|---|---|
+  | 7 | 0/0 | 0/0 | 6/6, not valid |
+  | 8 | 0/0 | 1/1 | 5/6, not valid |
+  | 14 | 0/0 | 0/0 | 0/0 |
+  | 15 | 4/6 | 0/4 | 1/4 (it14: 1/4) |
+  | 46 | 4/5 | 1/3 | not scored (no gated objects); it15 1/3 |
+
+  Not a clean automated pass. The cross score is not valid for 7 and 8, whose backgrounds were redrawn since
+  p3c12. Room 46: the camera occluder has the same outline in it15 and it16; the likely reason for more fails is
+  that the plain dark cloth gives the gate weaker background edges (inferred, by eye). Both carry a strip of wall
+  right of the cloth in the occluder.
+- **Engine checks:** `work/playtest/it16-check/` (chain from `p8_561.000`, Illuminate from `p8_2017.000`, both
+  saves made from `lantern_l8.000`; room 46 from `p9_flat.000 --scene 46`).
+- **Weak spots:** a cup and glass appear on room 8's table; the chandelier hanging at the left is whole and
+  unlit (as in it15); the 1996 dark-recess and beam sprites still show as speckled patches (F22); room 46's
+  Needham and the cat are still 1996 sprites (LMY-60).
+
 ## Iteration 12: story-state objects painted out of the backgrounds, pack it14 (2026-11-25)
 
 - **Why (LMY-94, `docs/playtest-story.md` F12):** redraws come from 1996 plates with every story flag off, so

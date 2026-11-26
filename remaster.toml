@@ -166,13 +166,18 @@ rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2
             "6/remote-flux2-klein-9b/L2-repair", "19/remote-flux2-klein-9b/L2-repair-s19",
             # 81: the plate bakes the card panel in, and the redraws rewrite the police sign and the figures
             # (LMY-97); the room ships on its ESRGAN baseline, which matches the live panel sprites exactly
-            "81/remote-flux2-klein-9b/L2-fix-s47", "81/remote-flux2-klein-9b/L2-repair"]
+            "81/remote-flux2-klein-9b/L2-fix-s47", "81/remote-flux2-klein-9b/L2-repair",
+            # 8 L2-repair: no table or fallen chandelier before the fireplace, bright ruin (LMY-100); 46: dither
+            # blotches on the camera cloth (LMY-111). Both superseded by their L2-restore redraws.
+            "8/remote-flux2-klein-9b/L2-repair",
+            "46/remote-flux2-klein-9b/L2-clean-s47", "46/remote-flux2-klein-9b/L2-fix-s47"]
 # Redraws accepted by eye although a QA gate failed them (the user's call): count as passing.
-# 8 L2-repair (from s41): every lamp dark; the VLM gate's "red chair on the far left removed" is a red sofa
-# still there (LMY-77, accepted by the user 2026-11-22).
+# 8 L2-restore (iteration 13, from L2-repair): the user accepted L2-repair on 2026-11-22 (LMY-77); the restore keeps
+# its lamps and adds the table. Failed gates are false positives (debris read as benches, the red sofa is there).
+# Provisional (Linear "Needs approval").
 # 7 L2-clean-s47 (it13 room note, LMY-99): dim, lamps dark, painted portraits; the "bench" obstacle is the
 # fallen lattice panel and the "missing" carpet and rack are there (provisional, 2026-11-26 orchestrator).
-accepted = ["8/remote-flux2-klein-9b/L2-repair", "7/remote-flux2-klein-9b/L2-clean-s47"]
+accepted = ["8/remote-flux2-klein-9b/L2-restore", "7/remote-flux2-klein-9b/L2-clean-s47"]
 # Rooms whose 1996 art is deliberately tinted: the redraw takes the original's colour cast (Lab a/b).
 # 81: the red twin of card room 71 (LMY-18).
 tint_rooms = [81]
@@ -184,6 +189,7 @@ picture_space = true
 # occluders then cover actors by the redraw's shape, not the 1996 one. Redrawn rooms only; guarded.
 recut = true
 # 8: the hanging chain is a runtime sprite and must hang straight over the fireplace (LMY-100).
+# (Since iteration 13 room 8 also ships the identity warp, [bakeoff.restore.8].)
 warp_back_rooms = [8]
 
 [clean_plates]
@@ -237,7 +243,7 @@ backends = ["remote-flux2-klein-9b"]
 # Iteration 8 (2026-11-21): two more repair seeds (s19, s31) for the rooms still on the baseline.
 levels = ["L2-clean-s47", "L2-clean-s19", "L2-clean-s31", "L2-clean-s41",
           "L2-clean-s53", "L2-clean-s11", "L2-clean-s23", "L2-clean-s29", "L2-repair",
-          "L2-repair-s19", "L2-repair-s31"]
+          "L2-repair-s19", "L2-repair-s31", "L2-restore"]
 seed = 7
 megapixels = 1.0
 # ChatGPT reference images (outside the repo) for scenes that have a matching one.
@@ -273,6 +279,9 @@ L2-repair = { level = "L2", backends = ["remote-flux2-klein-9b"], extras = ["kee
 L2-repair-s19 = { level = "L2", seed = 19, backends = ["remote-flux2-klein-9b"], extras = ["keep_figures", "no_new_light", "framing"], repair = true }
 L2-repair-s31 = { level = "L2", seed = 31, backends = ["remote-flux2-klein-9b"], extras = ["keep_figures", "no_new_light", "framing"], repair = true }
 L2-mask = { level = "L2", backends = ["remote-flux2-klein-9b"], extras = ["no_new_light", "framing"], mask_people = true }
+# Iteration 13: one edit of a named redraw inside hand-chosen boxes ([bakeoff.restore.<room>]); only rooms with a
+# table get the job.
+L2-restore = { level = "L2", seed = 7, backends = ["remote-flux2-klein-9b"], restore = true }
 # Phase 1c: structure-conditioned redraws (Z-Image Turbo + ControlNet Union 2.1), text-to-image under depth
 # and HED outline maps of the original, so the layout is pinned; base level L1 = identity warp + offsets gate.
 ZC-65 = { level = "L1", backends = ["zimage-controlnet"], controls = [["depth", 0.65], ["hed", 0.65]] }
@@ -363,6 +372,24 @@ characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 
 # 8: s41 is the only seed with every lamp dark; it fails on a red armchair on the floor and added items (LMY-77).
 [bakeoff.repair_from]
 8 = "L2-clean-s41"
+
+# boxes: [x, y, w, h] in original plate px. paste: put the 1996 plate's pixels in the boxes before the edit.
+# shade: darken the picture right of x0 to the plate's local brightness, sky kept. identity_warp: ship no warp.
+[bakeoff.restore.8]
+# LMY-100: the table and fallen chandelier before the fireplace, and the dark ruin on the Stranger's Room side.
+# The redraw already lines up with the 1996 art; the fitted warp bent its pillars and fireplace.
+source = "L2-repair"
+boxes = [[548, 300, 167, 78]]
+identity_warp = true
+shade = { x0 = 740, ramp = 130 }
+prompt = "The blurry low-resolution painted patch on the floor in front of the fireplace must become photographic. It shows two things: a small low round dark wooden tea table standing in front of the hearth, and on the floor in front of it the fallen, bent, bare brass frame of a hanging chandelier lying on its side. Keep both exactly where they are, at exactly the same small size and shape. Give them and the floorboards around them the same dim light, materials and detail as the rest of the room. Change nothing else."
+
+[bakeoff.restore.46]
+# LMY-111: the redraw copied the 1996 dither blotches onto the camera's focusing cloth.
+source = "L2-clean-s47"
+boxes = [[323, 264, 54, 76]]
+paste = false
+prompt = "Only change the surface of the cloth that hangs over the old wooden camera: make it a plain very dark brown heavy velvet with deep soft vertical folds, creases and a gentle sheen where the window light catches it, with no pattern, print or blotches. The cloth keeps exactly its present outline: the same short length, ending at the same bottom edge high above the floor, and the same width. Do not lengthen or enlarge it. Keep the camera body, lens, tripod and everything else exactly as they are."
 
 [bakeoff.room_notes]
 8 = "This room is an abandoned ruin just after an explosion, at dusk, cold and dim. The hanging brass fixture is a bare, bent, empty frame; the lantern by the window is dark, dusty glass. The only illumination is the faint pink twilight sky through the broken wall and roof, so the interior is in deep shadow, as dark as the original. Keep the dust, rubble and broken wood everywhere; do not turn it into a tidy furnished library."
