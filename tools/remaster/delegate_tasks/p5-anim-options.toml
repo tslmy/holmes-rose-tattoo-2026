@@ -1,0 +1,41 @@
+# Delegated 2026-11-26 (Phase 5, LMY-31). Spec by Claude; routine plumbing by OpenCode in the engine worktree.
+root = "/Users/lmy/.gitbutler-worktrees/scummvm-src/claude-sherlock-engine-phase4"
+files = ["engines/sherlock/rose_settings.h", "engines/sherlock/rose_settings.cpp", "engines/sherlock/rose_options.cpp",
+         "engines/sherlock/tattoo/tattoo_playtest.h", "engines/sherlock/tattoo/tattoo_playtest.cpp"]
+test = "cd /Users/lmy/.gitbutler-worktrees/scummvm-src/claude-sherlock-engine-phase4 && make engines/sherlock/rose_settings.o engines/sherlock/rose_options.o engines/sherlock/tattoo/tattoo_playtest.o"
+timeout_s = 2400
+prompt = """
+ScummVM C++ (Sherlock engine). Two small, independent additions. Follow the existing code style (tabs,
+ScummVM conventions). Do not touch anything else; another developer is editing screen.cpp at the same time.
+
+PART 1: two new game options, copied from how existing ones work.
+In engines/sherlock/rose_settings.h add config keys
+  #define ROSE_CONF_INTERPOLATE "rt_interpolation"  // bool
+  #define ROSE_CONF_CROSSFADE "rt_crossfade"        // bool
+and declare `bool roseTattooInterpolationSetting();` and `bool roseTattooCrossfadeSetting();` with one-line
+comments. In rose_settings.cpp implement them exactly like roseTattooPaletteSafeSprites(): environment
+variables SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE and SCUMMVM_SHERLOCK_TATTOO_CROSSFADE override when set and
+non-empty (true only for "1"), else the config key, else false.
+In rose_options.cpp add two entries to the ROSE_CHECKBOXES array (before AD_EXTRA_GUI_OPTIONS_TERMINATOR),
+both with GAMEOPTION_ROSE_REMASTER and default false:
+  label _s("Smooth movement"), tooltip _s("Move characters and objects smoothly between animation steps"),
+  key ROSE_CONF_INTERPOLATE;
+  label _s("Cross-fade animation"), tooltip _s("Blend from one animation frame to the next"),
+  key ROSE_CONF_CROSSFADE.
+
+PART 2: a play-test script command `dumpframes <name> <count>` in tattoo/tattoo_playtest.{h,cpp}.
+It captures <count> (1..120) consecutive presented frames and writes them as <name>_000.png, <name>_001.png ...
+into the dump directory.
+- A new presented frame is detected by events.getFrameCounter() changing (compare with a stored last value);
+  do not capture on the same counter value twice. The first capture is on the first change after the command
+  starts.
+- Capture must be fast: copy screen.roseTattooHiresComposite() into an in-memory
+  Common::Array of Graphics::ManagedSurface pointers (or Graphics::Surface copies) during capture, and encode the
+  PNG files only after all <count> frames have been captured. Free the copies afterwards.
+- It only needs to support the hires composite path (screen.roseTattooHiresScale() > 1 and composite not
+  empty); otherwise fail() with a message.
+- Parse like `dump`: requires the dump dir; the name allows the same characters as dump; the count is the
+  second argument.
+- After writing, emit one "DUMPFRAMES" event with JSON
+  {"name":...,"count":N,"line":L,"frames":[{"frame":<frame counter>,"millis":<g_system->getMillis() at capture>},...],"state":<stateJson()>}.
+"""

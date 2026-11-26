@@ -1,0 +1,14 @@
+# Phase 5 (LMY-31): a walk captured at the display rate (every presented frame).
+# Needs an engine with `dumpframes`. Compare runs with and without
+# --env SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE=1 (and ..._CROSSFADE=1).
+waitidle 30000
+waitframes 30
+dump start
+click 90 420
+waitframes 15
+dumpframes walk 24
+waitidle 30000
+waitframes 30
+dump end
+log walked
+quit

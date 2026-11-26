@@ -48,8 +48,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
 - Current packs: `generated/playable-overrides-2x-sprites-it16`, a full pack
   of it16 backgrounds (it15 with rooms 8 and 46 restored) plus p3c12 sprites and
   the it13 room 15 props.
-- Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-menubg` (item 3,
-  run 4; smoke 80/80 on it15 and it16).
+- Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-anim` (item 5:
+  `-menubg` plus smooth movement and cross-fade, both off by default, and the
+  play-test `dumpframes` command; smoke 80/80 on it16).
   Update both lines when an item produces a newer one.
 
 ## Queue
@@ -110,8 +111,12 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    — status: todo
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
-   deferred; file a Linear issue. — status: **taken by a side session** (`item5-anim`, started
-   2026-11-26 15:03, engine only). Driver runs: skip this item until the side session sets it done.
+   deferred; file a Linear issue. — status: **done** (side session
+   `item5-anim`, 2026-11-26). Engine commits `0b4114875`, `390081fc3` (branch
+   `claude/sherlock-engine-phase4`, not pushed); binary
+   `scummvm-phase5-anim`; smoke on it16 80/80. LMY-31 done, in-betweens
+   deferred as LMY-122, default-off pending in LMY-123 (Needs approval).
+   Details: `docs/phase5-animation.md`.
 6. **Phase 6: validation and release** (1.5 days):
    - a natural-entry play-test continuation as far as the time box allows
      (**early part taken by side session `playtest-10`**, 2026-11-26: Mycroft's flat,

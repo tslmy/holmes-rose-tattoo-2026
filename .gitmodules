@@ -1,4 +1,4 @@
 [submodule "scummvm-src"]
 	path = scummvm-src
 	url = https://github.com/tslmy/scummvm.git
-	branch = claude/sherlock-playtest-input
+	branch = claude/sherlock-engine-phase4

@@ -74,6 +74,7 @@ The engine multiplies them by the hires scale before sending the events.
 | `waitcanim [timeout_ms]` | Wait until a cAnim is playing. |
 | `objects` | Log the visible hotspots with name, type and screen rectangle, to help you find click targets. |
 | `dump <name>` | Write `<name>.png` (letters, digits, `-`, `_`, `.`) and a log line. Requires `SCUMMVM_SHERLOCK_TATTOO_DUMP_DIR`. |
+| `dumpframes <name> <n>` | Capture the next `n` (1-120) presented frames as `<name>_000.png` ..., encoded after the capture. Needs a hires scale and engine `scummvm-phase5-anim` or later. |
 | `log <text>` | Write a log line with the current state. |
 | `quit` | Quit the game. |
 
