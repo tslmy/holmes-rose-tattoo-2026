@@ -104,6 +104,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      on-screen-large NPCs first; the long tail keeps the ESRGAN baseline with
      the reason recorded.
    - Build the final sprite pack and run smoke and occlusion.
+   - **LMY-120 (urgent, from play-test pass 10, 2026-11-26): hero walk frames 0-23 and 60-94 ignore the
+     1996 pose** (back views drawn front-on, standing frames mid-stride). Fix or fall back to 1996 frames
+     before building the final sprite pack; do this before LMY-83/60/67.
    — status: todo
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
