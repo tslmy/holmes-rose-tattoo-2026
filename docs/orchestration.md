@@ -50,7 +50,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - Check it14's cleaned rooms as you reach them.
    - Write an eighth-pass section with findings in `docs/playtest-story.md`
      and file the findings in Linear.
-   — status: in progress
+   — status: in progress. Pass 8 done (docs commit "eighth pass"): Illuminate
+   reached; findings F18-F23 (LMY-102, LMY-103, comments on LMY-100 and
+   LMY-89). Holmes's half not started; one more session (pass 9) takes it, then
+   moves to item 2.
 2. **Phase 2 iteration 13: room fixes from play-tests** (2 days; needs disk
    ≥15 GB and the image server):
    - room 81: keep the police sign and take the card panel out of the plate

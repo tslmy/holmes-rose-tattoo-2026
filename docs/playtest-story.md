@@ -305,6 +305,68 @@ fork), built with `--disable-all-engines --enable-engine=sherlock
 - Still open, older than this fix: with a TTF font the inventory shows no hover
   name at all.
 
+## Eighth pass: Forbes distracted, the chain, the beam and Illuminate (pack it14)
+
+Pack `generated/playable-overrides-2x-sprites-it14`, engine
+`scummvm-phase4-haze2-downup-invmenu`, `--text`. Started from `lantern_h7.000`
+(Club hall, lantern held), since the distraction starts in the hall. No save
+flag was edited. Evidence in `work/playtest/story-6/keep/`, saves in
+`work/playtest/story-saves/p8_*.000` (neither committed).
+
+**Played, all through the game's own gates** (flag numbers from the save):
+
+1. Hall (scene 7): **Open** the cloakroom door (565). Forbes, three topics (99,
+   100, 101). Watson: "too eager" (106), "will you distract him?" (107).
+2. Lounge (scene 8): Forbes, first topic (547). Watson: "Forbes truly is a
+   dunce" (557), "feline orbs" (555). **Sift** the wreckage (573). **Shift** the
+   beam (574). Watson: "carry on" (559), "might I have a word?" (564),
+   "embalmed armadillo" (561). The last is the sign: Forbes and Watson leave.
+3. **Free** the chain (it goes to the inventory). **Dislodge** it on the beam,
+   then click the beam (2017). `wreckage4` appears.
+4. **Illuminate** `wreckage4` with the Bull's Eye Lantern: Holmes reports a
+   metallic glint under the impassable pile. Goal reached.
+
+**Not reached:** Mycroft's flat, Lord Lawton's, room 46 (LMY-89), room 15
+(LMY-96). The map has only Baker Street, the Yard, St Bart's and the Club.
+Mycroft's flat (flag 10) is set by `MATR13A.TLK` #12 (needs 315, "this receipt
+is in order") or `WATS14A.TLK` #1 (needs 1457).
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-6/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F18 | Inventory, using an item verb | The window closes but its hi-res icons stay over the room until the next click, and the "Dislodge Wreckage with Chain" prompt does not show. Clean without the pack | high (engine) | `inv_icons_stuck_pack.png`, `_nopack.png` | LMY-102 |
+| F19 | Room 7, cloakroom door | Opening it changes nothing: the closed door and axe are in the plate; the original shows an open doorway | high | `hall7_opened_pack.png`, `_nopack.png` | LMY-103 |
+| F20 | Room 8, freeing the chain | The round table is missing from the plate, so Holmes hovers in mid-air in `08HCHAIN` (consequence of F17) | high | `chain_canim_pack.png`, `_nopack.png` | LMY-100 |
+| F21 | Room 8, right-hand ruin | The Strangers' Room side is in full evening light; the original is nearly black, so the lantern looks pointless | high | `wreck_before_light_*.png`, `illuminate_*.png` | LMY-100 |
+| F22 | Room 8, beside the beam | The dark recess sprite reads as a flat, hard-edged black patch on the brighter redraw | low | `illuminate_pack.png` | LMY-100 |
+| F23 | Room 8, left pillar | Holmes at (538,351) is drawn over the pedestal he stands behind (not confirmed: no overlap without the pack) | low | `pillar_samepos_*.png` | LMY-89 |
+
+Counts, new this pass: high 4, low 2.
+
+Gated plates: only rooms 7 and 8 were seen; see F19. The LMY-98 fix holds: the
+item verb menu reads above the icons. Seen again: low-res cut-outs (F3), the
+slanted chain (F17).
+
+Scripting lessons:
+
+- A run that replays a long talk chain exceeds the 120 s default shell timeout.
+  Save after each gate and check the flag in the save (last 3,200 bytes of the
+  gunzipped file, one byte per flag). `work/playtest/story-6/{r.sh,s.sh,mk.py}`
+  do this (local, not committed).
+- Long topic lists scroll: click the lower arrow (about (489,190) in room 8).
+- Hotspots with a sprite are hit-tested by pixel: if a box under it answers,
+  probe a few points and dump the menu. The beam is at room (1035,308); the
+  chain's **Free** is at screen (408,180) after one walk right.
+- Item use is two steps: right-click the target, Inventory, right-click the
+  item, click the verb, **then click the target again**.
+- The inventory window opens where you right-clicked, so page and item
+  positions move with it.
+
+Hand-over for the next pass: `p8_lit.000` (lounge, after Illuminate). Earlier
+gates: `p8_door`, `p8_107` (hall), `p8_561` (Forbes gone), `p8_free` (chain
+held), `p8_2017` (beam down). Next: leave the Club, then find the St Bart's
+receipt (flag 315) or the ward topic (1457) to open Mycroft's flat. Decode the
+files before clicking. Then Lord Lawton's, room 46, room 15.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
