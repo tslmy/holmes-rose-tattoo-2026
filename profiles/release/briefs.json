@@ -1,0 +1,5198 @@
+{
+ "rooms": {
+  "1": {
+   "brief": "A nighttime street view of a Victorian brick building with a wooden door marked 221B, flanked by a black iron fence and a lit gas street lamp. To the left stands a wooden news kiosk with a sign reading 'Queen Kisses Kaiser' and newspapers displayed. The cobblestone street in the foreground is scattered with debris and manure.",
+   "objects": {
+    "o01": [
+     "window with curtains",
+     false,
+     false
+    ],
+    "o02": [
+     "wooden door",
+     true,
+     false
+    ],
+    "o03": [
+     "narrow window",
+     false,
+     false
+    ],
+    "o04": [
+     "balcony window",
+     false,
+     false
+    ],
+    "o05": [
+     "balcony window",
+     false,
+     false
+    ],
+    "o06": [
+     "brick window",
+     false,
+     false
+    ],
+    "o07": [
+     "pebbles",
+     false,
+     false
+    ],
+    "o08": [
+     "street lamp",
+     false,
+     false
+    ],
+    "o09": [
+     "manure pile",
+     false,
+     false
+    ],
+    "o10": [
+     "manure pile",
+     false,
+     false
+    ],
+    "o11": [
+     "red scarf",
+     false,
+     true
+    ],
+    "o12": [
+     "wooden kiosk",
+     false,
+     false
+    ],
+    "o13": [
+     "wooden sign",
+     true,
+     false
+    ],
+    "o14": [
+     "chocolate bar",
+     false,
+     true
+    ],
+    "o15": [
+     "kiosk shelf",
+     false,
+     false
+    ],
+    "o16": [
+     "newspapers",
+     true,
+     true
+    ],
+    "o17": [
+     "lamp glass",
+     false,
+     false
+    ]
+   }
+  },
+  "10": {
+   "brief": "A nighttime view of a grey brick building facade featuring a central entrance with a brown double door and a sign reading 'DORCHESTER ARMS' above it. White columns support the portico, flanked by glowing street lamps and a black iron railing. A potted plant sits on the stone steps to the right of the door, while the large black wheel and body of a hansom cab are visible on the far right side of the cobblestone street.",
+   "objects": {
+    "o01": [
+     "brown double door",
+     false,
+     false
+    ],
+    "o02": [
+     "street sign",
+     true,
+     false
+    ],
+    "o03": [
+     "building sign",
+     true,
+     false
+    ],
+    "o04": [
+     "potted plant",
+     false,
+     true
+    ],
+    "o05": [
+     "hansom cab",
+     false,
+     false
+    ]
+   }
+  },
+  "11": {
+   "brief": "A dimly lit Victorian study features dark blue patterned wallpaper and a wooden floor. A red leather armchair sits near a black marble fireplace with a bust on the mantel, while a floral sofa is positioned by a window with heavy drapes. A brass chandelier hangs from the ceiling, illuminating a bookcase and a foreground table holding a silver teapot.",
+   "objects": {
+    "o01": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o02": [
+     "patterned rug",
+     false,
+     false
+    ],
+    "o03": [
+     "book collection",
+     true,
+     false
+    ],
+    "o04": [
+     "marble fireplace",
+     false,
+     false
+    ],
+    "o05": [
+     "red armchair",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden stool",
+     false,
+     false
+    ],
+    "o07": [
+     "woven basket",
+     false,
+     false
+    ],
+    "o08": [
+     "hardcover book",
+     true,
+     true
+    ],
+    "o09": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o10": [
+     "curtained window",
+     false,
+     false
+    ],
+    "o11": [
+     "framed painting",
+     false,
+     false
+    ],
+    "o12": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o13": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o14": [
+     "wooden cabinet",
+     false,
+     false
+    ],
+    "o15": [
+     "stone bust",
+     false,
+     false
+    ],
+    "o16": [
+     "large book",
+     true,
+     true
+    ],
+    "o17": [
+     "framed picture",
+     false,
+     false
+    ]
+   }
+  },
+  "12": {
+   "brief": "A dimly lit Victorian bedroom features patterned wallpaper with a blue border and a large wooden bed with a red coverlet. A dark wooden desk with brass handles sits on the left, accompanied by a globe and a clothes valet. Two windows with heavy red curtains let in faint light, while a green plaid armchair and a round blue and white rug complete the room's furnishings.",
+   "objects": {
+    "o01": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o02": [
+     "thick dictionary",
+     true,
+     true
+    ],
+    "o03": [
+     "wooden globe",
+     false,
+     true
+    ],
+    "o04": [
+     "framed portraits",
+     false,
+     false
+    ],
+    "o05": [
+     "green glass lamp",
+     false,
+     false
+    ],
+    "o06": [
+     "paned window",
+     false,
+     false
+    ],
+    "o07": [
+     "paned window",
+     false,
+     false
+    ],
+    "o08": [
+     "round rug",
+     false,
+     false
+    ],
+    "o09": [
+     "plaid armchair",
+     false,
+     false
+    ],
+    "o10": [
+     "wooden globe",
+     false,
+     true
+    ],
+    "o11": [
+     "black statuette",
+     false,
+     true
+    ],
+    "o12": [
+     "wall chart",
+     true,
+     true
+    ],
+    "o13": [
+     "writing pen",
+     false,
+     true
+    ],
+    "o14": [
+     "wooden case",
+     false,
+     true
+    ],
+    "o15": [
+     "brass candlestick",
+     false,
+     true
+    ],
+    "o16": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o17": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o18": [
+     "clothes valet",
+     false,
+     false
+    ],
+    "o19": [
+     "ceramic jug",
+     false,
+     true
+    ],
+    "o20": [
+     "drinking glass",
+     false,
+     true
+    ]
+   }
+  },
+  "13": {
+   "brief": "A dimly lit stone hallway features a dark wooden reception desk with a brass plaque reading 'St. Bartholomew's Hospital'. Above the desk, a large faded mural depicts a group of people, while red signs labeled 'MORGUE' and 'PATIENT WARD' hang over arched doorways. The floor is paved with large, dark marble tiles, and white columns with red cross symbols stand near the entrances.",
+   "objects": {
+    "o01": [
+     "faded mural",
+     false,
+     false
+    ],
+    "o02": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o03": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o04": [
+     "red sign",
+     true,
+     false
+    ],
+    "o05": [
+     "white column",
+     false,
+     false
+    ],
+    "o06": [
+     "mural figures",
+     false,
+     false
+    ],
+    "o07": [
+     "red sign",
+     true,
+     false
+    ],
+    "o08": [
+     "small sign",
+     true,
+     true
+    ],
+    "o09": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o10": [
+     "brass plaque",
+     true,
+     false
+    ],
+    "o11": [
+     "small sign",
+     true,
+     true
+    ]
+   }
+  },
+  "14": {
+   "brief": "A dimly lit hospital ward features multiple beds with white linens arranged on a dark hardwood floor. Tall striped privacy curtains hang from the ceiling to separate the sleeping areas. The walls are paneled in dark wood with a decorative border, and small wall sconces provide warm, localized lighting.",
+   "objects": {
+    "o01": [
+     "striped curtain",
+     false,
+     false
+    ],
+    "o02": [
+     "striped curtain",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o04": [
+     "framed picture",
+     false,
+     false
+    ],
+    "o05": [
+     "framed picture",
+     false,
+     false
+    ],
+    "o06": [
+     "framed picture",
+     false,
+     false
+    ],
+    "o07": [
+     "medical cart",
+     false,
+     false
+    ],
+    "o08": [
+     "gold ring",
+     false,
+     true
+    ],
+    "o09": [
+     "wooden nightstand",
+     false,
+     false
+    ],
+    "o10": [
+     "wooden nightstand",
+     false,
+     false
+    ],
+    "o11": [
+     "medical chart",
+     true,
+     true
+    ]
+   }
+  },
+  "15": {
+   "brief": "A dimly lit morgue room features dark grey stone walls and an arched doorway in the background. A body covered in a white sheet lies on a central table, illuminated by a hanging light fixture. To the left are four large steel drawers, while a wooden cabinet and a table with pathology tools stand to the right.",
+   "objects": {
+    "o01": [
+     "steel drawer",
+     false,
+     false
+    ],
+    "o02": [
+     "steel drawer",
+     false,
+     false
+    ],
+    "o03": [
+     "steel drawer",
+     false,
+     false
+    ],
+    "o04": [
+     "steel drawer",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden cabinet",
+     false,
+     false
+    ],
+    "o06": [
+     "stone archway",
+     false,
+     false
+    ],
+    "o07": [
+     "paper tag",
+     false,
+     true
+    ],
+    "o08": [
+     "paper tag",
+     false,
+     true
+    ],
+    "o09": [
+     "paper tag",
+     false,
+     true
+    ],
+    "o10": [
+     "pathology tools",
+     false,
+     true
+    ],
+    "o11": [
+     "covered corpse",
+     false,
+     false
+    ]
+   }
+  },
+  "16": {
+   "brief": "A dimly lit laboratory room features exposed red brick walls and large, multi-paned windows showing a cloudy sky. Heavy wooden tables are cluttered with glass beakers, flasks, and scientific instruments, while a black iron stove stands against the back wall. The floor is made of dark, worn wooden planks, and simple wooden stools are tucked under the workbenches.",
+   "objects": {
+    "o01": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o02": [
+     "glass bottles",
+     false,
+     true
+    ],
+    "o03": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o05": [
+     "sink",
+     false,
+     false
+    ],
+    "o06": [
+     "glass retort",
+     false,
+     true
+    ],
+    "o07": [
+     "test tube",
+     false,
+     true
+    ],
+    "o08": [
+     "glass column",
+     false,
+     true
+    ],
+    "o09": [
+     "leather book",
+     false,
+     true
+    ],
+    "o10": [
+     "open journal",
+     true,
+     true
+    ],
+    "o11": [
+     "glass bottle",
+     false,
+     true
+    ],
+    "o12": [
+     "microscope",
+     false,
+     true
+    ],
+    "o13": [
+     "iron stove",
+     false,
+     false
+    ],
+    "o14": [
+     "tea set",
+     false,
+     true
+    ],
+    "o15": [
+     "paper folio",
+     true,
+     true
+    ],
+    "o16": [
+     "clothbound book",
+     false,
+     true
+    ],
+    "o17": [
+     "wooden desk",
+     false,
+     false
+    ]
+   }
+  },
+  "17": {
+   "brief": "A dimly lit interior space features heavy wooden beams and a high ceiling with a loft area. A wooden table with chairs sits in the center of the room, surrounded by scattered debris and papers on the floor. To the left, a large iron stove and various animal cages are visible, while a tall wooden door with glass panes stands on the right side.",
+   "objects": {
+    "o01": [
+     "black iron stove",
+     false,
+     false
+    ],
+    "o02": [
+     "metal bird cage",
+     false,
+     false
+    ],
+    "o03": [
+     "large wooden cage",
+     false,
+     false
+    ],
+    "o04": [
+     "empty wire cage",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden glass door",
+     false,
+     false
+    ],
+    "o06": [
+     "small wooden cage",
+     false,
+     false
+    ],
+    "o07": [
+     "stack of books",
+     true,
+     false
+    ],
+    "o08": [
+     "metal hand tools",
+     false,
+     true
+    ],
+    "o09": [
+     "stack of biscuits",
+     false,
+     true
+    ]
+   }
+  },
+  "18": {
+   "brief": "A foggy, grey outdoor scene features a large stone monument with a tall, decorated obelisk rising from a central pedestal. A stone sphinx statue sits to the left of the obelisk, while a wide set of stone stairs leads up to the platform. The area is bordered by low stone walls and embankments, with a dark, rippling body of water in the foreground and a tall street lamp standing on the left.",
+   "objects": {
+    "o01": [
+     "stone stairs",
+     false,
+     false
+    ],
+    "o02": [
+     "stone stairs",
+     false,
+     false
+    ],
+    "o03": [
+     "stone wall",
+     false,
+     false
+    ],
+    "o04": [
+     "street lamp",
+     false,
+     false
+    ],
+    "o05": [
+     "gaff hook",
+     false,
+     true
+    ],
+    "o06": [
+     "blood stains",
+     false,
+     true
+    ],
+    "o07": [
+     "blood stains",
+     false,
+     true
+    ],
+    "o08": [
+     "stone wall",
+     false,
+     false
+    ],
+    "o09": [
+     "stone obelisk",
+     true,
+     false
+    ]
+   }
+  },
+  "19": {
+   "brief": "A dimly lit, cluttered room with dark wooden plank flooring and stained plaster walls. A stone fireplace sits against the back wall, flanked by a small wooden chair and a collection of wooden barrels and crates on the left. A simple bed with a white coverlet is positioned on the right, near a large wooden sea chest and a pair of oars leaning against the wall.",
+   "objects": {
+    "o01": [
+     "plaster wall",
+     false,
+     false
+    ],
+    "o02": [
+     "plaster wall",
+     false,
+     false
+    ],
+    "o03": [
+     "plaster wall",
+     false,
+     false
+    ],
+    "o04": [
+     "plaster wall",
+     false,
+     false
+    ],
+    "o05": [
+     "stone fireplace",
+     false,
+     false
+    ],
+    "o06": [
+     "glass bottle",
+     false,
+     true
+    ],
+    "o07": [
+     "glass bottle",
+     false,
+     true
+    ],
+    "o08": [
+     "wooden oars",
+     false,
+     true
+    ],
+    "o09": [
+     "wooden crate",
+     false,
+     true
+    ],
+    "o10": [
+     "framed painting",
+     false,
+     true
+    ],
+    "o11": [
+     "glass bottle",
+     false,
+     true
+    ],
+    "o12": [
+     "glass bottle",
+     false,
+     true
+    ],
+    "o13": [
+     "glass bottle",
+     false,
+     true
+    ],
+    "o14": [
+     "wooden chest",
+     false,
+     true
+    ],
+    "o15": [
+     "leather shoes",
+     false,
+     true
+    ]
+   }
+  },
+  "2": {
+   "brief": "A dimly lit Victorian study features teal patterned wallpaper and dark wood paneling. The room is furnished with a red settee, a yellow armchair, and a mahogany bookcase, all illuminated by a brass chandelier and a green-shaded table lamp. The floor is scattered with loose papers, and a large bear skin rug lies near the fireplace.",
+   "objects": {
+    "o01": [
+     "directory",
+     true,
+     true
+    ],
+    "o02": [
+     "bookcase",
+     false,
+     false
+    ],
+    "o03": [
+     "lab table",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o06": [
+     "red settee",
+     false,
+     false
+    ],
+    "o07": [
+     "wall chart",
+     true,
+     true
+    ],
+    "o08": [
+     "bookshelves",
+     false,
+     false
+    ],
+    "o09": [
+     "portrait",
+     false,
+     true
+    ],
+    "o10": [
+     "photograph",
+     false,
+     true
+    ],
+    "o11": [
+     "bullet holes",
+     false,
+     true
+    ],
+    "o12": [
+     "stash",
+     false,
+     true
+    ],
+    "o13": [
+     "bearskin rug",
+     false,
+     false
+    ],
+    "o14": [
+     "bedroom door",
+     false,
+     false
+    ],
+    "o15": [
+     "hurling sticks",
+     false,
+     true
+    ],
+    "o16": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o17": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o18": [
+     "clock",
+     true,
+     true
+    ],
+    "o19": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o20": [
+     "fireplace",
+     false,
+     false
+    ],
+    "o21": [
+     "persian slipper",
+     false,
+     true
+    ],
+    "o22": [
+     "chair",
+     false,
+     false
+    ],
+    "o23": [
+     "chair",
+     false,
+     false
+    ],
+    "o24": [
+     "book",
+     true,
+     true
+    ],
+    "o25": [
+     "lamp",
+     false,
+     false
+    ],
+    "o26": [
+     "chemicals",
+     false,
+     true
+    ],
+    "o27": [
+     "knife",
+     false,
+     true
+    ],
+    "o28": [
+     "chair",
+     false,
+     false
+    ],
+    "o29": [
+     "wooden box",
+     false,
+     true
+    ]
+   }
+  },
+  "20": {
+   "brief": "A grand, dimly lit office features tall grey stone columns and high arched windows draped with heavy red and white curtains. The room is furnished with dark wooden desks, low stools, and large shelving units filled with blue binders and red boxes. Ornate brass chandeliers hang from the ceiling, casting a warm glow over the patterned carpet and scattered papers.",
+   "objects": {
+    "o01": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o02": [
+     "arched window",
+     false,
+     false
+    ],
+    "o03": [
+     "arched window",
+     false,
+     false
+    ],
+    "o04": [
+     "arched window",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden shelving unit",
+     false,
+     false
+    ],
+    "o06": [
+     "storage boxes",
+     false,
+     false
+    ],
+    "o07": [
+     "cash register",
+     false,
+     true
+    ],
+    "o08": [
+     "wooden stairs",
+     false,
+     false
+    ],
+    "o09": [
+     "wooden shelves",
+     false,
+     false
+    ],
+    "o10": [
+     "metal dustbin",
+     false,
+     false
+    ],
+    "o11": [
+     "scattered papers",
+     false,
+     true
+    ],
+    "o12": [
+     "floor lamp",
+     false,
+     false
+    ],
+    "o13": [
+     "floor lamp",
+     false,
+     false
+    ],
+    "o14": [
+     "desk lamp",
+     false,
+     false
+    ],
+    "o15": [
+     "desk lamp",
+     false,
+     false
+    ],
+    "o16": [
+     "paper document",
+     true,
+     true
+    ]
+   }
+  },
+  "21": {
+   "brief": "A dimly lit room features a large, dark wooden desk with paneled drawers and turned legs, positioned against a grey stone block wall. Above the desk, a long wooden cabinet with glass-paned doors displays rows of books, while two large wooden oars are mounted horizontally on the wall. To the right, a tall wooden cabinet stands next to a vintage penny-farthing bicycle, and the upper wall is decorated with numerous small framed photographs.",
+   "objects": {
+    "o01": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o02": [
+     "glass cabinet",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden cabinet",
+     false,
+     false
+    ],
+    "o04": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o05": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o06": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o07": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o08": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o09": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o10": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o11": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o12": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o13": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o14": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o15": [
+     "penny farthing bicycle",
+     false,
+     false
+    ],
+    "o16": [
+     "wooden oar",
+     false,
+     false
+    ],
+    "o17": [
+     "wooden oar",
+     false,
+     false
+    ],
+    "o18": [
+     "hardcover book",
+     true,
+     true
+    ],
+    "o19": [
+     "book collection",
+     true,
+     false
+    ],
+    "o20": [
+     "book",
+     true,
+     true
+    ],
+    "o21": [
+     "white cup",
+     false,
+     true
+    ],
+    "o22": [
+     "doorway",
+     false,
+     false
+    ],
+    "o23": [
+     "metal keys",
+     false,
+     true
+    ]
+   }
+  },
+  "22": {
+   "brief": "A dimly lit Victorian drawing room features dark green patterned wallpaper and rich, reddish-brown parquet flooring. A black grand piano sits on the left with sheet music on its stand, while a wooden staircase with a banister rises to a mezzanine level in the background. To the right, a beige settee and a smaller armchair are arranged near a stone fireplace, with framed portraits hanging on the wall above the seating area.",
+   "objects": {
+    "o01": [
+     "wooden double doors",
+     false,
+     false
+    ],
+    "o02": [
+     "music stand",
+     false,
+     false
+    ],
+    "o03": [
+     "black grand piano",
+     false,
+     false
+    ],
+    "o04": [
+     "patterned area rug",
+     false,
+     false
+    ],
+    "o05": [
+     "patterned area rug",
+     false,
+     false
+    ],
+    "o06": [
+     "beige settee",
+     false,
+     false
+    ],
+    "o07": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o08": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o09": [
+     "wooden staircase",
+     false,
+     false
+    ],
+    "o10": [
+     "wooden staircase",
+     false,
+     false
+    ],
+    "o11": [
+     "stone fireplace",
+     false,
+     false
+    ],
+    "o12": [
+     "stone fireplace",
+     false,
+     false
+    ],
+    "o13": [
+     "piano bench",
+     false,
+     false
+    ],
+    "o14": [
+     "piano bench",
+     false,
+     false
+    ],
+    "o15": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o16": [
+     "music stand",
+     false,
+     false
+    ],
+    "o17": [
+     "photo album",
+     false,
+     true
+    ]
+   }
+  },
+  "23": {
+   "brief": "A dimly lit Victorian-style library and game room features dark green walls and a patterned carpet with geometric motifs. On the left, a stone fireplace is flanked by wall sconces and a portrait, next to a small wooden table and chair. The right side of the room is dominated by a green-felt billiard table with a hanging lamp, while a tall bookcase and a set of wooden double doors occupy the background.",
+   "objects": {
+    "o01": [
+     "wooden double doors",
+     false,
+     false
+    ],
+    "o02": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o03": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o04": [
+     "vintage phonograph",
+     false,
+     false
+    ],
+    "o05": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o07": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o08": [
+     "pool cues",
+     false,
+     false
+    ],
+    "o09": [
+     "stone fireplace",
+     false,
+     false
+    ],
+    "o10": [
+     "billiard table",
+     false,
+     false
+    ],
+    "o11": [
+     "billiard cue",
+     false,
+     true
+    ],
+    "o12": [
+     "billiard chalk",
+     false,
+     true
+    ],
+    "o13": [
+     "billiard chalk",
+     false,
+     true
+    ]
+   }
+  },
+  "24": {
+   "brief": "A dimly lit, rustic loft interior features exposed wooden beams and a large, ornate archway with blue and gold detailing leading to a patterned room. In the foreground, a yellow chaise lounge sits on a patterned rug, while a wooden easel holds a colorful abstract painting. The room is cluttered with various items including a deal table, a wardrobe, and a collection of saddles and statuettes on the right side.",
+   "objects": {
+    "o01": [
+     "ornate archway",
+     false,
+     false
+    ],
+    "o02": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden easel",
+     false,
+     false
+    ],
+    "o04": [
+     "yellow chaise lounge",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o06": [
+     "leather saddle",
+     false,
+     false
+    ],
+    "o07": [
+     "leather saddle",
+     false,
+     false
+    ],
+    "o08": [
+     "bronze statuette",
+     false,
+     true
+    ],
+    "o09": [
+     "small statuette",
+     false,
+     true
+    ],
+    "o10": [
+     "wooden stool",
+     false,
+     false
+    ],
+    "o11": [
+     "yellow chaise lounge",
+     false,
+     false
+    ],
+    "o12": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o13": [
+     "patterned pillow",
+     false,
+     false
+    ],
+    "o14": [
+     "stack of canvases",
+     false,
+     false
+    ],
+    "o15": [
+     "wooden wardrobe",
+     false,
+     false
+    ],
+    "o16": [
+     "metal dust bin",
+     false,
+     false
+    ],
+    "o17": [
+     "hat pin",
+     false,
+     true
+    ]
+   }
+  },
+  "25": {
+   "brief": "A dimly lit, eclectic loft interior features a large canopy bed with a red patterned valance and blue curtains on the right. The center of the room is dominated by a blue and white ornate archway and a collection of patterned cushions resting on the dark wooden floor. To the left, a white fireplace stands next to a bookcase and a wall adorned with framed portraits and colorful artwork.",
+   "objects": {
+    "o01": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o02": [
+     "wooden coal box",
+     false,
+     true
+    ],
+    "o03": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o04": [
+     "red hookah",
+     false,
+     true
+    ],
+    "o05": [
+     "ornate archway",
+     false,
+     false
+    ],
+    "o06": [
+     "woven basket",
+     false,
+     true
+    ],
+    "o07": [
+     "white fireplace",
+     false,
+     false
+    ],
+    "o08": [
+     "framed picture",
+     false,
+     true
+    ],
+    "o09": [
+     "stone buddha statue",
+     false,
+     true
+    ],
+    "o10": [
+     "loose papers",
+     true,
+     true
+    ],
+    "o11": [
+     "canopy bed",
+     false,
+     false
+    ],
+    "o12": [
+     "golden horse statue",
+     false,
+     true
+    ],
+    "o13": [
+     "framed portrait",
+     false,
+     true
+    ]
+   }
+  },
+  "26": {
+   "brief": "A dimly lit billiard room features a large wooden table with a green felt surface in the center, illuminated by three hanging pendant lamps with yellow shades. To the left, a brick fireplace is framed by dark red woodwork, with a framed portrait hanging above it and a rack of billiard cues standing nearby. A second pool table is partially visible in the foreground, and a bar area with stools and a dartboard is located in the background right.",
+   "objects": {
+    "o01": [
+     "black and white poster",
+     true,
+     false
+    ],
+    "o02": [
+     "green pool table",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o04": [
+     "brown leather jacket",
+     false,
+     true
+    ],
+    "o05": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o06": [
+     "billiard cue rack",
+     false,
+     false
+    ],
+    "o07": [
+     "dart board",
+     false,
+     false
+    ],
+    "o08": [
+     "printed handbill",
+     true,
+     true
+    ],
+    "o09": [
+     "billiard cue",
+     false,
+     true
+    ],
+    "o10": [
+     "brown leather jacket",
+     false,
+     true
+    ],
+    "o11": [
+     "green pool table",
+     false,
+     false
+    ],
+    "o12": [
+     "brown leather jacket",
+     false,
+     true
+    ],
+    "o13": [
+     "blue chalk cube",
+     false,
+     true
+    ]
+   }
+  },
+  "27": {
+   "brief": "A wood-paneled study features floor-to-ceiling bookshelves filled with green and brown leather-bound volumes. A large wooden desk with a lamp and papers sits in the center, accompanied by a purple armchair and a wooden chair. A patterned rug lies on the dark hardwood floor, and a globe stands near the double doors on the left.",
+   "objects": {
+    "o01": [
+     "stack of books",
+     true,
+     false
+    ],
+    "o02": [
+     "wooden chair",
+     false,
+     false
+    ],
+    "o03": [
+     "brick fireplace",
+     false,
+     false
+    ],
+    "o04": [
+     "bookshelf",
+     true,
+     false
+    ],
+    "o05": [
+     "wooden double doors",
+     false,
+     false
+    ],
+    "o06": [
+     "coat rack",
+     false,
+     false
+    ],
+    "o07": [
+     "desk lamp",
+     false,
+     false
+    ],
+    "o08": [
+     "framed diploma",
+     true,
+     true
+    ],
+    "o09": [
+     "wooden staircase",
+     false,
+     false
+    ],
+    "o10": [
+     "white bust",
+     false,
+     false
+    ],
+    "o11": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o12": [
+     "ceramic amphora",
+     false,
+     false
+    ],
+    "o13": [
+     "globe",
+     true,
+     false
+    ],
+    "o14": [
+     "wall map",
+     true,
+     false
+    ],
+    "o15": [
+     "paper letter",
+     true,
+     true
+    ],
+    "o16": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o17": [
+     "bookshelf",
+     true,
+     false
+    ],
+    "o18": [
+     "calendar",
+     true,
+     true
+    ],
+    "o19": [
+     "purple armchair",
+     false,
+     false
+    ],
+    "o20": [
+     "cigarette box",
+     true,
+     true
+    ],
+    "o21": [
+     "ceramic amphora",
+     false,
+     false
+    ]
+   }
+  },
+  "28": {
+   "brief": "A grand, classical interior features a patterned tile floor and a wall adorned with a large fresco of mythological figures. Red columns support a wooden balcony railing, while white marble statues and vases are positioned throughout the room. A dark doorway is visible on the left, and a bust stands on a pedestal near the center.",
+   "objects": {
+    "o01": [
+     "patterned tile floor",
+     false,
+     false
+    ],
+    "o02": [
+     "mythological fresco",
+     false,
+     false
+    ],
+    "o03": [
+     "red column",
+     false,
+     false
+    ],
+    "o04": [
+     "red column",
+     false,
+     false
+    ],
+    "o05": [
+     "red column",
+     false,
+     false
+    ],
+    "o06": [
+     "stained glass window",
+     false,
+     false
+    ],
+    "o07": [
+     "marble statue",
+     false,
+     false
+    ],
+    "o08": [
+     "marble statue",
+     false,
+     false
+    ],
+    "o09": [
+     "marble statue",
+     false,
+     false
+    ],
+    "o10": [
+     "dark doorway",
+     false,
+     false
+    ],
+    "o11": [
+     "white vase",
+     false,
+     true
+    ],
+    "o12": [
+     "white vase",
+     false,
+     true
+    ],
+    "o13": [
+     "stone pediment",
+     false,
+     false
+    ],
+    "o14": [
+     "stone pediment",
+     false,
+     false
+    ],
+    "o15": [
+     "marble bust",
+     false,
+     true
+    ],
+    "o16": [
+     "wooden railing",
+     false,
+     false
+    ],
+    "o17": [
+     "wooden railing",
+     false,
+     false
+    ]
+   }
+  },
+  "29": {
+   "brief": "A misty park scene features a large red wooden bench with ornate metal armrests in the foreground, sitting on a patch of grass scattered with fallen autumn leaves. To the left, a small wooden table holds a brown box and a pile of small orange objects, positioned near a black lamp post. In the background, several trees with orange and yellow foliage stand in the fog, with a tall stone building visible on the far right.",
+   "objects": {
+    "o01": [
+     "tree branches",
+     false,
+     false
+    ],
+    "o02": [
+     "autumn tree",
+     false,
+     false
+    ],
+    "o03": [
+     "tree canopy",
+     false,
+     false
+    ],
+    "o04": [
+     "tree leaves",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o06": [
+     "bird seed",
+     false,
+     true
+    ],
+    "o07": [
+     "bird seed",
+     false,
+     true
+    ],
+    "o08": [
+     "bird seed",
+     false,
+     true
+    ],
+    "o09": [
+     "bird seed",
+     false,
+     true
+    ],
+    "o10": [
+     "bird seed",
+     false,
+     true
+    ],
+    "o11": [
+     "bird food",
+     false,
+     true
+    ],
+    "o12": [
+     "stone building",
+     false,
+     false
+    ],
+    "o13": [
+     "wooden box",
+     false,
+     true
+    ],
+    "o14": [
+     "flower plant",
+     false,
+     false
+    ],
+    "o15": [
+     "wooden bench",
+     false,
+     false
+    ],
+    "o16": [
+     "open book",
+     true,
+     true
+    ]
+   }
+  },
+  "3": {
+   "brief": "A dimly lit Victorian bedroom features deep red patterned wallpaper and a dark wooden floor scattered with loose papers. A large wooden wardrobe stands against the back wall next to a window with heavy red curtains, while a fireplace with a white mantel is visible on the left. A bed with a red coverlet sits on the right, accompanied by a gramophone and a collection of framed portraits on the wall.",
+   "objects": {
+    "o01": [
+     "framed painting",
+     false,
+     false
+    ],
+    "o02": [
+     "gramophone",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden wardrobe",
+     false,
+     false
+    ],
+    "o04": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o05": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o06": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o07": [
+     "wall sconce",
+     false,
+     false
+    ],
+    "o08": [
+     "fireplace",
+     false,
+     false
+    ],
+    "o09": [
+     "table lamp",
+     false,
+     false
+    ],
+    "o10": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o11": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o12": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o13": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o14": [
+     "window",
+     false,
+     false
+    ],
+    "o15": [
+     "portmanteau",
+     false,
+     false
+    ],
+    "o16": [
+     "dresser",
+     false,
+     false
+    ],
+    "o17": [
+     "books",
+     true,
+     false
+    ],
+    "o18": [
+     "violin",
+     false,
+     true
+    ],
+    "o19": [
+     "wall sconce",
+     false,
+     false
+    ],
+    "o20": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o21": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o22": [
+     "wax cylinder",
+     false,
+     true
+    ],
+    "o23": [
+     "wax cylinder",
+     false,
+     true
+    ],
+    "o24": [
+     "wax cylinder",
+     false,
+     true
+    ]
+   }
+  },
+  "30": {
+   "brief": "A misty park scene features a large, ornate white stone fountain in the background, partially obscured by fog. In the foreground, a red wooden bench sits on a grassy bank next to a calm body of water reflecting the trees and fountain. Several trees with autumn-colored foliage line the water's edge, and a figure in a dark coat stands near the bench.",
+   "objects": {
+    "o01": [
+     "red wooden bench",
+     false,
+     false
+    ],
+    "o02": [
+     "man in dark coat",
+     false,
+     false
+    ],
+    "o03": [
+     "flock of birds",
+     false,
+     false
+    ],
+    "o04": [
+     "pond water",
+     false,
+     false
+    ],
+    "o05": [
+     "water reflection",
+     false,
+     false
+    ],
+    "o06": [
+     "metal plaque",
+     true,
+     true
+    ]
+   }
+  },
+  "31": {
+   "brief": "A dimly lit Victorian drawing room features dark wood parquet flooring and patterned wallpaper with wood trim. A large red velvet Chesterfield sofa sits centrally with a yellow pillow, positioned near a round dark wood coffee table holding books and a white cloth. To the left, a marble fireplace with a brick interior is visible beneath a large framed portrait of a woman in a red dress. A wooden double door and an arched entryway leading to a staircase are visible in the background, while a small toy train and scattered metal pieces lie on the floor in the foreground.",
+   "objects": {
+    "o01": [
+     "wooden double doors",
+     false,
+     false
+    ],
+    "o02": [
+     "red velvet sofa",
+     false,
+     false
+    ],
+    "o03": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o04": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o05": [
+     "red patterned rug",
+     false,
+     false
+    ],
+    "o06": [
+     "metal hoop",
+     false,
+     true
+    ],
+    "o07": [
+     "toy train",
+     false,
+     true
+    ],
+    "o08": [
+     "marble fireplace",
+     false,
+     false
+    ],
+    "o09": [
+     "wooden stilts",
+     false,
+     true
+    ],
+    "o10": [
+     "tall glass vase",
+     false,
+     true
+    ],
+    "o11": [
+     "white cloth",
+     false,
+     true
+    ],
+    "o12": [
+     "sofa backrest",
+     false,
+     false
+    ],
+    "o13": [
+     "sofa top rail",
+     false,
+     false
+    ],
+    "o14": [
+     "sofa seat cushion",
+     false,
+     false
+    ],
+    "o15": [
+     "sofa cushion",
+     false,
+     false
+    ],
+    "o16": [
+     "sofa cushion",
+     false,
+     false
+    ]
+   }
+  },
+  "32": {
+   "brief": "A dimly lit Victorian library features dark wood parquet flooring and patterned wallpaper. A central brick fireplace with a wooden mantel is flanked by wall sconces and framed portraits. To the right, a large wooden desk holds a chessboard and a lamp, while a red armchair sits nearby. On the left, a table is draped with a white cloth, and a red patterned rug covers the floor in the foreground.",
+   "objects": {
+    "o01": [
+     "small photograph",
+     false,
+     true
+    ],
+    "o02": [
+     "cluster of photographs",
+     false,
+     true
+    ],
+    "o03": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o04": [
+     "glass display cabinet",
+     false,
+     false
+    ],
+    "o05": [
+     "brick fireplace",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden double doors",
+     false,
+     false
+    ],
+    "o07": [
+     "wastebasket",
+     false,
+     true
+    ],
+    "o08": [
+     "wooden table",
+     false,
+     false
+    ],
+    "o09": [
+     "glass jar",
+     false,
+     true
+    ],
+    "o10": [
+     "chessboard",
+     false,
+     true
+    ],
+    "o11": [
+     "ceramic cup",
+     false,
+     true
+    ],
+    "o12": [
+     "white draped cloth",
+     false,
+     false
+    ],
+    "o13": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o14": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o15": [
+     "lead pencil",
+     false,
+     true
+    ]
+   }
+  },
+  "33": {
+   "brief": "A grand Victorian parlor features deep pink patterned wallpaper with white molding and gold trim. The room is furnished with a white armoire, a marble fireplace, and a black grand piano, all resting on a dark red carpet. Two ornate brass chandeliers hang from the ceiling, illuminating a collection of framed portraits and potted plants arranged throughout the space.",
+   "objects": {
+    "o01": [
+     "silver epergne",
+     false,
+     true
+    ],
+    "o02": [
+     "wooden writing desk",
+     false,
+     false
+    ],
+    "o03": [
+     "black grand piano",
+     false,
+     false
+    ],
+    "o04": [
+     "standing cheval mirror",
+     false,
+     false
+    ],
+    "o05": [
+     "small teapoy table",
+     false,
+     false
+    ],
+    "o06": [
+     "white paneled door",
+     false,
+     false
+    ],
+    "o07": [
+     "small framed portrait",
+     false,
+     true
+    ],
+    "o08": [
+     "white painted armoire",
+     false,
+     false
+    ],
+    "o09": [
+     "marble fireplace",
+     false,
+     false
+    ],
+    "o10": [
+     "engagement portrait",
+     false,
+     true
+    ],
+    "o11": [
+     "white writing table",
+     false,
+     false
+    ],
+    "o12": [
+     "wooden workbox",
+     false,
+     true
+    ],
+    "o13": [
+     "framed photographs",
+     false,
+     true
+    ],
+    "o14": [
+     "sheet music",
+     true,
+     true
+    ],
+    "o15": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o16": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o17": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o18": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o19": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o20": [
+     "framed portrait",
+     false,
+     false
+    ]
+   }
+  },
+  "34": {
+   "brief": "A spacious room with beige plaster walls featuring a series of large arches and a green marble wainscoting. Two wooden benches with green cylindrical cushions sit on a tiled floor, accompanied by a patterned rug and a small table holding a yellow hookah. A nude statue stands on a pedestal to the right, and wall-mounted lamps provide warm lighting.",
+   "objects": {
+    "o01": [
+     "wooden counter",
+     false,
+     false
+    ],
+    "o02": [
+     "metal radiator",
+     false,
+     false
+    ],
+    "o03": [
+     "metal radiator",
+     false,
+     false
+    ],
+    "o04": [
+     "glass hookah",
+     false,
+     true
+    ],
+    "o05": [
+     "glass gasogene",
+     false,
+     true
+    ],
+    "o06": [
+     "wooden couch",
+     false,
+     false
+    ],
+    "o07": [
+     "wooden couch",
+     false,
+     false
+    ],
+    "o08": [
+     "framed portrait",
+     false,
+     true
+    ],
+    "o09": [
+     "green pillow",
+     false,
+     false
+    ],
+    "o10": [
+     "wooden sign",
+     true,
+     true
+    ],
+    "o11": [
+     "stone statue",
+     false,
+     false
+    ]
+   }
+  },
+  "35": {
+   "brief": "The room features a vaulted ceiling with arched alcoves and textured plaster walls. Two octagonal pools with teal water are set into the grey tiled floor. A large, rusted industrial boiler with pipes and a valve stands behind a metal railing in the center, illuminated by small wall sconces. To the right, a white towel hangs from a grey cabinet unit.",
+   "objects": {
+    "o01": [
+     "rusted boiler",
+     false,
+     false
+    ],
+    "o02": [
+     "grey cabinet",
+     false,
+     false
+    ],
+    "o03": [
+     "white towel",
+     false,
+     true
+    ],
+    "o04": [
+     "metal valve",
+     false,
+     true
+    ]
+   }
+  },
+  "36": {
+   "brief": "A wide, cobblestone street in a Victorian-era city features a mix of stone and brick architecture, including a grand arched entrance on the left and a row of commercial storefronts. The scene is illuminated by gas streetlamps and warm interior lights glowing from shop windows, with wooden crates, barrels, and a handcart scattered along the sidewalk. A sign for a 'Phrenologist' is visible above a dark doorway in the center, while a 'Pawn' shop and a produce stand with baskets of goods occupy the right side of the street.",
+   "objects": {
+    "o01": [
+     "stone archway",
+     false,
+     false
+    ],
+    "o02": [
+     "wooden handcart",
+     false,
+     true
+    ],
+    "o03": [
+     "shop window",
+     true,
+     false
+    ],
+    "o04": [
+     "stone archway",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden crate",
+     false,
+     true
+    ],
+    "o06": [
+     "shop sign",
+     true,
+     false
+    ],
+    "o07": [
+     "street grate",
+     false,
+     true
+    ],
+    "o08": [
+     "wooden barrel",
+     false,
+     true
+    ],
+    "o09": [
+     "wooden crate",
+     false,
+     true
+    ],
+    "o10": [
+     "shop sign",
+     true,
+     false
+    ],
+    "o11": [
+     "brick chimney",
+     false,
+     false
+    ],
+    "o12": [
+     "shop window",
+     false,
+     false
+    ]
+   }
+  },
+  "37": {
+   "brief": "A dimly lit interior of a grocer's shop features tall wooden shelves packed with jars, bottles, and boxes. In the center, a wooden counter sits near a barred window with hanging cured meats, while a large crate of green produce and several wooden barrels filled with goods occupy the foreground. A hanging light fixture illuminates the rustic wooden floor and walls.",
+   "objects": {
+    "o01": [
+     "wooden counter",
+     false,
+     false
+    ],
+    "o02": [
+     "open doorway",
+     false,
+     false
+    ],
+    "o03": [
+     "barred window",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden shelves",
+     false,
+     false
+    ],
+    "o05": [
+     "grocery stock",
+     false,
+     false
+    ],
+    "o06": [
+     "red apples",
+     false,
+     false
+    ],
+    "o07": [
+     "loaf of bread",
+     false,
+     false
+    ],
+    "o08": [
+     "paper note",
+     true,
+     true
+    ]
+   }
+  },
+  "38": {
+   "brief": "A dimly lit Victorian study features walls covered in red patterned wallpaper and plastered with anatomical charts of brains and skulls. A full human skeleton stands on a wooden stand next to a carved wooden folding screen. A long wooden workbench is cluttered with glass jars, books, and various human skulls, while a red patterned sofa sits in the corner.",
+   "objects": {
+    "o01": [
+     "stack of books",
+     true,
+     false
+    ],
+    "o02": [
+     "wooden folding screen",
+     false,
+     false
+    ],
+    "o03": [
+     "anatomical chart",
+     true,
+     false
+    ],
+    "o04": [
+     "brain diagram poster",
+     true,
+     false
+    ],
+    "o05": [
+     "stack of magazines",
+     true,
+     false
+    ],
+    "o06": [
+     "human skeleton model",
+     false,
+     false
+    ],
+    "o07": [
+     "red patterned sofa",
+     false,
+     false
+    ],
+    "o08": [
+     "glass specimen jars",
+     false,
+     true
+    ],
+    "o09": [
+     "human skull",
+     false,
+     true
+    ],
+    "o10": [
+     "wooden door",
+     true,
+     false
+    ],
+    "o11": [
+     "stack of books",
+     true,
+     false
+    ],
+    "o12": [
+     "metal calipers",
+     false,
+     true
+    ]
+   }
+  },
+  "39": {
+   "brief": "A rustic interior with deep red walls and dark wooden ceiling beams features a central dining table covered with a patterned cloth, set with a coffee pot and small dishes. To the right, a stone fireplace with a wooden mantel holds a bust and candles, while a wooden cupboard and a window with heavy drapes are visible on the left. A patterned rug lies on the dark hardwood floor, and animal pelts hang on the walls.",
+   "objects": {
+    "o01": [
+     "white bust statue",
+     false,
+     true
+    ],
+    "o02": [
+     "wooden cupboard",
+     false,
+     false
+    ],
+    "o03": [
+     "coffee pot",
+     false,
+     true
+    ],
+    "o04": [
+     "dining table",
+     false,
+     false
+    ],
+    "o05": [
+     "framed pictures",
+     false,
+     false
+    ],
+    "o06": [
+     "lit candles",
+     false,
+     true
+    ],
+    "o07": [
+     "wooden window",
+     false,
+     false
+    ],
+    "o08": [
+     "stack of books",
+     true,
+     true
+    ],
+    "o09": [
+     "wall clock",
+     true,
+     true
+    ],
+    "o10": [
+     "wedge of cheese",
+     false,
+     true
+    ],
+    "o11": [
+     "framed painting",
+     false,
+     false
+    ],
+    "o12": [
+     "wooden crate",
+     false,
+     true
+    ],
+    "o13": [
+     "wooden box",
+     false,
+     true
+    ],
+    "o14": [
+     "coffee pot",
+     false,
+     true
+    ],
+    "o15": [
+     "firewood",
+     false,
+     true
+    ],
+    "o16": [
+     "doorway",
+     false,
+     false
+    ],
+    "o17": [
+     "lit candles",
+     false,
+     true
+    ],
+    "o18": [
+     "lit candles",
+     false,
+     true
+    ]
+   }
+  },
+  "4": {
+   "brief": "A street-level view of a large, grey stone building facade featuring a central arched entrance with a dark wooden door. A gold sign above the arch reads 'METROPOLITAN POLICE', and a smaller plaque on the left wall reads 'CELLS'. The scene is illuminated by ornate black gas lamps mounted on the wall, with a cobblestone street in the foreground and a wooden cart visible on the right.",
+   "objects": {
+    "o01": [
+     "bronze wall plaque",
+     true,
+     true
+    ],
+    "o02": [
+     "black fire hydrant",
+     false,
+     true
+    ],
+    "o03": [
+     "wooden horse cart",
+     false,
+     false
+    ],
+    "o04": [
+     "gold building sign",
+     true,
+     false
+    ],
+    "o05": [
+     "arched wooden door",
+     false,
+     false
+    ],
+    "o06": [
+     "street name sign",
+     true,
+     true
+    ],
+    "o07": [
+     "wooden market stall",
+     false,
+     false
+    ]
+   }
+  },
+  "40": {
+   "brief": "A dimly lit studio room features walls covered in vertical striped wallpaper and a dark wooden ceiling with exposed beams. The space is furnished with a wooden podium, a vanity with an ornate mirror, and a large vintage camera on a tripod positioned in front of a tall painted backdrop. A blue curtain hangs on the right side, while a patterned rug covers the center of the dark hardwood floor.",
+   "objects": {
+    "o01": [
+     "blue curtain",
+     false,
+     false
+    ],
+    "o02": [
+     "painted backdrop",
+     false,
+     false
+    ],
+    "o03": [
+     "photo display board",
+     false,
+     false
+    ],
+    "o04": [
+     "patterned rug",
+     false,
+     false
+    ],
+    "o05": [
+     "vintage camera",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o07": [
+     "wooden vanity",
+     false,
+     false
+    ],
+    "o08": [
+     "ornate mirror",
+     false,
+     false
+    ],
+    "o09": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o10": [
+     "playing cards",
+     false,
+     true
+    ],
+    "o11": [
+     "open book",
+     true,
+     true
+    ],
+    "o12": [
+     "green table",
+     false,
+     false
+    ],
+    "o13": [
+     "open doorway",
+     false,
+     false
+    ],
+    "o14": [
+     "wall lamp",
+     false,
+     false
+    ],
+    "o15": [
+     "wooden podium",
+     false,
+     false
+    ]
+   }
+  },
+  "41": {
+   "brief": "A street-level view of a row of townhouses featuring red brick and grey stone facades. White-painted columns support small balconies with black iron railings, marked with the numbers 65 and 66. Concrete staircases with black metal railings lead up to the front doors, and a black vintage street lamp stands on the cobblestone sidewalk.",
+   "objects": {
+    "o01": [
+     "white framed window",
+     false,
+     false
+    ],
+    "o02": [
+     "metal mail slot",
+     false,
+     true
+    ],
+    "o03": [
+     "brown wooden door",
+     false,
+     false
+    ],
+    "o04": [
+     "door lock",
+     false,
+     true
+    ],
+    "o05": [
+     "wooden crate",
+     false,
+     true
+    ]
+   }
+  },
+  "42": {
+   "brief": "A street-level view of a row of Victorian-era storefronts featuring red brick upper walls and white stucco lower facades. The scene includes a stationery shop with a 'CLOSED FOR INVENTORY' sign, a real estate office with dark wooden doors, and a confectionery shop with pink curtains. Black ornate gas street lamps stand on the cobblestone pavement, and a red pillar post box is visible on the far right.",
+   "objects": {
+    "o01": [
+     "red post box",
+     false,
+     false
+    ],
+    "o02": [
+     "glass jar",
+     false,
+     true
+    ],
+    "o03": [
+     "glass jar",
+     false,
+     true
+    ],
+    "o04": [
+     "wooden door",
+     true,
+     false
+    ],
+    "o05": [
+     "shop window",
+     true,
+     false
+    ],
+    "o06": [
+     "shop entrance",
+     false,
+     false
+    ],
+    "o07": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o08": [
+     "cobblestone street",
+     false,
+     false
+    ]
+   }
+  },
+  "43": {
+   "brief": "A dimly lit Victorian parlor features dark wood paneling and red wallpaper with a vertical striped pattern. A blue plaid sofa and a floral patterned armchair sit on a patterned rug, flanked by a small table with a white floral tablecloth and a wooden chair. Two framed landscape paintings hang on the wall above a fireplace with a white marble mantle, while a tall window with blue curtains and a dark wooden door are visible on the right side.",
+   "objects": {
+    "o01": [
+     "dark glass bottle",
+     false,
+     true
+    ],
+    "o02": [
+     "brass reticle",
+     false,
+     true
+    ],
+    "o03": [
+     "brown paper bag",
+     false,
+     true
+    ],
+    "o04": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o06": [
+     "white marble mantle",
+     false,
+     false
+    ],
+    "o07": [
+     "white teacup and saucer",
+     false,
+     true
+    ],
+    "o08": [
+     "biscuits",
+     false,
+     true
+    ],
+    "o09": [
+     "white handkerchief",
+     false,
+     true
+    ]
+   }
+  },
+  "44": {
+   "brief": "An ornate interior room features patterned wallpaper with gold floral motifs and a dark wood floor. A large arched doorway with heavy red curtains stands in the center, flanked by white columns and decorative wall panels. To the left, a dark wooden cabinet and a tall display case sit near a doorway, while a long wooden counter with glass cases occupies the right side. A patterned area rug lies on the floor, and a brass ceiling fan hangs from the ceiling.",
+   "objects": {
+    "o01": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o02": [
+     "wall clock",
+     true,
+     false
+    ],
+    "o03": [
+     "open doorway",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden cabinet",
+     false,
+     false
+    ],
+    "o05": [
+     "wall molding",
+     false,
+     false
+    ],
+    "o06": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o07": [
+     "cash register",
+     false,
+     true
+    ],
+    "o08": [
+     "glass display case",
+     false,
+     false
+    ],
+    "o09": [
+     "jewelry case",
+     false,
+     true
+    ]
+   }
+  },
+  "45": {
+   "brief": "A cluttered office room features teal patterned wallpaper and dark hardwood floors scattered with torn pieces of paper. A large wooden desk with a typewriter and lamp sits centrally, flanked by two floral upholstered armchairs. The walls are densely covered with pinned photographs, small posters, and a large map, while two tall windows with grey blinds let in soft daylight.",
+   "objects": {
+    "o01": [
+     "white paneled door",
+     false,
+     false
+    ],
+    "o02": [
+     "dark wooden door",
+     false,
+     false
+    ],
+    "o03": [
+     "framed wall map",
+     true,
+     true
+    ],
+    "o04": [
+     "scattered torn paper",
+     false,
+     true
+    ],
+    "o05": [
+     "scattered torn paper",
+     false,
+     true
+    ],
+    "o06": [
+     "black typewriter",
+     false,
+     true
+    ],
+    "o07": [
+     "pinned photographs",
+     false,
+     true
+    ],
+    "o08": [
+     "pinned posters",
+     false,
+     true
+    ],
+    "o09": [
+     "pinned poster",
+     false,
+     true
+    ],
+    "o10": [
+     "pinned poster",
+     false,
+     true
+    ],
+    "o11": [
+     "pinned poster",
+     false,
+     true
+    ],
+    "o12": [
+     "pinned photographs",
+     false,
+     true
+    ],
+    "o13": [
+     "metal spike",
+     false,
+     true
+    ],
+    "o14": [
+     "open newspaper",
+     true,
+     true
+    ],
+    "o15": [
+     "black typewriter",
+     false,
+     true
+    ],
+    "o16": [
+     "metal ashtray",
+     false,
+     true
+    ]
+   }
+  },
+  "46": {
+   "brief": "A circular room with rough wooden plank walls and a dark timber ceiling features a workbench with an easel and a small sink on the left. A black cast-iron stove stands near a window looking out onto a snowy landscape, while a low bed with a patterned blanket occupies the right side. The walls are cluttered with pinned photographs, drawings, and portraits, illuminated by a hanging red lamp and the natural light from the window.",
+   "objects": {
+    "o01": [
+     "wooden floor",
+     false,
+     false
+    ],
+    "o02": [
+     "small box",
+     false,
+     true
+    ],
+    "o03": [
+     "pencil",
+     false,
+     true
+    ],
+    "o04": [
+     "painting",
+     false,
+     false
+    ],
+    "o05": [
+     "drawing paper",
+     true,
+     true
+    ],
+    "o06": [
+     "easel",
+     false,
+     false
+    ],
+    "o07": [
+     "dark curtain",
+     false,
+     false
+    ],
+    "o08": [
+     "sink",
+     false,
+     false
+    ],
+    "o09": [
+     "photographs",
+     false,
+     false
+    ],
+    "o10": [
+     "red lamp",
+     false,
+     false
+    ],
+    "o11": [
+     "film roll",
+     false,
+     true
+    ],
+    "o12": [
+     "tools",
+     false,
+     true
+    ],
+    "o13": [
+     "tripod",
+     false,
+     false
+    ],
+    "o14": [
+     "small box",
+     false,
+     true
+    ],
+    "o15": [
+     "camera",
+     false,
+     true
+    ]
+   }
+  },
+  "47": {
+   "brief": "A dimly lit, opulent room features dark wood paneling and a large, ornate gold-framed tapestry on the back wall. Heavy red drapes frame a set of French windows with stained glass panes, while two chandeliers hang from the ceiling. The floor is covered in dark wood with a patterned area rug, and the space is furnished with a red armchair, a blue sofa, and a wooden desk.",
+   "objects": {
+    "o01": [
+     "gold framed tapestry",
+     false,
+     false
+    ],
+    "o02": [
+     "gold framed tapestry",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o05": [
+     "union jack flag",
+     false,
+     false
+    ],
+    "o06": [
+     "red and white flag",
+     false,
+     false
+    ],
+    "o07": [
+     "sword in scabbard",
+     false,
+     true
+    ],
+    "o08": [
+     "stained glass window",
+     false,
+     false
+    ],
+    "o09": [
+     "framed photograph",
+     false,
+     true
+    ],
+    "o10": [
+     "oval portrait",
+     false,
+     true
+    ],
+    "o11": [
+     "metal helmet",
+     false,
+     true
+    ],
+    "o12": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o13": [
+     "white bust statue",
+     false,
+     true
+    ],
+    "o14": [
+     "framed photographs",
+     false,
+     true
+    ],
+    "o15": [
+     "framed portrait",
+     false,
+     true
+    ]
+   }
+  },
+  "48": {
+   "brief": "A large hot air balloon with a woven wicker basket hangs suspended in the foreground of an outdoor courtyard. Behind it stands a large stone archway leading into a covered structure with a glass roof and red-framed windows. To the right, a beige building with a row of windows sits next to a wooden fence with a sign, under a blue sky with scattered clouds.",
+   "objects": {
+    "o01": [
+     "wicker basket",
+     false,
+     false
+    ],
+    "o02": [
+     "hot air balloon",
+     false,
+     false
+    ],
+    "o03": [
+     "balloon fabric",
+     false,
+     false
+    ],
+    "o04": [
+     "metal spike",
+     false,
+     true
+    ],
+    "o05": [
+     "wooden shed",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden sign",
+     true,
+     true
+    ]
+   }
+  },
+  "49": {
+   "brief": "The interior of a haberdashery features dark wooden ceiling beams and patterned wallpaper. A large multi-paned window looks out onto a street, flanked by an arched wooden door and a full-length mirror. Several dress forms display colorful garments, including a red gown and a blue suit, while a sewing machine sits on a wooden counter in the foreground.",
+   "objects": {
+    "o01": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o02": [
+     "dress form",
+     false,
+     false
+    ],
+    "o03": [
+     "dress form",
+     false,
+     false
+    ],
+    "o04": [
+     "fabric shelves",
+     false,
+     false
+    ],
+    "o05": [
+     "standing mirror",
+     false,
+     false
+    ],
+    "o06": [
+     "dress form",
+     false,
+     false
+    ],
+    "o07": [
+     "window",
+     false,
+     false
+    ],
+    "o08": [
+     "blue suit",
+     false,
+     false
+    ],
+    "o09": [
+     "sewing machine",
+     false,
+     true
+    ],
+    "o10": [
+     "wooden counter",
+     false,
+     false
+    ]
+   }
+  },
+  "5": {
+   "brief": "A dimly lit, wood-paneled office with grey brick walls and a high ceiling. The room is furnished with dark wooden desks, green-shaded lamps, and a row of wooden benches. A framed portrait hangs on the back wall, and a Union Jack flag stands in the corner.",
+   "objects": {
+    "o01": [
+     "wooden railing",
+     false,
+     false
+    ],
+    "o02": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden railing",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden bench",
+     false,
+     false
+    ],
+    "o07": [
+     "wooden bench",
+     false,
+     false
+    ],
+    "o08": [
+     "wooden bench",
+     false,
+     false
+    ],
+    "o09": [
+     "metal bars",
+     false,
+     false
+    ],
+    "o10": [
+     "framed pictures",
+     false,
+     false
+    ],
+    "o11": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o12": [
+     "desk telephone",
+     false,
+     true
+    ],
+    "o13": [
+     "metal filing cabinet",
+     false,
+     false
+    ],
+    "o14": [
+     "man in suit",
+     false,
+     false
+    ],
+    "o15": [
+     "man in suit",
+     false,
+     false
+    ]
+   }
+  },
+  "50": {
+   "brief": "A dimly lit Victorian parlor features dark floral wallpaper and polished hardwood floors covered by a large, patterned area rug. A floral upholstered sofa with red cushions sits centrally, flanked by wooden chairs and a small round table with a white cloth. To the right, a dark wooden upright piano stands near an open doorway, while a grandfather clock and bookshelves line the left wall. A man in a white shirt is visible in the background through a doorway framed by blue curtains.",
+   "objects": {
+    "o01": [
+     "blue curtain window",
+     false,
+     false
+    ],
+    "o02": [
+     "blue curtain window",
+     false,
+     false
+    ],
+    "o03": [
+     "floral sofa",
+     false,
+     false
+    ],
+    "o04": [
+     "alarm clock",
+     true,
+     true
+    ],
+    "o05": [
+     "upright piano",
+     false,
+     false
+    ],
+    "o06": [
+     "piano pedals",
+     false,
+     false
+    ],
+    "o07": [
+     "piano rolls",
+     false,
+     true
+    ],
+    "o08": [
+     "wooden chair",
+     false,
+     false
+    ],
+    "o09": [
+     "stack of books",
+     true,
+     true
+    ],
+    "o10": [
+     "wall map",
+     true,
+     true
+    ],
+    "o11": [
+     "wooden doorway",
+     false,
+     false
+    ],
+    "o12": [
+     "wooden floor",
+     false,
+     false
+    ],
+    "o13": [
+     "upholstered armchair",
+     false,
+     false
+    ],
+    "o14": [
+     "fireplace mantle",
+     false,
+     false
+    ],
+    "o15": [
+     "yellow canary",
+     false,
+     true
+    ]
+   }
+  },
+  "51": {
+   "brief": "A dimly lit studio room features vertical striped wallpaper and dark wooden plank flooring. A large painting leans against the back wall next to a desk cluttered with a telephone and small bottles, illuminated by a red-shaded lamp. To the right, a tall dressing screen with painted panels stands beside a full-length mirror, while a vintage camera on a tripod is positioned in the center of the room.",
+   "objects": {
+    "o01": [
+     "patterned area rug",
+     false,
+     false
+    ],
+    "o02": [
+     "large canvas painting",
+     false,
+     false
+    ],
+    "o03": [
+     "glass chemical bottles",
+     false,
+     true
+    ],
+    "o04": [
+     "framed portrait painting",
+     false,
+     false
+    ],
+    "o05": [
+     "vintage camera on tripod",
+     false,
+     true
+    ],
+    "o06": [
+     "painted dressing screen",
+     false,
+     false
+    ],
+    "o07": [
+     "full length mirror",
+     false,
+     false
+    ],
+    "o08": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o09": [
+     "black rotary telephone",
+     false,
+     true
+    ],
+    "o10": [
+     "blue door curtain",
+     false,
+     false
+    ],
+    "o11": [
+     "blue door curtain",
+     false,
+     false
+    ]
+   }
+  },
+  "52": {
+   "brief": "A dimly lit tavern interior features exposed dark wooden ceiling beams and a polished hardwood floor. The room is furnished with round wooden tables, ornate chairs with red cushions, and a long bar counter in the background. Framed pictures hang on the pale green walls, and a beaded curtain hangs on the right side. The scene is illuminated by warm, flickering candlelight.",
+   "objects": {
+    "o01": [
+     "framed picture",
+     true,
+     false
+    ],
+    "o02": [
+     "carpet",
+     false,
+     false
+    ],
+    "o03": [
+     "carpet",
+     false,
+     false
+    ],
+    "o04": [
+     "carpet",
+     false,
+     false
+    ],
+    "o05": [
+     "beaded curtain",
+     false,
+     false
+    ],
+    "o06": [
+     "framed picture",
+     true,
+     false
+    ],
+    "o07": [
+     "framed picture",
+     true,
+     false
+    ],
+    "o08": [
+     "framed picture",
+     true,
+     false
+    ],
+    "o09": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o10": [
+     "bar counter",
+     false,
+     false
+    ],
+    "o11": [
+     "wooden floor",
+     false,
+     false
+    ],
+    "o12": [
+     "wooden chair",
+     false,
+     false
+    ],
+    "o13": [
+     "wooden chair",
+     false,
+     false
+    ]
+   }
+  },
+  "53": {
+   "brief": "A dimly lit room with dark wooden plank flooring and exposed timber ceiling beams. The space is furnished with low, cushioned seating platforms and scattered patterned floor cushions. A metal hookah stands on the left, while a beaded curtain hangs near a doorway in the background. The lighting is warm and low, creating deep shadows across the wooden architecture.",
+   "objects": {
+    "o01": [
+     "beaded curtain",
+     false,
+     false
+    ],
+    "o02": [
+     "hookah pipe",
+     false,
+     true
+    ],
+    "o03": [
+     "floor cushions",
+     false,
+     false
+    ],
+    "o04": [
+     "floor cushions",
+     false,
+     false
+    ],
+    "o05": [
+     "hookah base",
+     false,
+     true
+    ],
+    "o06": [
+     "hookah",
+     false,
+     true
+    ],
+    "o07": [
+     "wooden doorway",
+     false,
+     false
+    ],
+    "o08": [
+     "wooden floor",
+     false,
+     false
+    ],
+    "o09": [
+     "ceiling beams",
+     false,
+     false
+    ],
+    "o10": [
+     "trap door",
+     false,
+     true
+    ]
+   }
+  },
+  "54": {
+   "brief": "A dimly lit, rustic office interior features exposed wooden beams, rough-hewn plank flooring, and stone walls. The room is furnished with heavy wooden desks, a bookshelf filled with volumes, and several wooden casks resting on the floor. Small oil lamps provide the primary light source, casting a warm, yellowish glow over the cluttered workspace.",
+   "objects": {
+    "o01": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o02": [
+     "cardboard boxes",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o04": [
+     "bookshelf",
+     false,
+     false
+    ],
+    "o05": [
+     "framed picture",
+     false,
+     true
+    ],
+    "o06": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o07": [
+     "wooden casks",
+     false,
+     false
+    ],
+    "o08": [
+     "wooden stool",
+     false,
+     false
+    ],
+    "o09": [
+     "framed picture",
+     false,
+     true
+    ],
+    "o10": [
+     "oil lamp",
+     false,
+     true
+    ],
+    "o11": [
+     "oil lamp",
+     false,
+     true
+    ],
+    "o12": [
+     "wall calendar",
+     true,
+     true
+    ],
+    "o13": [
+     "wooden cabinet",
+     false,
+     false
+    ],
+    "o14": [
+     "wall clock",
+     true,
+     true
+    ]
+   }
+  },
+  "55": {
+   "brief": "A dimly lit office features wood-paneled ceilings and walls covered in distressed, grey patterned wallpaper. A large floral sofa sits on the left near a small table with a white pitcher, while a dark wooden desk and high-backed armchair occupy the right side. A framed portrait of a man in a tuxedo hangs on the wall above the desk, and a large patterned rug covers the wooden plank floor.",
+   "objects": {
+    "o01": [
+     "glass aquarium",
+     false,
+     false
+    ],
+    "o02": [
+     "wooden desk",
+     false,
+     false
+    ],
+    "o03": [
+     "patterned rug",
+     false,
+     false
+    ],
+    "o04": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden bookcase",
+     false,
+     false
+    ],
+    "o06": [
+     "small box",
+     false,
+     true
+    ],
+    "o07": [
+     "metal drawer",
+     false,
+     true
+    ],
+    "o08": [
+     "black telephone",
+     false,
+     true
+    ],
+    "o09": [
+     "wooden drawers",
+     false,
+     false
+    ],
+    "o10": [
+     "metal strainer",
+     false,
+     true
+    ],
+    "o11": [
+     "wooden credenza",
+     false,
+     false
+    ],
+    "o12": [
+     "door frame",
+     false,
+     false
+    ]
+   }
+  },
+  "56": {
+   "brief": "A grand, dimly lit suite features deep magenta wallpaper with white trim and a large set of white French doors with glass panes leading to a dark exterior. The room is furnished with ornate, patterned armchairs, a dark wooden armoire, and a round table draped with a white lace cloth. Framed portraits hang on the walls, and a dark floral rug lies on the polished wooden floor.",
+   "objects": {}
+  },
+  "57": {
+   "brief": "The entrance of a large building features a red brick facade with grey stone trim and a wooden double door. A stone portico supported by two columns covers the doorway, which is flanked by two tall, black, ornate street lamps that are illuminated. Potted green plants sit on either side of the steps leading up to the door, and a gold plaque is mounted on the right door panel.",
+   "objects": {}
+  },
+  "58": {
+   "brief": "A dimly lit, vintage-style bar interior features dark red wallpaper with a repeating gold pattern and a coffered ceiling. A large wooden bar counter with brass railings dominates the right side, backed by shelves of bottles and illuminated by a central chandelier. On the left, three framed portraits of bearded men hang above a white wainscoted wall, next to a small table with a flower vase and a newspaper rack. A red patterned rug lies on the dark wooden floor, and a white marble bust stands on a pedestal near an arched doorway.",
+   "objects": {
+    "o01": [
+     "framed portraits",
+     false,
+     true
+    ]
+   }
+  },
+  "59": {
+   "brief": "A grand library lounge features dark wood flooring and walls covered in deep red patterned wallpaper. Tall grey columns support a coffered ceiling from which ornate brass chandeliers hang. The room is furnished with floor-to-ceiling bookshelves, red velvet armchairs, and a central white marble fireplace with a gold-framed portrait above it. White marble pedestals display classical busts and a globe on small wooden tables.",
+   "objects": {
+    "o01": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o02": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o03": [
+     "red velvet sofa",
+     false,
+     false
+    ],
+    "o04": [
+     "red leather chair",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o06": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o07": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o08": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o09": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o10": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o11": [
+     "wooden bookshelf",
+     true,
+     false
+    ],
+    "o12": [
+     "desktop globe",
+     true,
+     true
+    ],
+    "o13": [
+     "fireplace tool set",
+     false,
+     true
+    ]
+   }
+  },
+  "6": {
+   "brief": "The exterior of a red brick building features a central wooden door flanked by stone columns and a small balcony above. To the right, a large, dark metal steam engine with large spoked wheels sits on the cobblestone pavement. On the left, a pile of broken wooden furniture and a tall black street lamp stand near the entrance.",
+   "objects": {
+    "o01": [
+     "broken wooden chair",
+     false,
+     true
+    ],
+    "o02": [
+     "steam engine",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden wagon wheel",
+     false,
+     false
+    ],
+    "o04": [
+     "ceramic pot",
+     false,
+     true
+    ],
+    "o05": [
+     "wall sign",
+     false,
+     true
+    ],
+    "o06": [
+     "wooden door",
+     false,
+     false
+    ]
+   }
+  },
+  "60": {
+   "brief": "A photorealistic rendering of a grand building entrance featuring a heavy red brick facade and a large, dark wooden double door. The doorway is framed by a massive, weathered grey stone portico supported by two thick, fluted columns. Two white ceramic planters containing green leafy shrubs sit on the stone landing, flanking the steps. Two ornate black metal street lamps with glowing white globes stand on the cobblestone pavement in the foreground.",
+   "objects": {}
+  },
+  "61": {
+   "brief": "A Victorian-style drawing room features dark floral wallpaper and polished hardwood floors. A large floral sofa with red cushions sits centrally on a patterned area rug, flanked by wooden chairs and a small table. A grand piano stands to the right, while a grandfather clock and bookshelves are visible on the left, with a chandelier hanging from the ceiling.",
+   "objects": {
+    "o01": [
+     "grand piano",
+     false,
+     false
+    ],
+    "o02": [
+     "floral sofa",
+     false,
+     false
+    ],
+    "o03": [
+     "alarm clock",
+     true,
+     true
+    ],
+    "o04": [
+     "fireplace",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden chair",
+     false,
+     false
+    ],
+    "o06": [
+     "armchair",
+     false,
+     false
+    ],
+    "o07": [
+     "window",
+     false,
+     false
+    ],
+    "o08": [
+     "books",
+     true,
+     false
+    ],
+    "o09": [
+     "map",
+     true,
+     true
+    ],
+    "o10": [
+     "wooden floor",
+     false,
+     false
+    ],
+    "o11": [
+     "piano rolls",
+     false,
+     true
+    ],
+    "o12": [
+     "piano pedals",
+     false,
+     false
+    ],
+    "o13": [
+     "doorway",
+     false,
+     false
+    ],
+    "o14": [
+     "canary",
+     false,
+     true
+    ]
+   }
+  },
+  "67": {
+   "brief": "A dimly lit Victorian parlor features dark wood paneling and patterned wallpaper with a decorative border. A large wooden hutch filled with glassware stands against the back wall, illuminated by a brass chandelier. The room is furnished with a green wingback chair, red armchairs, and a round table set with a silver teapot and cups, all resting on a large area rug over a hardwood floor.",
+   "objects": {}
+  },
+  "68": {
+   "brief": "A foggy, overcast outdoor scene featuring a stone monument complex rising from dark water. A wide set of grey stone steps leads up to a platform where a sphinx statue sits to the left of a tall, decorated obelisk. Ornate black street lamps stand on the left and in the background, casting a dim glow against the grey sky.",
+   "objects": {}
+  },
+  "69": {
+   "brief": "A dimly lit interior wall features a central arched wooden door with a glass window pane revealing an outdoor scene of autumn trees. Flanking the door are two recessed alcoves framed in dark wood, each containing red curtains and a view of the exterior. Above the door and alcoves are decorative wooden panels with gold floral inlays, and the lower walls are covered in dark wood paneling.",
+   "objects": {}
+  },
+  "7": {
+   "brief": "A dimly lit, dilapidated interior features red patterned wallpaper and a long wooden bar counter in the center. Framed portraits hang on the wall above a white marble wainscoting, while a brass chandelier hangs from the dark ceiling. The floor is covered in debris and a red carpet, with a small wooden door and an arched doorway visible on the sides.",
+   "objects": {
+    "o01": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o02": [
+     "framed portraits",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden bar counter",
+     false,
+     false
+    ],
+    "o04": [
+     "red carpet",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden rack",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden pedestal",
+     false,
+     false
+    ],
+    "o07": [
+     "stone bust",
+     false,
+     false
+    ],
+    "o08": [
+     "brass cart",
+     false,
+     false
+    ],
+    "o09": [
+     "arched doorway",
+     false,
+     false
+    ],
+    "o10": [
+     "small wooden box",
+     false,
+     true
+    ]
+   }
+  },
+  "71": {
+   "brief": "A sepia-toned street scene features a storefront with a sign reading 'MRS. WILDE'S CARD ROOM' above a large arched window. In the foreground, a close-up overlay shows a pair of hands resting on a wooden table with three printed cards and a small pile of coins. To the left, two figures in dark coats stand near a brick wall, while a horse-drawn carriage is parked on the cobblestone street to the right.",
+   "objects": {}
+  },
+  "73": {
+   "brief": "A street-level view of a red brick townhouse with white trim and a balcony labeled 66, featuring a stone staircase leading to a wooden door. A wooden cart loaded with barrels sits on the cobblestone street to the left. A woman in a white dress and straw hat lies motionless on the ground near a tipped barrel, with a small wooden crate resting on the sidewalk near the building's base.",
+   "objects": {
+    "o01": [
+     "wooden cart with barrels",
+     false,
+     false
+    ],
+    "o02": [
+     "wooden crate",
+     false,
+     true
+    ],
+    "o03": [
+     "woman in white dress",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden door",
+     false,
+     false
+    ],
+    "o05": [
+     "stone building facade",
+     false,
+     false
+    ]
+   }
+  },
+  "74": {
+   "brief": "A large, tan hot air balloon dominates the right side of the frame, its basket suspended by ropes against a cloudy blue sky. To the left stands a stone building with a long, multi-paned window featuring dark red frames. In the center, a small wooden shed with a shingled roof displays painted text on its door, situated on a paved path surrounded by low green bushes.",
+   "objects": {
+    "o01": [
+     "wooden shed",
+     true,
+     false
+    ],
+    "o02": [
+     "red scarf",
+     false,
+     true
+    ],
+    "o03": [
+     "hot air balloon",
+     false,
+     false
+    ],
+    "o04": [
+     "balloon envelope",
+     false,
+     false
+    ],
+    "o05": [
+     "balloon envelope",
+     false,
+     false
+    ],
+    "o06": [
+     "padlock",
+     false,
+     true
+    ]
+   }
+  },
+  "77": {
+   "brief": "A dimly lit Victorian bedroom features a large wooden bed with a red coverlet and a matching bench at the foot. To the left, a dark wooden dresser holds a green-shaded lamp, a dictionary, and a small statuette, while a globe stands on a stand nearby. Two windows with red curtains let in faint blue light, and a green plaid armchair sits in the corner. A round blue and white rug lies on the wooden floor, with scattered papers nearby.",
+   "objects": {
+    "o01": [
+     "thick dictionary",
+     true,
+     true
+    ],
+    "o02": [
+     "wooden globe stand",
+     false,
+     false
+    ],
+    "o03": [
+     "framed portrait",
+     false,
+     false
+    ],
+    "o04": [
+     "green glass lamp",
+     false,
+     false
+    ],
+    "o05": [
+     "multi-paned window",
+     false,
+     false
+    ],
+    "o06": [
+     "multi-paned window",
+     false,
+     false
+    ],
+    "o07": [
+     "round woven rug",
+     false,
+     false
+    ],
+    "o08": [
+     "green plaid armchair",
+     false,
+     false
+    ],
+    "o09": [
+     "globe sphere",
+     false,
+     false
+    ],
+    "o10": [
+     "black statuette",
+     false,
+     true
+    ],
+    "o11": [
+     "wall chart",
+     true,
+     true
+    ],
+    "o12": [
+     "writing pen",
+     false,
+     true
+    ],
+    "o13": [
+     "glass water jug",
+     false,
+     true
+    ],
+    "o14": [
+     "wooden dispatch case",
+     false,
+     true
+    ],
+    "o15": [
+     "brass candlestick",
+     false,
+     true
+    ],
+    "o16": [
+     "wooden clothes valet",
+     false,
+     false
+    ]
+   }
+  },
+  "8": {
+   "brief": "The interior of a grand, ruined Victorian room features tall, weathered stone columns and a large stone fireplace set against dark, patterned wallpaper. The right side of the room is open to the sky, revealing a collapsed brick wall and a view of distant city buildings under a pinkish twilight. The floor is covered in rubble, broken wood, and debris, with a red leather armchair and a globe visible on the left side.",
+   "objects": {
+    "o01": [
+     "wall clock",
+     true,
+     true
+    ],
+    "o02": [
+     "wooden beam",
+     false,
+     false
+    ],
+    "o03": [
+     "wooden beam",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden beam",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden beam",
+     false,
+     false
+    ],
+    "o06": [
+     "wooden beam",
+     false,
+     false
+    ],
+    "o07": [
+     "stone statue",
+     false,
+     true
+    ],
+    "o08": [
+     "stone statue",
+     false,
+     true
+    ],
+    "o09": [
+     "leather armchair",
+     false,
+     false
+    ],
+    "o10": [
+     "marble bust",
+     false,
+     true
+    ],
+    "o11": [
+     "marble bust",
+     false,
+     true
+    ],
+    "o12": [
+     "stone fireplace",
+     false,
+     false
+    ],
+    "o13": [
+     "wooden bookshelf",
+     false,
+     false
+    ],
+    "o14": [
+     "wooden bookshelf",
+     false,
+     false
+    ],
+    "o15": [
+     "wooden bookshelf",
+     false,
+     false
+    ],
+    "o16": [
+     "room sign",
+     true,
+     true
+    ],
+    "o17": [
+     "room sign",
+     true,
+     true
+    ],
+    "o18": [
+     "room sign",
+     true,
+     true
+    ],
+    "o19": [
+     "desk globe",
+     true,
+     true
+    ],
+    "o20": [
+     "framed portrait",
+     false,
+     true
+    ],
+    "o21": [
+     "hanging chain",
+     false,
+     false
+    ],
+    "o22": [
+     "hanging chain",
+     false,
+     false
+    ],
+    "o23": [
+     "wooden wreckage",
+     false,
+     false
+    ],
+    "o24": [
+     "broken beam",
+     false,
+     false
+    ],
+    "o25": [
+     "broken roof",
+     false,
+     false
+    ]
+   }
+  },
+  "80": {
+   "brief": "A dimly lit Victorian parlor features patterned wallpaper and dark wood paneling. A round dining table in the foreground is set with a silver teapot, cups, and a green-shaded lamp. In the background, a wooden cabinet displays glassware, while a chandelier hangs from the ceiling above a large area rug and several upholstered armchairs.",
+   "objects": {}
+  },
+  "81": {
+   "brief": "A sepia-toned street scene featuring a storefront with a sign reading 'MRS. MONTAGUE'S CARD ROOM' above the entrance. In the foreground, a close-up inset shows a pair of hands resting on a wooden table with three printed cards and a small pile of coins. To the left, two men in period clothing stand on the sidewalk near a fire hydrant, while a horse-drawn carriage is parked on the right side of the street.",
+   "objects": {}
+  },
+  "82": {
+   "brief": "A dimly lit Victorian parlor features a man in a dark suit seated at a wooden desk on the left, writing with a quill pen. The room contains a red velvet sofa, a large brown grand piano, and a round table set with a silver tea service. Green patterned wallpaper covers the walls, and an arched wooden door stands in the background near a tall coat rack and a wooden cabinet.",
+   "objects": {}
+  },
+  "83": {
+   "brief": "A dimly lit Victorian study features dark wood paneling and teal wallpaper with a subtle pattern. Two high-backed red armchairs with patterned cushions sit on a patterned rug, facing a fireplace with a white marble mantel. A brass chandelier hangs from the ceiling, and scattered papers lie on the dark wooden floor.",
+   "objects": {}
+  },
+  "9": {
+   "brief": "A dimly lit study features dark wood paneling and a central brick fireplace with a white marble mantel. The room is furnished with two beige armchairs and a red sofa arranged around a small round wooden table holding a green glass bottle. Floor-to-ceiling bookshelves line the side walls, filled with rows of red and green books, while two white marble busts stand on pedestals flanking the seating area.",
+   "objects": {
+    "o01": [
+     "framed animal portrait",
+     false,
+     true
+    ],
+    "o02": [
+     "framed animal portrait",
+     false,
+     true
+    ],
+    "o03": [
+     "brick fireplace",
+     false,
+     false
+    ],
+    "o04": [
+     "wooden bookshelf",
+     false,
+     false
+    ],
+    "o05": [
+     "wooden bookshelf",
+     false,
+     false
+    ],
+    "o06": [
+     "white marble bust",
+     false,
+     true
+    ],
+    "o07": [
+     "white marble bust",
+     false,
+     true
+    ],
+    "o08": [
+     "framed map",
+     true,
+     true
+    ]
+   }
+  },
+  "91": {
+   "brief": "A high-angle view of a wide, cobblestone city street lined with multi-story European-style buildings featuring arched windows and balconies. Green and yellow striped awnings extend from the ground-floor storefronts on the right, where a dark horse-drawn carriage is parked. A vintage street lamp stands in the middle of the road, and a red sign with white text is visible on the roof of a building in the background.",
+   "objects": {}
+  },
+  "92": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a faint, repeating damask pattern. The bench features two shelves holding numerous small glass bottles with white labels and amber glass reagent bottles. On the main wooden surface, a metal Bunsen burner stands next to a glass beaker, a glass rod, and various scattered laboratory tools like scissors, tweezers, and a small white dish.",
+   "objects": {
+    "o01": [
+     "metal spatula",
+     false,
+     true
+    ],
+    "o02": [
+     "round clock face",
+     true,
+     true
+    ],
+    "o03": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o14": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o15": [
+     "matchbox",
+     true,
+     true
+    ],
+    "o16": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o17": [
+     "litmus paper",
+     false,
+     true
+    ],
+    "o18": [
+     "white ceramic dish",
+     false,
+     true
+    ],
+    "o19": [
+     "metal scissors",
+     false,
+     true
+    ],
+    "o20": [
+     "metal tweezers",
+     false,
+     true
+    ],
+    "o21": [
+     "glass beaker",
+     true,
+     true
+    ],
+    "o22": [
+     "glass stirring rod",
+     false,
+     true
+    ],
+    "o23": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o24": [
+     "bunsen burner",
+     false,
+     true
+    ],
+    "o25": [
+     "text button",
+     true,
+     false
+    ]
+   }
+  },
+  "93": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a subtle, repeating damask pattern. Two wooden shelves hold rows of small glass bottles with white labels and amber glass reagent bottles. On the main table surface, a metal tray, a Bunsen burner, a glass beaker, and various metal tools including scissors and tweezers are arranged next to a microscope on the right.",
+   "objects": {
+    "o01": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o02": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o03": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "amber bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "amber bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "amber bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "amber bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "glass rod",
+     false,
+     true
+    ],
+    "o14": [
+     "paper strip",
+     false,
+     true
+    ],
+    "o15": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o16": [
+     "metal scraper",
+     false,
+     true
+    ],
+    "o17": [
+     "scissors",
+     false,
+     true
+    ],
+    "o18": [
+     "tweezers",
+     false,
+     true
+    ],
+    "o19": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o20": [
+     "metal tray",
+     false,
+     false
+    ],
+    "o21": [
+     "bunsen burner",
+     false,
+     false
+    ],
+    "o22": [
+     "paper sheet",
+     false,
+     true
+    ],
+    "o23": [
+     "matchbox",
+     false,
+     true
+    ],
+    "o24": [
+     "text button",
+     true,
+     false
+    ]
+   }
+  },
+  "94": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a subtle, repeating damask pattern. The bench features a two-tiered wooden shelving unit holding numerous small glass bottles with white labels and amber glass reagent bottles. On the main work surface, various laboratory instruments including a microscope, glass beakers, a metal stand, and scattered tools like scissors and tweezers are arranged alongside a piece of parchment.",
+   "objects": {
+    "o01": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o02": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o03": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "matchbox",
+     true,
+     true
+    ],
+    "o14": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o15": [
+     "litmus paper",
+     false,
+     true
+    ],
+    "o16": [
+     "white ceramic dish",
+     false,
+     true
+    ],
+    "o17": [
+     "metal scissors",
+     false,
+     true
+    ],
+    "o18": [
+     "metal scraper",
+     false,
+     true
+    ],
+    "o19": [
+     "metal tweezers",
+     false,
+     true
+    ],
+    "o20": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o21": [
+     "glass rod",
+     false,
+     true
+    ],
+    "o22": [
+     "text button",
+     true,
+     false
+    ],
+    "o23": [
+     "parchment paper",
+     true,
+     true
+    ]
+   }
+  },
+  "95": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a patterned wallpaper. The upper shelf holds a row of small glass bottles with white labels and a stack of hardcover books, while the lower shelf contains larger amber glass bottles. The main work surface is cluttered with scientific equipment, including a glass beaker on a metal stand, a microscope, and various tools like scissors and tweezers.",
+   "objects": {
+    "o01": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o02": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o03": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "small glass bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "matchbox",
+     true,
+     true
+    ],
+    "o14": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o15": [
+     "litmus paper",
+     false,
+     true
+    ],
+    "o16": [
+     "white ceramic dish",
+     false,
+     true
+    ],
+    "o17": [
+     "metal scissors",
+     false,
+     true
+    ],
+    "o18": [
+     "metal scraper",
+     false,
+     true
+    ],
+    "o19": [
+     "metal tweezers",
+     false,
+     true
+    ],
+    "o20": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o21": [
+     "glass rod",
+     false,
+     true
+    ],
+    "o22": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o23": [
+     "metal fob",
+     false,
+     true
+    ],
+    "o24": [
+     "exit button",
+     true,
+     false
+    ]
+   }
+  },
+  "96": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a subtle, repeating damask pattern. The bench features a two-tiered wooden shelving unit holding numerous glass bottles with white labels and amber liquid, alongside a row of hardcover books and a small golden elephant figurine on the top shelf. The main work surface is cluttered with scientific equipment, including a glass beaker on a metal stand, a flask, a test tube rack, and various hand tools like scissors and tweezers. A small white dish and a folded piece of paper with a printed chart sit on the dark wood surface.",
+   "objects": {
+    "o01": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o02": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o03": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "amber glass bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "matchbox",
+     true,
+     true
+    ],
+    "o14": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o15": [
+     "paper strip",
+     false,
+     true
+    ],
+    "o16": [
+     "white ceramic dish",
+     false,
+     true
+    ],
+    "o17": [
+     "metal scissors",
+     false,
+     true
+    ],
+    "o18": [
+     "metal scraper",
+     false,
+     true
+    ],
+    "o19": [
+     "metal tweezers",
+     false,
+     true
+    ],
+    "o20": [
+     "labeled glass bottle",
+     true,
+     true
+    ],
+    "o21": [
+     "glass rod",
+     false,
+     true
+    ],
+    "o22": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o23": [
+     "printed paper chart",
+     true,
+     true
+    ],
+    "o24": [
+     "text button",
+     true,
+     false
+    ]
+   }
+  },
+  "97": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a patterned wallpaper. The upper shelf holds a row of small glass reagent bottles with white labels and a stack of hardcover books. The main work surface is cluttered with scientific glassware, including a flask on a stand, beakers, and a test tube rack, alongside scattered tools like scissors and a magnifying glass.",
+   "objects": {
+    "o01": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o02": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o03": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "matchbox",
+     true,
+     true
+    ],
+    "o14": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o15": [
+     "paper strip",
+     false,
+     true
+    ],
+    "o16": [
+     "white ceramic dish",
+     false,
+     true
+    ],
+    "o17": [
+     "metal scissors",
+     false,
+     true
+    ],
+    "o18": [
+     "metal scraper",
+     false,
+     true
+    ],
+    "o19": [
+     "metal tweezers",
+     false,
+     true
+    ],
+    "o20": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o21": [
+     "glass rod",
+     false,
+     true
+    ],
+    "o22": [
+     "printed photograph",
+     true,
+     true
+    ],
+    "o23": [
+     "text button",
+     true,
+     false
+    ]
+   }
+  },
+  "98": {
+   "brief": "A wooden laboratory workbench is set against a dark wall with a faint damask pattern. The surface is crowded with glassware, including a row of small reagent bottles on a shelf, a large beaker on a stand, and a Bunsen burner. Various tools like scissors, tweezers, and a magnifying glass are scattered across the dark wood, alongside a white dish and a folded rag.",
+   "objects": {
+    "o01": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o02": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o03": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o04": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o05": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o06": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o07": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o08": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o09": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o10": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o11": [
+     "brown glass bottle",
+     true,
+     true
+    ],
+    "o12": [
+     "glass reagent bottle",
+     true,
+     true
+    ],
+    "o13": [
+     "matchbox",
+     true,
+     true
+    ],
+    "o14": [
+     "magnifying glass",
+     false,
+     true
+    ],
+    "o15": [
+     "test strip",
+     false,
+     true
+    ],
+    "o16": [
+     "white ceramic dish",
+     false,
+     true
+    ],
+    "o17": [
+     "metal scissors",
+     false,
+     true
+    ],
+    "o18": [
+     "metal spatula",
+     false,
+     true
+    ],
+    "o19": [
+     "metal tweezers",
+     false,
+     true
+    ],
+    "o20": [
+     "glass bottle",
+     true,
+     true
+    ],
+    "o21": [
+     "glass rod",
+     false,
+     true
+    ],
+    "o22": [
+     "glass beaker",
+     false,
+     true
+    ],
+    "o23": [
+     "white cloth rag",
+     false,
+     true
+    ],
+    "o24": [
+     "gold ring",
+     false,
+     true
+    ],
+    "o25": [
+     "bunsen burner",
+     false,
+     true
+    ],
+    "o26": [
+     "text button",
+     true,
+     false
+    ]
+   }
+  }
+ },
+ "style": "A photograph of a physical, built Victorian film set in 1890s London, as if shot on location for a period drama: real materials (wood grain, brick, plaster, cloth, brass, glass), practical lighting from the lamps and windows that are in the scene; any person shown looks real, in period costume. Keep the original picture's vibrant colour palette; do not desaturate or turn it brown."
+}

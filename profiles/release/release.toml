@@ -1,0 +1,22 @@
+# The release build's choices (LMY-116, LMY-117). Read by tools/build_release_pack.py, tools/build_engine.py
+# and tools/release_picks.py. The per-room picks are in picks.json, the redraw briefs in briefs.json,
+# the engine binaries in engines.json. Paths are relative to the repository root. Release refreshes this file.
+
+[pack]
+reference = "generated/playable-overrides-2x-sprites-it16"   # the current pack
+background_dir = "work/assemble/backgrounds"
+sprite_dir = "enhanced/sprites-temporal"
+map = "work/map/it8-s47/frame_000@2x.png"                    # tools/redraw_rosetattoo_map.py --seed 47
+# water, foam and hookah textures held still (python -m remaster.sprite_pack --freeze)
+freeze = ["18:18WTR01", "18:18WTR02", "18:18FOAM01", "18:18FOAM02", "18:18FOAM03", "53:53HOOKA"]
+
+[smoke]
+data_dir = "scummvm"
+save = "work/playtest/story-saves/baker.000"                  # any Rose Tattoo save; copied, never changed
+sdl_retries = 5
+
+[engine]
+commit = "dfc5a9a8f"
+branch = "claude/sherlock-engine-phase4"
+name = "scummvm-phase5-smooth"
+configure = ["--disable-all-engines", "--enable-engine=sherlock", "--enable-freetype2", "--disable-debug", "--enable-release"]
