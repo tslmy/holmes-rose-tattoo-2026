@@ -10,6 +10,7 @@ Clones BASE_PACK with APFS clones (cp -c), then adds:
      whose 1996 frame mostly copies the plate are matted to the redrawn plate (matte_to_plate) so the redraw's
      own background does not show as a rectangle over the redrawn room. REDRAW_MATTES lists animations whose
      redraw moved the figure too far for that, and cuts them from the redraw itself;
+  2c. upscaled baseline room images (--baseline-rooms) for every sprites/scene_NNN/room_NNN still missing;
   3. frozen texture objects (--freeze SCENE:NAME), only in rooms without geometry.json (a frozen frame is a
      crop of the background in logic space, wrong in a warped room);
   4. per-room grades for the hero resources (remaster.grades, merged into any grade.json the base has).
@@ -78,7 +79,39 @@ def keep_original(cfg, res: str) -> set[int]:
     return {i for first, last in ranges for i in range(int(first), int(last) + 1)}
 
 
-def build(base: Path, new: Path, freeze: list[str]) -> dict:
+def fill_baseline(new: Path, source: Path, native_dir) -> dict:
+    """Copy upscaled baseline room images (source/scene_NNN/room_NNN/) for every folder the pack lacks, so no
+    room image draws the 1996 art (LMY-60). No frames.json: the engine clips to the 1996 mask. A folder whose
+    frames do not match the extract (native_dir(scene, room)/metadata.json) at 2x is skipped and reported."""
+    report = {"rooms": 0, "frames": 0, "mismatch": []}
+    for room_dir in sorted(source.glob("scene_*/room_*")):
+        rel = f"{room_dir.parent.name}/{room_dir.name}"
+        target = new / "sprites" / rel
+        if target.exists():
+            continue
+        meta = native_dir(int(room_dir.parent.name.split("_")[1]), room_dir.name) / "metadata.json"
+        natives = json.loads(meta.read_text()).get("frames") or [] if meta.is_file() else []
+        frames = [room_dir / f"frame_{i:03d}@2x.png" for i in range(len(natives))]
+        ok = bool(natives)
+        for f, n in zip(frames, natives):
+            if not f.is_file():
+                ok = False
+                break
+            with Image.open(f) as im:
+                ok = im.size == (2 * int(n["width"]), 2 * int(n["height"]))
+            if not ok:
+                break
+        if not ok:
+            report["mismatch"].append(rel)
+            continue
+        for f in frames:
+            _put(f, target / f.name)
+        report["rooms"] += 1
+        report["frames"] += len(frames)
+    return report
+
+
+def build(base: Path, new: Path, freeze: list[str], baseline_rooms: Path | None = None) -> dict:
     from . import freeze_objects, grades
     from .stages import hero_poses, hero_walks, sprite_test
 
@@ -189,6 +222,10 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
                 {"version": 1, "resource": rel, "defaults": {"origin": [0, 0], "alpha": "own", "graded": False},
                  "frames": {}}, indent=2) + "\n")
             report["hero_canims"].append(rel)
+    # 2c. upscaled baseline for every room image nothing above provides
+    if baseline_rooms is not None:
+        report["baseline"] = fill_baseline(new, baseline_rooms,
+                                           lambda s, r: extract.scene_dir(cfg, "room-sprites", s) / r)
     # 3. frozen texture objects
     for spec in freeze:
         scene, name = spec.split(":", 1)
@@ -213,8 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("base", type=Path)
     ap.add_argument("new", type=Path)
     ap.add_argument("--freeze", nargs="*", default=[])
+    ap.add_argument("--baseline-rooms", default=str(ROOT / "enhanced" / "room-remaster-20261031"),
+                    help='upscaled room images for folders the pack lacks; "none" disables')
     args = ap.parse_args(argv)
-    r = build(args.base.resolve(), args.new.resolve(), args.freeze)
+    r = build(args.base.resolve(), args.new.resolve(), args.freeze,
+              None if args.baseline_rooms == "none" else Path(args.baseline_rooms).resolve())
     print(json.dumps({k: (v if not isinstance(v, list) or len(v) < 8 else f"{len(v)} items") for k, v in r.items()},
                      indent=1))
     return 0
