@@ -92,3 +92,29 @@ The Python validator went to OpenCode. Small tooling edit by Opus: `delegate` ta
 - Haze rooms 7, 8, 18, 53, 68 back to a background redraw (image server; coordinator decides).
 - Picture-space backgrounds + `geometry.json` from `assemble` (LMY-72), so the warp is used.
 - Phase 3 frames with `frames.json` / `grade.json` to be checked in game when they exist.
+
+## Engine fixes from the play-tests (orchestration item 3, run 1, 2026-11-26)
+
+Engine branch `claude/sherlock-engine-phase4`, commits `1625ce886` and `32d17e1d2`. Frozen binary:
+`work/engine/p4-tests/frozen/scummvm-phase4-exits-ttfinv-invclear`.
+
+| Change | Linear | Check |
+|---|---|---|
+| Exit (arrow) zones also accept the unwarped mouse point | LMY-104 | see below; the issue's own repro no longer fails on either engine |
+| Inventory tooltip shares the scene tooltip's hires-text refresh, so item names show with a TTF font | LMY-101 | `lantern_l8`, Times New Roman via `SCUMMVM_SHERLOCK_TATTOO_FONT_FILE`, hover the clock face: old binary shows no name, new shows "Clock Face" in TTF |
+| Clear the hires icon layer when a use-verb closes the inventory without `banishWindow()` | LMY-102 | by code reading; the scripted play check did not reach the item's use-verb (see hand-over) |
+
+**Exit sweep (LMY-104).** `tools/warp_exit_sweep.py PACK` measures, for every exit zone of a warped
+room, the share of the original exit rectangle whose warped mouse point still lands in the exit
+(`raw`). Pack it14, 34 exit zones: 5 under 0.9: room 46 to the map 0.06, room 8 to room 7 0.65,
+room 59 to room 9 0.70, room 51 to room 40 0.82, room 6 to the map 0.83. Room 8 has no warp in
+it15 (`warp_back_rooms = [8]`). In room 8 Holmes's walk usually crosses the exit zone anyway, so
+the click still leaves: the reported repro (`p8_561`, `click 20 420`) leaves room 8 on the old and
+the new binary with it14, with and without `--text`. With the fix, a click inside an original
+exit rectangle always counts as an exit click. Room 46 could not be checked: from `p9_flat` with
+`--scene 46` and post-load setup, the map exit does not fire even without the pack (harness or
+scene-jump state; not followed up).
+
+Smoke, pack it15, all 80 scenes: 80/80 rendered (`work/engine/p4-tests/smoke-invclear-it15.log`). A first run
+of the intermediate binary gave 15 `sdl_blit_error`s while play-tests ran in parallel; all 15
+rendered on retry with both the previous and the new binary.

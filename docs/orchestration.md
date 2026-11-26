@@ -42,7 +42,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   Delete only scratch output you made.
 - Current packs: `generated/playable-overrides-2x-sprites-it15`, a full pack
   of it15 backgrounds plus p3c12 sprites and the it13 room 15 props.
-- Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-haze2-downup-invmenu`.
+- Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-exits-ttfinv-invclear` (item 3,
+  run 1; smoke 80/80 on it15).
   Update both lines when an item produces a newer one.
 
 ## Queue
@@ -72,7 +73,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      checked in the engine). Only check it again in it15;
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
-   checks. — status: in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
+   checks. — status: blocked: free disk 14 GB, under the 15 GB floor (run 3, 2026-11-26 03:14;
+   retry when disk is back). Was in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
    Done: LMY-99 room 7 (s47 accepted by eye), LMY-96 room 15 sheets, LMY-97 room 81 on its baseline,
    LMY-100 chain (`warp_back_rooms = [8]`), LMY-105 re-checked. Packs it15 built; smoke 80/80. Provisional
    picks in LMY-108 (Needs approval). Bug found: LMY-109 (stale clean plate). Details in
@@ -92,7 +94,22 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - engine findings from item 1 (LMY-102, LMY-103, and LMY-104: room 8's
      exit; sweep all exits with and without the pack);
    - the open Phase 4 items in Linear, by priority.
-   Freeze a new binary and run smoke. — status: todo
+   Freeze a new binary and run smoke. — status: in progress (run 1, 2026-11-26; taken because
+   item 2 is blocked on disk). Engine commits `1625ce886`, `32d17e1d2` (branch
+   `claude/sherlock-engine-phase4`); binary `scummvm-phase4-exits-ttfinv-invclear`; smoke on it15
+   80/80 (`work/engine/p4-tests/smoke-invclear-it15.log`). LMY-101 done (TTF inventory names, checked).
+   LMY-104: exit zones also take the unwarped click; `tools/warp_exit_sweep.py` lists 5 weak exits
+   (room 46 map exit worst); the reported repro no longer fails on any binary. LMY-102: fixed by
+   code reading, play check pending. Details: `docs/phase4-engine.md`, "Engine fixes from the
+   play-tests". Time box ends 2026-11-27 evening.
+   Hand-over for the next run:
+   1. LMY-102 play check: replay the pass-8 Dislodge/Illuminate steps from `p8_2017` or `p8_free`
+      (pass-8 notes in `docs/playtest-story.md`) on the new binary vs `--no-pack`.
+   2. LMY-104: get a room 46 save by play or fix the `--scene 46` harness state (the map exit did
+      not fire even with `--no-pack`), then click the 1996 exit rectangle; also rooms 59, 51, 6.
+   3. LMY-89 room 46 camera occlusion, then the open Phase 4 items by priority.
+   4. LMY-103 (room 7 cloakroom door) is a Phase 2 plate fix, not engine: leave it to item 2.
+   5. When done: point the "Current engine" line at the last binary frozen.
 4. **Phase 3 close-out: sprites** (3 days):
    - Hero poses (LMY-83): one day at most on the 8 remaining poses. Poses
      still failing keep their 1996 frames, upscaled, with the reason recorded.
