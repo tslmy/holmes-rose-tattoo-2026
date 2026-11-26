@@ -48,9 +48,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
 - Current packs: `generated/playable-overrides-2x-sprites-it16`, a full pack
   of it16 backgrounds (it15 with rooms 8 and 46 restored) plus p3c12 sprites and
   the it13 room 15 props.
-- Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-anim` (item 5:
-  `-menubg` plus smooth movement and cross-fade, both off by default, and the
-  play-test `dumpframes` command; smoke 80/80 on it16).
+- Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
+  `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
+  the play-test `dumpframes` command; smoke 80/80 on it16). For byte-identical
+  play-test comparisons pass `--env SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE=0`.
   Update both lines when an item produces a newer one.
 
 ## Queue
@@ -115,7 +116,7 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    `item5-anim`, 2026-11-26). Engine commits `0b4114875`, `390081fc3` (branch
    `claude/sherlock-engine-phase4`, not pushed); binary
    `scummvm-phase5-anim`; smoke on it16 80/80. LMY-31 done, in-betweens
-   deferred as LMY-122, default-off pending in LMY-123 (Needs approval).
+   deferred as LMY-122. LMY-123 decided: smooth movement on (`dfc5a9a8f`).
    Details: `docs/phase5-animation.md`.
 6. **Phase 6: validation and release** (1.5 days):
    - a natural-entry play-test continuation as far as the time box allows

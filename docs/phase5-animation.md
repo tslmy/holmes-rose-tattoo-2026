@@ -3,9 +3,11 @@
 Unattended queue item 5, 2026-11-26. Smoother motion with no new assets. Linear: LMY-31 (this work), LMY-122
 (offline in-betweens, deferred).
 
-Engine branch `claude/sherlock-engine-phase4`, commits `0b4114875` (play-test `dumpframes`) and `390081fc3`
-(interpolation). Not pushed. Binary: `work/engine/p4-tests/frozen/scummvm-phase5-anim`
-(sha256 `4262fa296a607e03bf523617c428406335f3e17dd750dbd97357615734c2997e`).
+Engine branch `claude/sherlock-engine-phase4`, commits `0b4114875` (play-test `dumpframes`) `390081fc3`
+(interpolation) and `dfc5a9a8f` (smooth movement on by default). Binary:
+`work/engine/p4-tests/frozen/scummvm-phase5-smooth`
+(sha256 `7beae1d775d724dca9b8599e26187862a1ecff9c90c7a1e9227502542b628b34`). The earlier `-phase5-anim` binary has
+both options off by default.
 
 ## What it does
 
@@ -30,18 +32,26 @@ scale above 1 and true colour.
 
 | Option (`scummvm.ini`) | Engine tab | Env override | Default |
 |---|---|---|---|
-| `rt_interpolation` | "Smooth movement" | `SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE` | off |
+| `rt_interpolation` | "Smooth movement" | `SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE` | **on** |
 | `rt_crossfade` | "Cross-fade animation" | `SCUMMVM_SHERLOCK_TATTOO_CROSSFADE` | off |
 
-**Why lerp is off by default** (provisional; LMY-123, Needs approval). The still frames look
-clean, but nobody has watched it in motion. Walk frames still change at the old rate while the figure now moves
-between them, so planted feet may slide. It adds up to a step of visual delay, makes mid-motion play-test dumps
-depend on timing, and costs about 2% on step time. Cross-fade stays off because faces and scarves visibly double
-in the middle of a blend.
+**Smooth movement is on by default**: the user's decision (LMY-123, 2026-11-26, relayed by the coordinating
+session). It adds up to a step of visual delay and about 2% on step time, and planted feet may slide, since walk
+frames still change at the old rate. Cross-fade stays off because faces and scarves visibly double in the middle
+of a blend.
+
+**Play-tests and comparisons:** dumps taken while something is moving now depend on timing. For byte-identical
+runs, force it off with `--env SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE=0` (both play-test runners accept `--env`).
+The smoke test and the suites do not set it, so they run with the default.
 
 Neither option changes game logic, walk paths, hotspots or the play-test input. Both only read positions at draw
 time. Steps are timed in real milliseconds, so any rendering cost lengthens them slightly; with both options off
 no new code runs.
+
+With the default flipped (`-phase5-smooth`): `inventory_layering.txt` gives the same state, frame counters and
+pixels as `-menubg`, both by default and with the override at 0; smoke on it16 80/80
+(`work/engine/p4-tests/smoke-smooth-it16.log`). The table below was measured on `-phase5-anim`, where "off" was the
+default.
 
 ## Checks
 
