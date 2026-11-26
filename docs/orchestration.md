@@ -78,7 +78,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      checked in the engine). Only check it again in it15;
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
-   checks. — status: blocked: free disk 13 GB, under the 15 GB floor (rechecked 2026-11-26 09:14;
+   checks. — status: **taken by a side session** (`item2-room8`, started 2026-11-26 12:25, using the
+   idle image server). Driver runs: skip this item and work item 3 or later until the side session
+   sets it done. Earlier: blocked: free disk 13 GB, under the 15 GB floor (rechecked 2026-11-26 09:14;
    retry when disk is back; item 3 run 4, 2026-11-26 12:20: 15.9 GB free by `df -k`, 14.8 GiB, so check
    again and resume if over the floor). Was in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
    Done: LMY-99 room 7 (s47 accepted by eye), LMY-96 room 15 sheets, LMY-97 room 81 on its baseline,
