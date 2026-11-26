@@ -8,7 +8,8 @@ Clones BASE_PACK with APFS clones (cp -c), then adds:
   2. redrawn props and room animations, and hero cAnims (work/hero-walks/canims/, own alpha) (work/props/scene_NNN/room_NNN/), except where the base already
      holds sprites/scene_NNN/room_NNN/frames.json (a Phase 2 re-cut frame: never overwritten). Room animations
      whose 1996 frame mostly copies the plate are matted to the redrawn plate (matte_to_plate) so the redraw's
-     own background does not show as a rectangle over the redrawn room;
+     own background does not show as a rectangle over the redrawn room. REDRAW_MATTES lists animations whose
+     redraw moved the figure too far for that, and cuts them from the redraw itself;
   3. frozen texture objects (--freeze SCENE:NAME), only in rooms without geometry.json (a frozen frame is a
      crop of the background in logic space, wrong in a warped room);
   4. per-room grades for the hero resources (remaster.grades, merged into any grade.json the base has).
@@ -26,9 +27,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+from . import traction_matte
 from .config import load_config
 
 ROOT = Path(__file__).resolve().parents[2]
+# (scene, room image) -> matte(frame2x, native, plate_under) used instead of matte_to_plate
+REDRAW_MATTES = {(14, 10): traction_matte.matte}
 
 
 def _put(src: Path, dst: Path) -> None:
@@ -147,7 +151,7 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
             continue
         for i, x, y, w, h, native in matted_frames:
             frame2x = np.asarray(Image.open(target / f"frame_{i:03d}@2x.png"))
-            matted = matte_to_plate(frame2x, native, plate[y:y + h, x:x + w])
+            matted = REDRAW_MATTES.get((scene, room), matte_to_plate)(frame2x, native, plate[y:y + h, x:x + w])
             dst = target / f"frame_{i:03d}@2x.png"
             dst.unlink(missing_ok=True)          # may be an APFS clone shared with the base pack
             Image.fromarray(matted, "RGBA").save(dst)

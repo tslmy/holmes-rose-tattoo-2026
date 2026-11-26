@@ -809,3 +809,15 @@ go-ahead. Candidates, untested unless said:
 - other seeds for single bad frames (TDOWNRG 13, TRIGHT 12);
 - a pose check on image content that sees a raised foot;
 - `imagegen.availability` should not cache a failed health check for a whole run.
+
+## Room 14's traction patient: matte from the redraw (LMY-105, 2026-11-26)
+
+The p3c9 frames of `scene_014/room_010` (`Whit14a`, `Whit14a2`) carried the whole box, with their own bed,
+chairs and floor, over the redrawn ward. `sprite_pack.matte_to_plate` (cut from the 1996 non-plate pixels)
+removed the box but sliced the traction rails, which the redraw moves by a few pixels. `remaster.traction_matte`
+cuts them from the redraw instead (GrabCut for the patient; colour rules for rails, weights and hair) and is
+listed in `sprite_pack.REDRAW_MATTES`. The patient stays all in white; the room plate supplies bed and chairs.
+
+The it14 sprite pack was updated in place: `room_010`, and the lamp `room_006` (`14LGT3`), whose redraw drew a
+small mismatched patch over the wall lamp (`matte_to_plate` leaves it fully transparent, as a new pack would).
+Checked in room 14 from `p9_ward.000` (dumps `work/playtest/lmy105/`). Rails and weights keep some ragged edges.
