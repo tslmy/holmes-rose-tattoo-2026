@@ -191,6 +191,9 @@ recut = true
 # 8: the hanging chain is a runtime sprite and must hang straight over the fireplace (LMY-100).
 # (Since iteration 13 room 8 also ships the identity warp, [bakeoff.restore.8].)
 warp_back_rooms = [8]
+# Animated overlays whose unmatched 1996 pixels are dither flecks: they take the redraw ("scene/name").
+# 14: the curtain shadows showed as dark specks (LMY-107).
+despeckle = ["14/14SHDW1", "14/14SHDW2"]
 
 [clean_plates]
 # Paint story-flag-gated objects out of the room backgrounds (LMY-94): `remaster clean-plates`, then
@@ -205,6 +208,13 @@ dilate = 7          # picture px around the footprint
 pad = 96            # picture px of context around the footprint in the edit crop
 baseline_dilate = 5 # baseline rooms: 2x px (kernel size)
 extra_boxes = { "6" = [[216, 322, 432, 385]] }
+# state_objects ("scene" = [names]): never-gated objects that a use removes, painted out like the gated ones.
+# 7: the cloakroom door and axe vanish when it is opened (LMY-103).
+state_objects = { "7" = ["Door", "DoorW"] }
+
+[geometry]
+# LMY-113: rooms whose redraw lines up with the 1996 art unwarped; the fitted warp (p95 over 30 px) bent them.
+identity_warp_rooms = [7, 16]
 
 [golden]
 # About six scenes (plus 36, added by decision #5): street, interior, haze room, a clue with writing,
@@ -383,6 +393,14 @@ boxes = [[548, 300, 167, 78]]
 identity_warp = true
 shade = { x0 = 740, ramp = 130 }
 prompt = "The blurry low-resolution painted patch on the floor in front of the fireplace must become photographic. It shows two things: a small low round dark wooden tea table standing in front of the hearth, and on the floor in front of it the fallen, bent, bare brass frame of a hanging chandelier lying on its side. Keep both exactly where they are, at exactly the same small size and shape. Give them and the floorboards around them the same dim light, materials and detail as the rest of the room. Change nothing else."
+
+[bakeoff.restore.14]
+# LMY-121: two modern light switches by the ward door and a modern lever handle; the 1996 art has a plain lock.
+source = "L2-clean-s19"
+boxes = [[524, 139, 15, 14], [610, 139, 20, 18], [539, 167, 22, 32]]
+paste = false
+feather = 3
+prompt = "Make three small changes and nothing else. Remove the small white rectangular electric light switch on the pale wall to the left of the dark wooden door and the white rectangular plate on the wall to the right of the door, leaving plain painted wall. Replace the modern lever handle and long metal plate on the door with an old Victorian lock: a small round dark brass doorknob above a small plain brass keyhole plate."
 
 [bakeoff.restore.46]
 # LMY-111: the redraw copied the 1996 dither blotches onto the camera's focusing cloth.
