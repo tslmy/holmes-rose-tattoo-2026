@@ -15,6 +15,10 @@ so the engine draws them only while the story shows them. `[clean_plates] extra_
 logic-space boxes the same way (redraw inventions: LMY-95). work/clean-plates/gated_objects.json lists
 every flag-gated object of every room (`painted` = baked into the 1996 plate,
 `cleaned` = removing it changes the picture, so this stage paints it out).
+`[clean_plates] state_objects` names objects that are not story-flag-gated but change with story
+state (a door that opens): they are cleaned out like gated ones. `cleaned()` refuses a clean.png
+whose inputs changed: a re-drawn source, a record.json that no longer matches room_layers/extra_boxes,
+or a stamp from before this check.
 """
 
 from __future__ import annotations
@@ -64,7 +68,10 @@ def room_layers(cfg: Config, scene: int) -> tuple[list, list]:
     background.png, and then the engine shows them whatever the flags say."""
     metadata = _metadata(cfg, scene)
     layers, _ = plates.plan_layers(metadata, extract.scene_dir(cfg, "room-sprites", scene), static_only=True)
-    candidates, rest = gated.split_layers(layers, metadata)
+    flagged, _ = gated.split_layers(layers, metadata)
+    names = set(state_objects(cfg, scene))
+    candidates = [layer for layer in layers if layer in flagged or layer.name in names]
+    rest = [layer for layer in layers if layer not in candidates]
     if not candidates:
         return [], rest
     bg = Image.open(extract.scene_dir(cfg, "rooms", scene) / "background.png").convert("RGB")
@@ -82,6 +89,17 @@ def extra_boxes(cfg: Config, scene: int) -> list:
     return (settings(cfg).get("extra_boxes") or {}).get(str(scene), [])
 
 
+def state_objects(cfg: Config, scene: int) -> list:
+    return (settings(cfg).get("state_objects") or {}).get(str(scene), [])
+
+
+def source_path(cfg: Config, scene: int, pick: dict) -> Path:
+    """The picture clean-plates reads for this room's pick (redraw final.png, else the ESRGAN plate)."""
+    return (geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "final.png"
+            if pick["source"] == "redraw"
+            else baseline.out_root(cfg) / f"scene_{scene:03d}" / "plate_esrgan.png")
+
+
 def gated_images(cfg: Config, scene: int) -> list[int]:
     """image_index of every object whose sprite must keep coming from the uncleaned picture."""
     return sorted({layer.image_index for layer in room_layers(cfg, scene)[0]})
@@ -92,9 +110,22 @@ def cleaned(cfg: Config, scene: int, pick: dict) -> Path | None:
     if not settings(cfg).get("enabled") or not (room_layers(cfg, scene)[0] or extra_boxes(cfg, scene)):
         return None
     target = out_root(cfg) / f"scene_{scene:03d}"
-    record = common.read_stamp(target)
+    stamp = common.read_stamp(target)
     path = target / "clean.png"
-    if not path.is_file() or any(record.get(k) != pick.get(k) for k in ("source", "backend", "level")):
+    if not path.is_file() or any(stamp.get(k) != pick.get(k) for k in ("source", "backend", "level")):
+        raise RuntimeError(f"room {scene} needs `remaster clean-plates` for its current pick")
+    source = source_path(cfg, scene, pick)
+    source_sha = common.sha256_file(source)
+    if stamp.get("source_sha") and stamp["source_sha"] != source_sha:
+        raise RuntimeError(f"room {scene} needs `remaster clean-plates` for its current pick")
+    if "source_sha" not in stamp and source.stat().st_mtime > path.stat().st_mtime:
+        raise RuntimeError(f"room {scene} needs `remaster clean-plates` for its current pick")
+    try:
+        record = json.loads((target / "record.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise RuntimeError(f"room {scene} needs `remaster clean-plates` for its current pick")
+    if (record.get("objects") != [layer.name for layer in room_layers(cfg, scene)[0]]
+            or record.get("extra_boxes") != extra_boxes(cfg, scene)):
         raise RuntimeError(f"room {scene} needs `remaster clean-plates` for its current pick")
     return path
 
@@ -121,10 +152,10 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         if not (room_layers(cfg, scene)[0] or extra_boxes(cfg, scene)):
             continue
         pick = assemble.pick_room(cfg, scene)
-        source = (geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "final.png"
-                  if pick["source"] == "redraw" else baseline.out_root(cfg) / f"scene_{scene:03d}" / "plate_esrgan.png")
+        source = source_path(cfg, scene, pick)
         fp = common.fingerprint(pick["source"], pick["backend"], pick["level"], source,
-                                {k: v for k, v in settings(cfg).items() if k not in ("extra_boxes", "seeds")},
+                                {k: v for k, v in settings(cfg).items()
+                                 if k not in ("extra_boxes", "seeds", "state_objects")},
                                 [layer.name for layer in room_layers(cfg, scene)[0]],
                                 extra_boxes(cfg, scene), (settings(cfg).get("seeds") or {}).get(str(scene)), *CODE)
         specs.append(JobSpec(NAME, f"room/{scene:03d}", {"scene": scene}, fp,
@@ -219,6 +250,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     sheet.paste(Image.fromarray(result), (before.width, 0))
     sheet.resize((1600, round(1600 * sheet.height / sheet.width)), Image.LANCZOS).save(tmp / "before_after.jpg")
     common.write_json(tmp / "record.json", record)
-    common.write_stamp(tmp, fingerprint, **{k: record[k] for k in ("source", "backend", "level")})
+    common.write_stamp(tmp, fingerprint, source_sha=common.sha256_file(source_path(cfg, scene, pick)),
+                       **{k: record[k] for k in ("source", "backend", "level")})
     common.install_dir(tmp, target)
     return {"objects": record["objects"], "source": record["source"]}

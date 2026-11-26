@@ -340,7 +340,9 @@ def ambience_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: 
     the frame's 2x size. Objects that are not mostly background (a walker, a
     person; small-delta pixels do not count as background) are left to the
     engine. Written into out_dir/room_NNN/frame_iii@2x.png; returns one record
-    per object written, including its scale.
+    per object written, including its scale. Objects named in `[assemble] despeckle`
+    ("scene/object name") take the redraw even on opaque pixels that keep the old art,
+    so the 1996 dither flecks of a shadow do not show as specks on the redraw.
     """
     plate_path = prepare.out_root(cfg) / f"scene_{scene:03d}" / "plate.png"
     meta_path = extract.scene_dir(cfg, "rooms", scene) / "metadata.json"
@@ -438,6 +440,8 @@ def ambience_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: 
             alpha = arr[..., 3]
             ref = plate[np.ix_(y0 + np.arange(sh) * h // sh, x0 + np.arange(sw) * w // sw)]
             same, tint, shift = _frame_masks(fr, ref, alpha, tolerance, shift_tolerance)
+            if f"{scene}/{obj.get('name', '')}" in (cfg.section("assemble").get("despeckle") or []):
+                same = same | (alpha > 0) & ~tint & ~shift
             total_same += int(same.sum())
             total_opaque += int((alpha > 0).sum())
             analysis.append((fr, alpha, ref, same, tint, shift))

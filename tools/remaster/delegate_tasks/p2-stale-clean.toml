@@ -1,0 +1,33 @@
+# Delegated 2026-11-26 (side session bg-leftovers, LMY-109 and LMY-103). Spec and acceptance test by Sonnet.
+files = ["tools/remaster/stages/clean_plates.py", "tools/remaster/stages/geometry.py", "tools/remaster/stages/assemble.py"]
+test = "python -m unittest tests.test_remaster_stale_clean tests.test_remaster_identity_rooms tests.test_remaster_gated tests.test_remaster_restore tests.test_remaster_despeckle tests.test_remaster_ambience"
+timeout_s = 1800
+prompt = """
+Edit tools/remaster/stages/clean_plates.py, geometry.py and assemble.py only. Read tools/tests/test_remaster_stale_clean.py and
+test_remaster_identity_rooms.py first: their
+docstring is the spec and its assertions define every detail; do not edit any test. Keep the changes small.
+
+1. Add state_objects(cfg, scene) next to extra_boxes(cfg, scene).
+2. room_layers(): the candidates are the flag-gated layers plus every layer in `rest` whose .name is in
+   state_objects(cfg, scene) (keep plate order for both returned lists). Do not return early before adding them.
+   The existing "changes the 1996 picture" test then applies to all candidates.
+3. Add source_path(cfg, scene, pick) and use it in plan() instead of the inline `source = ...` expression.
+4. run_job(): pass source_sha=common.sha256_file(source_path(cfg, scene, pick)) to common.write_stamp.
+5. cleaned(): the staleness checks listed in the test docstring. Read record.json with json; a missing or
+   unreadable record counts as stale. room_layers is called as room_layers(cfg, scene) (module global, so the
+   test can patch it). Error message stays "room N needs `remaster clean-plates` for its current pick".
+6. plan(): the dict of settings in the fingerprint must also exclude "state_objects" (the layer names are
+   already part of it), so that other rooms are not re-run when that table changes.
+7. Add one or two sentences about state_objects and the staleness check to the module docstring.
+
+In tools/remaster/stages/geometry.py (see test_remaster_identity_rooms.py):
+8. identity_forced(): also True when scene is in {int(s) for s in cfg.section("geometry").get("identity_warp_rooms") or []}.
+9. plan(): for such a room append the string "identity_warp" as one more common.fingerprint argument; other rooms
+   keep exactly their present arguments.
+
+In tools/remaster/stages/assemble.py (see test_remaster_despeckle.py), ambience_sprites() only:
+10. When f"{scene}/{obj.get('name', '')}" is in cfg.section("assemble").get("despeckle") or [], then in pass 1
+    add the opaque pixels that are in none of same/tint/shift to `same`, before counting total_same. Add one
+    sentence about it to the function docstring.
+Run the tests until they pass.
+"""

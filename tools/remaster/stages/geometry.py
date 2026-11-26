@@ -62,7 +62,10 @@ def thresholds(cfg: Config) -> dict:
 
 
 def identity_forced(cfg: Config, scene: int, level: str) -> bool:
-    """A restore room ships the identity warp when its table says so (no measured warp to ship)."""
+    """A restore room ships the identity warp when its table says so (no measured warp to ship);
+    `[geometry] identity_warp_rooms` lists rooms that ship it at any level."""
+    if int(scene) in {int(s) for s in cfg.section("geometry").get("identity_warp_rooms") or []}:
+        return True
     return bool(redraw_bg.variant(cfg, level).get("restore")
                 and (redraw_bg.restore_spec(cfg, scene) or {}).get("identity_warp"))
 
@@ -72,9 +75,10 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
     for spec in redraw_bg.plan(cfg, args):
         p = spec.params
         src = redraw_bg.job_dir(cfg, p["scene"], p["backend"], p["level"])
+        forced = "identity_warp" if identity_forced(cfg, p["scene"], p["level"]) else None
         fp = common.fingerprint(spec.fingerprint, common.read_stamp(src).get("fingerprint"),
                                 common.read_stamp(baseline.out_root(cfg) / f"scene_{p['scene']:03d}").get("fingerprint"),
-                                thresholds(cfg), *CODE)
+                                thresholds(cfg), *CODE, forced)
         specs.append(JobSpec(NAME, spec.key, dict(p), fp,
                              after=[spec.id, f"baseline:scene/{p['scene']:03d}"], tags=spec.tags))
     return specs
