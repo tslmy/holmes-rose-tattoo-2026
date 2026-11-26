@@ -1,5 +1,31 @@
 # Phase 1 bake-off results
 
+## Iteration 13: room fixes from the play-tests, packs it15 (2026-11-26)
+
+- **Room 7 (LMY-99):** eight seeds redrawn with a dim, lamps-dark room note. Picked **s47** by eye: luma mean
+  45.6 (1996: 50.3), the fixture a bare bent frame, bar fittings dark, painted portraits, torn wallpaper kept.
+  Rejected: s11 and s23 (blank portrait frames, s23 tidy and bright), s19 and s41 (lit doorway), s53 (candle
+  chandelier); s29 and s31 lose wall damage. QA fails s47 on false positives (the fallen lattice panel read as
+  a new bench; carpet and newspaper rack present), so it is in `[assemble] accepted`, provisional (LMY-108).
+- **Room 81 (LMY-97):** the prepared plate composites the card panel (81CART, 81DEALA, 81NOQRTR, 81FRAME), and
+  the redraws rewrote the police sign. Both passing redraws are `rejected`: the room ships its ESRGAN baseline,
+  whose panel matches the live sprites pixel for pixel. Provisional (LMY-108).
+- **Room 8 (LMY-100):** `warp_back_rooms = [8]`; the hanging chain is straight over the fireplace in the
+  engine. The fallen chandelier and low table are still missing (not redrawn yet).
+- **Room 15 (LMY-96):** props Body1, Body2 and 15SHEET1 redrawn as off-white linen; accepted by eye.
+- **Room 14 (LMY-105):** the traction patient matte from commit `8bd9957` checked again in it15: no rectangle.
+- **Stale clean plate (LMY-109):** room 7's first assembly took the 11-25 `clean.png` of the old, lit s47,
+  because `clean_plates.cleaned()` compares only source, backend and level. Fixed by rerunning
+  `remaster clean-plates --scenes 7` and re-assembling; the check itself is not fixed yet.
+- **Packs:** `generated/playable-overrides-2x-remaster-it15` (APFS clone of it14 with rooms 7, 8 and 81
+  re-assembled) and `generated/playable-overrides-2x-sprites-it15` (`python -m remaster.sprite_pack` on it15
+  with the it14 freezes; log `work/it15-sprite-pack.log`).
+- **Checks:** smoke 80/80 on `scummvm-phase4-haze2-downup-invmenu` (`work/smoke/it15-sprites.log`; room 7
+  again after its fix, `work/smoke/it15-r7`). Engine renders of rooms 7, 8, 14, 15 and 81 in
+  `work/playtest/it15-check/`. The occlusion gate was not run.
+- **Weak spots:** room 7's clean-plates repaint leaves a small pale blob on the bar top, and the redraw has a
+  faint scrawl on the marble dado left of the bar.
+
 ## Iteration 12: story-state objects painted out of the backgrounds, pack it14 (2026-11-25)
 
 - **Why (LMY-94, `docs/playtest-story.md` F12):** redraws come from 1996 plates with every story flag off, so

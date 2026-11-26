@@ -40,8 +40,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   Never read the image API key. Do not open the user's personal folders.
 - Do not delete old pilot trees, frozen engine binaries or model caches.
   Delete only scratch output you made.
-- Current packs: `generated/playable-overrides-2x-sprites-it14`, a full pack
-  of it14 backgrounds plus p3c12 sprites.
+- Current packs: `generated/playable-overrides-2x-sprites-it15`, a full pack
+  of it15 backgrounds plus p3c12 sprites and the it13 room 15 props.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-haze2-downup-invmenu`.
   Update both lines when an item produces a newer one.
 
@@ -72,38 +72,20 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      checked in the engine). Only check it again in it15;
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
-   checks. — status: in progress (run 1, 2026-11-25; commit "it13 mattes").
-   Done in run 1:
-   - LMY-105: `sprite_pack` now mattes Phase 3 room animations whose 1996
-     frame mostly copies the plate (`matte_to_plate`, delegated as
-     `p2-it13-mattes`). Matted folders also get a `frames.json` with
-     `alpha: own`. Room 14's patient goes from 84% opaque to 20%; not yet
-     seen in the engine.
-   - LMY-96: `[sprites.props] descriptions` notes for Body1, Body2 and
-     15SHEET1. Props jobs `scene_015/room_017, 018, 031` are queued or ran.
-   - LMY-99: room note 7 added; room 7's 11 redraw-bg jobs are queued or ran
-     (`work/it13-run.log`).
-   Hand-over for the next run:
-   1. Check `work/it13-run.log` and `uv run remaster status`. Then run
-      geometry and QA for room 7 only. Pending geometry/qa jobs for scenes
-      1, 2, 4, 9, 18, 26, 36 and 53 are stale Phase 1 jobs; leave them alone.
-      `remaster run --stage geometry` would run them too, so call the stage
-      for room 7's job ids only, or cancel nothing and accept the cost.
-   2. Room 7: pick a seed by eye with every lamp dark and painted portraits
-      (`[assemble] rejected` for lit seeds, as for room 8). If none
-      qualifies, keep s47 and record that on LMY-99.
-   3. Room 15: judge the new prop frames in `work/props/scene_015/`.
-   4. Note: changing props.py changed every props fingerprint. A plain
-      `remaster props` queues all 392 jobs, and `--scenes` does not filter
-      it. Run 1 cancelled 389 of them in the job database.
-   5. Not started: LMY-97 (room 81 sign and card panel), LMY-100 (room 8
-      chandelier, table and chain; try `warp_back_rooms = [8]` for the
-      chain).
-   6. Re-assemble rooms 7 (and 8, 81 if fixed) into the background pack
-      it15, then run `python -m remaster.sprite_pack <it15 bg pack>
-      generated/playable-overrides-2x-sprites-it15`. Run smoke and the
-      occlusion gate, and check room 14 (save
-      `work/playtest/story-saves/p9_ward.000`) and room 15 in the engine.
+   checks. — status: in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
+   Done: LMY-99 room 7 (s47 accepted by eye), LMY-96 room 15 sheets, LMY-97 room 81 on its baseline,
+   LMY-100 chain (`warp_back_rooms = [8]`), LMY-105 re-checked. Packs it15 built; smoke 80/80. Provisional
+   picks in LMY-108 (Needs approval). Bug found: LMY-109 (stale clean plate). Details in
+   `docs/bakeoff-results.md`, iteration 13.
+   Hand-over for the next run (time box ends 2026-11-27):
+   1. Room 8, LMY-100 part 1: the fallen chandelier and the low round table before the fireplace are
+      missing from the redraw (their hotspots remain). Try a repair round from `L2-repair` with a room 8
+      note that names them, keeps every lamp dark (LMY-77) and does not say "lamp" or "candle". Run only
+      room 8's jobs (`runner.run(cfg, only={...})`; `remaster cancel` was refused to this driver), then
+      geometry, QA, `clean-plates --scenes 8` (LMY-109!) and assemble. If nothing qualifies by the time
+      box, file the rest on LMY-100 and keep it15.
+   2. Run the occlusion gate on it15 (rooms 7, 8, 14, 15), as for it14.
+   3. When done, set this item to done; it15 is then the current pack.
 3. **Engine fixes** (1.5 days):
    - TTF hover names (LMY-101);
    - room 46 camera occlusion (LMY-89);
