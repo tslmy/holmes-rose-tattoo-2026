@@ -115,6 +115,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      Lord Lawton's, room 46 on it16; the driver re-checks the final packs later);
    - `docs/reproducing.md` reduced to a handful of commands (**taken by side
      session `repro-doc`**, 2026-11-26; refresh the pack and engine names at release);
+     **done** 2026-11-26: gaps LMY-114 to LMY-118, bug LMY-119 (near-black coat3/opium sprites in it16),
+     engine push is LMY-36 (Needs approval));
    - a final pack and binary named as the release;
    - Linear milestones updated;
    - a short final report in this file: what is done, what is left, and the

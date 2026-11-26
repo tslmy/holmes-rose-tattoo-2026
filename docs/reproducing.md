@@ -1,260 +1,169 @@
-# Reproducing this pipeline from scratch
+# Rebuilding the playable remaster
 
-End-to-end steps to independently reproduce this project's hires
-AI-upscaled ScummVM mod pack, from a stock game install to a playable
-patched ScummVM binary. See [`tools/README.md`](../tools/README.md) for
-detailed flag-by-flag documentation of each command below, and the root
-[README's ScummVM Strategy section](../README.md#scummvm-strategy) for how
-the patched engine is tracked as a Git submodule.
+From a legal copy of the game, this repository and two machines to a playable build.
+Checked 2026-11-26. **Release refreshes these two names:**
 
-## Prerequisites
+- current pack: `generated/playable-overrides-2x-sprites-it16`
+- current engine: `work/engine/p4-tests/frozen/scummvm-phase4-menubg` (fork commit `844b26089`)
 
-- A legally-owned copy of *The Lost Files of Sherlock Holmes: The Case of
-  the Rose Tattoo* game data, placed under an ignored local directory (e.g.
-  `scummvm/`). This repository never tracks original game files or data
-  derived from them (see the root README's Safety section).
-- Python 3.10+, with [`uv`](https://github.com/astral-sh/uv) (recommended)
-  or a plain venv with Pillow installed.
-- The `scummvm-src/` Git submodule, initialized (`git submodule update
-  --init --recursive`), for building the patched engine.
-- The FLUX.1 + diffusers pipeline set up per
-  [`docs/flux-setup.md`](flux-setup.md) — required for the neural
-  background redraw step, optional if you only want the non-neural Lanczos
-  baseline.
-- The local ESRGAN pipeline set up per
-  [`docs/esrgan-setup.md`](esrgan-setup.md) — required for the cursor/item/
-  character/map sprite upscaling step.
-- Optional: [Ollama](https://ollama.com) with a vision-capable model (e.g.
-  `qwen3.5:9b-mlx`) for LLM-polished prompts. The repo ships pre-generated
-  prompt briefs under `profiles/neural/prompt-briefs/`, so this is only
-  needed if you want to regenerate them for new/changed scenes.
+Two limits today:
 
-## Step 1 — Extract game assets
+- The engine commits are not on the public fork, so the engine builds only from this
+  machine's local `scummvm-src` clone (LMY-36).
+- A rebuild gives a pack of the same kind, not the same pixels as the current pack: LLM
+  briefs, by-eye picks and some hand steps are not pinned (LMY-114).
 
-```sh
-uv sync
-uv run python3 tools/extract_rosetattoo_assets.py --data-dir scummvm
-uv run python3 tools/extract_rosetattoo_sprites.py --resources RMOUSE.VGS OMOUSE.VGS
-uv run python3 tools/extract_rosetattoo_sprites.py --resources MAP.VGS --palette-resource MAP.PAL
-uv run python3 tools/extract_rosetattoo_sprites.py --resources MAPICONS.VGS --palette-resource MAP.PAL
+Times come from this project's job records (M2 Max, image server and LLM on a second
+laptop). The chain has not been run end to end in one go.
+
+## 0. Prerequisites (once)
+
+- macOS on Apple Silicon; about 30 GB for the outputs, on top of the runner's 15 GB
+  free-disk floor.
+- The game data (*The Case of the Rose Tattoo*) in `scummvm/` (ignored by git).
+- [`uv`](https://github.com/astral-sh/uv), and for the engine
+  `brew install sdl2 freetype libpng jpeg-turbo`.
+- The second machine: the image server (FLUX.2 klein 4B and 9B) and LM Studio with the
+  vision model. Set their addresses in [`remaster.toml`](../remaster.toml) and export
+  `REMASTER_IMAGE_API_KEY`. See [`local-models.md`](local-models.md); setting up the server
+  itself is not documented (LMY-118). Without the LLM server, a local Ollama model is used.
+- For hero poses only, mflux on this Mac: `uv tool install --python 3.13 mflux==0.24.0`.
+
+```bash
+git submodule update --init
+```
+```bash
+uv sync --extra esrgan --extra bakeoff --extra contour-audit
+```
+```bash
+mkdir -p models/esrgan && curl -L -o models/esrgan/RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
 ```
 
-Produces `extracted/rosetattoo/scene_NNN/` (backgrounds, prompts, walk
-zone/hotspot/protect masks) and `extracted/sprites/<resource>/` (cursor and
-map frames).
+## 1. Pipeline
 
-Generate story-state-specific masks from the room object records:
+Run from the repository root, in this order. `uv run remaster` runs are resumable:
+repeat a command after an interruption or a failed job, and check `uv run remaster status`.
+Do not trust `--dry-run` on stages; it still queues jobs (LMY-76).
 
-```sh
-uv run python3 tools/generate_rosetattoo_state_masks.py \
-  --input-dir extracted/rosetattoo
+| # | Command | Produces | About |
+|---|---|---|---|
+| 1 | `uv run remaster extract prepare brief baseline --all` | `work/extract`, `prepare`, `brief`, `baseline`: rooms, sprites, plates, prompts, ESRGAN backgrounds | 40 min |
+| 2 | the commands in [Sprite baselines](#sprite-baselines-and-map) | `enhanced/sprites-temporal`, cAnim upscales, the redrawn map | not timed |
+| 3 | `uv run remaster redraw-bg geometry qa --all` | `work/redraw-bg`, `geometry`, `qa`: candidate redraws and verdicts | 15-20 h |
+| 4 | the same command again | repair and restore redraws, which need step 3's verdicts | a few hours |
+| 5 | `uv run remaster clean-plates assemble --all` | `work/clean-plates`, `work/assemble`: one 2x background and its overrides per room | 45 min |
+| 6 | `uv run remaster sprite-test hero-walks` | cast sheets, `work/hero-walks`: walk cycles | 1 h |
+| 7 | `uv run remaster hero-poses` | talk and turn poses (uses this Mac's GPU) | 4 h |
+| 8 | `uv run remaster props npcs` | `work/props`: story-state props and room animations | 1 h |
+
+Then build the pack (no single command yet, LMY-116). Both output directories must be new.
+The second command clones its base (APFS), so only the files it changes take new disk.
+
+```bash
+uv run python tools/build_remaster_pack.py --output-dir generated/release-bg --map work/map/it8-s47/frame_000@2x.png
+```
+```bash
+uv run python -m remaster.sprite_pack generated/release-bg generated/release --freeze 18:18WTR01 18:18WTR02 18:18FOAM01 18:18FOAM02 18:18FOAM03 53:53HOOKA
 ```
 
-Each scene receives `state_masks.json` and masks under
-`scene_NNN/states/flags_.../`. The extractor mirrors ScummVM's Rose Tattoo
-rule: an object is active only when every non-zero required flag literal in its
-room record passes ScummVM's `readFlags()` rule (negative literals require the
-underlying flag to be false). Scenes with a small number of flags get every combination;
-larger scenes get a deterministic bounded set containing the empty state, the
-fully-enabled state, and each individual flag. The original union masks stay
-as the conservative production default because a normal build does not know
-the player's save-game flags.
+`generated/release` is the playable pack.
 
-## Step 2 — Generate neural photoreal backgrounds
+## 2. Engine
 
-The August FLUX.1 script (`tools/flux_redraw_rosetattoo_backgrounds.py`) and the optional GPT
-Image pass (`tools/openai_image_rosetattoo_pass.py`) were removed on 2026-11-22; see
-[`code-archive.md`](code-archive.md) for the commits that still have them. The backgrounds are now
-redrawn by the `remaster` pipeline (`uv run remaster redraw-bg`, then `qa`, `clean-plates` (paints
-story-flag-gated objects out of the pick) and `assemble`; backends
-in `remaster.toml`, results in [`bakeoff-results.md`](bakeoff-results.md)).
+Builds the engine commit named above in its own worktree (LMY-117). Configure takes
+seconds; the compile was not timed.
 
-For an image-editing backend that can consume masks, use the state directory
-matching the intended save-game configuration as the source of its protected
-regions. Generated pixels must still be composited only into the unprotected
-interior and validated against the original border pixels; an image model's
-mask adherence is not itself a gameplay guarantee.
-
-## Step 3 — Upscale cursors and the map
-
-```sh
-uv run python3 tools/upscale_rosetattoo_sprites.py --resources rmouse_vgs omouse_vgs --scale 2
-uv run python3 tools/upscale_rosetattoo_sprites.py --resources map_vgs mapicons_vgs --scale 2
+```bash
+git -C scummvm-src worktree add --detach ../work/engine/release 844b26089
+```
+```bash
+cd work/engine/release && ./configure --disable-all-engines --enable-engine=sherlock --enable-freetype2 --disable-debug --enable-release && make -j8
 ```
 
-Also upscale the character/NPC walk-cycle sprites the ScummVM fork's
-character/object hires-sprite override support (Step 4) looks for at
-runtime - both the player's own coat/hat states and the generic body-type
-sprite sheets Rose Tattoo reuses across many different one-off NPCs (see
-[`tools/README.md`](../tools/README.md#cursors-items-character-and-font-sprites)
-for the full resource list and why extracting these generic sheets is
-higher-leverage than named characters):
+Check that `configure` reports FreeType2: without it, text falls back to bitmap glyphs.
 
-```sh
-uv run python3 tools/extract_rosetattoo_sprites.py --palette-scene 1 --resources \
-  WATSON.VGS WIGGINS.VGS MYCROFT.VGS TOBY.VGS TUX.VGS \
-  SVGAWALK.VGS NOHAT.VGS COATWALK.VGS \
-  CTDOWNRI.VGS CTRIGHT.VGS CTUPRIGH.VGS HTDOWNRG.VGS HTRIGHT.VGS HTUPRIGH.VGS \
-  JTDOWNRG.VGS JTRIGHT.VGS JTUPRIGH.VGS TDOWNRG.VGS TRIGHT.VGS TUPRIGHT.VGS \
-  3TDOWNRG.VGS 3TRIGHT.VGS 3TUPRIGH.VGS GREEN.VGS \
-  GTDOWNRG.VGS GTRIGHT.VGS GTSDOWNR.VGS GTSRIGHT.VGS GTSUPRIG.VGS GTUPRIGH.VGS \
-  ITDOWNRG.VGS ITRIGHT.VGS ITUPRIGH.VGS QTDOWNRG.VGS QTRIGHT.VGS QTUPRIG.VGS \
-  TWDOWNRG.VGS TWRIGHT.VGS TWUPRIGH.VGS
-uv run python3 tools/upscale_rosetattoo_sprites.py --scale 2 --resources \
-  watson_vgs wiggins_vgs mycroft_vgs toby_vgs tux_vgs \
-  svgawalk_vgs nohat_vgs coatwalk_vgs \
-  ctdownri_vgs ctright_vgs ctuprigh_vgs htdownrg_vgs htright_vgs htuprigh_vgs \
-  jtdownrg_vgs jtright_vgs jtuprigh_vgs tdownrg_vgs tright_vgs tupright_vgs \
-  3tdownrg_vgs 3tright_vgs 3tuprigh_vgs green_vgs \
-  gtdownrg_vgs gtright_vgs gtsdownr_vgs gtsright_vgs gtsuprig_vgs gtuprigh_vgs \
-  itdownrg_vgs itright_vgs ituprigh_vgs qtdownrg_vgs qtright_vgs qtuprig_vgs \
-  twdownrg_vgs twright_vgs twuprigh_vgs
-uv run python3 tools/upscale_rosetattoo_sprites.py --resources item01_vgs item02_vgs ... item84_vgs --scale 2
+## 3. Check and play
+
+Smoke test, every room (give it any Rose Tattoo save; it is copied, not changed):
+
+```bash
+uv run python tools/smoke_rosetattoo_scenes.py --scummvm work/engine/release/scummvm --data-dir scummvm --save /path/to/rosetattoo.000 --pack generated/release --output-dir work/smoke/release --all
 ```
 
-Copy the results into the same mod directory as step 2's
-`--scummvm-overrides` (they read from the same `sprites/` subtree the
-background overrides use):
+Play:
 
-```sh
-cp -R enhanced/sprites/*_vgs mods/flux-hires-backgrounds/sprites/
+```bash
+mkdir -p work/saves && SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES="$PWD/generated/release" SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge work/engine/release/scummvm --path="$PWD/scummvm" --savepath="$PWD/work/saves" --extrapath="$PWD/work/engine/release/dists/engine-data" --themepath="$PWD/work/engine/release/gui/themes" rosetattoo
 ```
 
-## Step 4 — Build ScummVM
+The same settings exist as game options and `scummvm.ini` keys
+([`phase4-engine.md`](phase4-engine.md#game-options-lmy-29)).
 
-The patched engine lives at `scummvm-src/`, tracked as a Git submodule
-pointing at the `claude/sherlock-playtest-input` branch of a personal fork
-(<https://github.com/tslmy/scummvm>) - see the root
-[README's ScummVM Strategy section](../README.md#scummvm-strategy) for why.
+On the machine that already has the build, replace `work/engine/release/scummvm` and
+`generated/release` with the current engine and pack named at the top.
 
-```sh
-git submodule update --init --recursive
-cd scummvm-src
-./configure --enable-freetype2
-make -j$(sysctl -n hw.ncpu 2>/dev/null || nproc)
-cd ..
+## Appendix
+
+### Sprite baselines and map
+
+Not yet `remaster` stages (LMY-115). Run in `zsh`. Together these make the three inputs
+the pack needs from outside the pipeline.
+
+Shared sprites (cursors, walk sheets, items, map). Which resources get which palette
+reproduces what the current pack was built from; some sets get none and come out black
+(LMY-119).
+
+```zsh
+ex() { uv run python tools/extract_rosetattoo_sprites.py --data-dir scummvm --output-dir extracted/sprites "$@"; }
+ex --palette-resource MAP.PAL --resources MAP.VGS MAPICONS.VGS
+ex --palette-scene 1 --resources {RMOUSE,OMOUSE,SVGAWALK,WATSON,NOHAT,COATWALK,MYCROFT,TOBY,TUX,WIGGINS,GREEN}.VGS \
+  {CTDOWNRI,CTRIGHT,CTUPRIGH,HTDOWNRG,HTRIGHT,HTUPRIGH,JTDOWNRG,JTRIGHT,JTUPRIGH,TDOWNRG,TRIGHT,TUPRIGHT}.VGS \
+  {3TDOWNRG,3TRIGHT,3TUPRIGH,GTDOWNRG,GTRIGHT,GTSDOWNR,GTSRIGHT,GTSUPRIG,GTUPRIGH}.VGS \
+  {ITDOWNRG,ITRIGHT,ITUPRIGH,QTDOWNRG,QTRIGHT,QTUPRIG,TWDOWNRG,TWRIGHT,TWUPRIGH}.VGS \
+  ITEM{01..84}.VGS
+ex --resources {COAT3,OPIUM,DARTBD,DARTMAP,DARTS,DARTSLFT,HAND1,HAND2,INTRFACE,JOURNAL,PAPER,LOADING,LOADING0,LOADING1,LOADING2}.VGS
+for n in 01 04 06 10 13 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 40 42 44 45 46 47 48 49 50 52 54 56 61 69 73; do ex --palette-scene $((10#$n)) --resources RES$n.VGS; done
+for r in 16A 16B 20A 20B 36A 36B; do ex --palette-scene $((10#${r%?})) --resources RES$r.VGS; done
 ```
 
-`--enable-freetype2` is required for the hires TrueType tooltip-text
-feature either way; `configure` will otherwise silently compile without it
-and tooltip text falls back to upscaled bitmap glyphs. Also drop a TTF font
-file at `<mod-directory>/fonts/hires_font.ttf` (any legible
-serif/period-appropriate font works; this repository doesn't ship one for
-licensing reasons).
+Upscale them with ESRGAN, then stabilise detail across frames:
 
-## Step 5 — Play
-
-```sh
-python3 tools/run_rosetattoo_validation.py \
-    --scummvm scummvm-src/scummvm \
-    --asset-overrides mods/flux-hires-backgrounds \
-    --hires-scale 2 \
-    --hires-format rgba32 \
-    --save-dir "$HOME/Library/Application Support/ScummVM/Savegames" \
-    --save-slot 1
+```bash
+uv run python tools/upscale_rosetattoo_sprites.py --scale 2
+```
+```bash
+uv run python tools/temporal_upscale_rosetattoo_sprites.py --scale 2
 ```
 
-`--hires-scale` must match the `--scale` used in step 2/3. `rgba32` gives
-true-color output; use `clut8` to compare against the original
-palette-mapped rendering.
+Upscaled cutscene animations (about 33,000 frames, 2.8 GB; the directory name is what
+`[assemble] canim_upscaled` expects):
 
-## History and why the pipeline looks like this
-
-- **FLUX.1 + diffusers replaced the earlier Stable Diffusion/Automatic1111
-  pipeline.** An SDXL + ControlNet + Automatic1111-API pipeline was the
-  original approach, but FLUX.1-schnell (run locally via `diffusers` on
-  Apple's `mps` backend) produces comparable or better photorealism without
-  needing a WebUI server, a ControlNet checkpoint, or a two-pass
-  base-redraw-plus-masked-decorative-pass design to hold structure — a
-  single low-strength img2img pass against the original background as the
-  init image is enough to keep geometry, walk zones, and small embedded
-  text (signage, door numbers) intact. See
-  `tools/flux_redraw_rosetattoo_backgrounds.py` (removed; [`code-archive.md`](code-archive.md))
-  and [`docs/flux-setup.md`](flux-setup.md) for that August pipeline, and
-  its module docstring/`tools/README.md` for the strength/steps calibration
-  that uses the hard resource/edge geometry lock; the lock, rather than a
-  low denoise strength alone, is the gameplay guarantee.
-- **Every scene gets an LLM-generated prompt brief, no manual overrides.**
-  An earlier iteration hand-curated verbatim prompt text for a handful of
-  fragile scenes while leaving the rest to raw extracted text, which meant
-  different scenes silently went through different prompt pipelines. All
-  scenes now go through the same `polish_with_ollama()` path with uniform
-  sanitization, and the resulting briefs are backend-agnostic (used by the
-  FLUX pipeline the same way they were used by the earlier SD pipeline).
-- **Scene sprites and streamed animations now have an ordered override
-  path.** An earlier late external-PNG overlay was unsafe for animation and
-  z-order. The newer renderer replays overrides alongside native scene draws,
-  with native fallback for missing frames. This is still under validation,
-  particularly for palette changes, haze masks and interactions; see the
-  [sprite remaster workflow](sprite-remaster.md).
-
-### Temporal consistency for animated sprites
-
-Independent ESRGAN calls can produce small frame-to-frame detail changes even
-when the underlying game art is stable. Do not combine animation frames into
-one tiled image: tile borders become image content and the model cannot reason
-about motion. Use the animation-native temporal pass instead:
-
-```sh
-uv run python3 tools/temporal_upscale_rosetattoo_sprites.py --scale 2
+```bash
+uv run python tools/upscale_rosetattoo_sprites.py --input-dir work/extract/canimations --output-dir enhanced/canimations-remaster-20261031 --scale 2 --alpha-mode soft --skip-existing
 ```
 
-It performs conservative source-space alignment and neighbour residual
-aggregation while preserving VGS frame indices and timing. It writes the
-stabilized tree to `enhanced/sprites-temporal/`; it is suitable for cursor,
-map, and item override assets and for offline character-animation review.
+The London map (12 tiles on the image server):
 
-## Investigated but not implemented: animation framerate interpolation
+```bash
+uv run python tools/redraw_rosetattoo_map.py --out-dir work/map/it8-s47 --seed 47
+```
 
-An earlier investigation looked at whether animated sprites (character walk
-cycles, cursor wait animation, hotspot object animations) could be
-interpolated to a higher framerate alongside the visual upscale. Findings
-from reading the engine source (`events.cpp`, `objects.cpp`, `people.cpp`,
-`sherlock.cpp`):
+### Choices that live in `remaster.toml`
 
-- The whole game logic loop (`SherlockEngine::sceneLoop()` in
-  `sherlock.cpp`) runs on a single fixed tick, gated by
-  `Events::checkForNextFrameCounter()`. The tick rate is `GAME_FRAME_RATE`
-  (30 in `events.h`), and is already user-toggleable to 2x
-  (`Events::toggleSpeed()`) — so the engine has no inherent floor below
-  30fps, but nothing above 60fps either without further changes.
-- Sprite/animation advance is **not** "always show the next frame every
-  tick" — it is driven by a per-object bytecode-like `_sequences` array
-  (`objects.cpp`), which encodes frame indices interleaved with explicit
-  timing/pause commands, position deltas, sound triggers, and show/hide
-  toggles. Frame *indices* referenced by this bytecode are the same indices
-  baked into `.VGS` resources, hotspot bounding logic, and save-game state —
-  they are not purely cosmetic.
-- This means genuine motion interpolation (inserting new "in-between"
-  sprite images, e.g. via optical flow tools like RIFE/FILM) would require
-  either (a) doubling every `_sequences` bytecode program to reference new
-  interpolated frame indices — risky, since these are hand-authored per
-  animation and would need to be mechanically rewritten per resource without
-  breaking embedded pause/sound/position commands — or (b) decoupling
-  *rendering* rate from *logic* rate: keep the 30fps logic tick (so hotspot
-  state, sound cues, and walk-path decisions are unchanged) but render an
-  extra blended frame between every real logic tick for perceived
-  smoothness.
+By-eye rejections and acceptances (`[assemble]`), repair and restore boxes
+(`[bakeoff.restore.*]`), room prompt notes (`[bakeoff.room_notes]`) and sprite settings
+(`[sprites.*]`). Review items: `uv run remaster review`. Results and reasons:
+[`bakeoff-results.md`](bakeoff-results.md), [`phase3-sprites.md`](phase3-sprites.md).
 
-**Recommended approach if this is picked up later** is (b), a purely
-presentational cross-fade rather than true motion interpolation:
+A TrueType font at `<pack>/fonts/hires_font.ttf` overrides the engine's default
+(Liberation Serif). The repository ships none.
 
-1. Keep the 30fps logic tick untouched (no `_sequences`/hotspot/save
-   changes).
-2. In the render path only, when between two logic ticks, alpha-blend the
-   previously-drawn sprite frame and the next upcoming one (weighted by how
-   far the renderer is between the two logic ticks) to produce one extra
-   visual frame at 60fps output.
-3. This needs no offline art generation and no changes to game data/saves,
-   but only smooths animations that hold a frame for multiple render frames
-   (i.e. anywhere the render loop already runs faster than the logic tick);
-   it will not add genuinely new in-between poses to a walk cycle.
+### Details elsewhere
 
-A higher-quality (but substantially larger) alternative would be an offline
-per-resource pass with a model such as RIFE or FILM to synthesize real
-in-between frames for each `.VGS` walk-cycle resource, then renumbering and
-re-injecting them into the `_sequences` bytecode for that resource — this
-was intentionally not attempted given its scope (it touches
-game-logic-adjacent data, not just visuals, and each of the ~15+
-character/object animation resources would need individual verification
-that hotspot/interaction timing wasn't shifted).
+- Commands flag by flag: [`tools/README.md`](../tools/README.md)
+- ESRGAN: [`esrgan-setup.md`](esrgan-setup.md); image backends and LLMs: [`local-models.md`](local-models.md)
+- Smoke test: [`scene-start-smoke-test.md`](scene-start-smoke-test.md); engine: [`phase4-engine.md`](phase4-engine.md)
+- Earlier pipelines (SDXL, FLUX.1, Z-Image): [`pilot-lessons.md`](pilot-lessons.md),
+  [`flux-setup.md`](flux-setup.md), [`z-image-setup.md`](z-image-setup.md)
+- The August version of this page, including the animation-interpolation investigation:
+  `git show 9bd0c6b:docs/reproducing.md`
