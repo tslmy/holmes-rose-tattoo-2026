@@ -81,6 +81,52 @@ the top-level contact sheets, findings and JSON (`sheet-*.jpg`, `*.md`, `*.json`
 Kept in `work/` (Phase 2 needs them): `work/assemble/backgrounds`, `work/map`, `work/engine`, `work/smoke`,
 `work/playtest/survey`, `survey-slot1`, `it9-survey` and `it8-map`.
 
+## Claude iterations it9-it12 and sprite candidates p3c1-p3c11 (pruned 2026-11-25)
+
+Free disk was 11 GB, under the 15 GB floor, with the unattended run to the finish just started
+(`orchestration.md`). The user approved deleting these packs and the old occlusion gate runs, and asked
+for a short record of what each tried and where it fell short. Samples were cloned to
+`work/pack-archive/generated__playable-overrides-2x-<pack>/` (local only, listed in `index.json`).
+
+**Backgrounds.** All were built from git plus `work/` with `assemble` and `tools/build_remaster_pack.py`,
+and any of them can be rebuilt the same way. it13 and it14 stay; so does it9-haze, which is small.
+
+| Pack | Date | Aim | What was still wrong (fixed in) | Samples |
+| --- | --- | --- | --- | --- |
+| `remaster-it9` | 11-21 | Phase 2 closes: 65 of 80 redrawn; haze rooms (7, 8, 18, 53, 68) on their baseline. | Redraws were warped back to the 1996 layout, which squashed them. Haze rooms were still old art (it10). | bg 6, 8, 18 |
+| `remaster-it10` | 11-22 | The engine warps the world onto redraws shipped in picture space (`geometry.json`); haze rooms take their redraws. | Every writing or clue object was pasted back as a 1996 box, leaving rectangles in 59 of 68 rooms. Room 8 was a warm, lit library instead of a dark ruin (it12). | bg 6, 8, 18; `scene_006/geometry.json` |
+| `remaster-it11` | 11-22 | An interim build after the by-eye calls on rooms 6, 8 and 19. Not written up; superseded the next day. | As it10. | manifest |
+| `remaster-it12` | 11-23 | No more pasted boxes (LMY-79); room notes keep 8 dark and 6 damaged, and 19 keeps its one candle. | Room objects kept their 1996 silhouettes, so actors were cut where the redraw shows floor (it13, LMY-89). | bg 6, 8, 19 |
+
+Lesson from it12: describe objects, not the absence of light. Naming candles or lamps, even as "unlit",
+makes FLUX.2 draw them lit. Lesson from it13 to it14: plates built with every story flag off paint in
+objects that should come and go with the story.
+
+**Sprite candidates.** Each was the background pack of its day plus Phase 3's sprite layers
+(`phase3-sprites.md`). p3c12 and `sprites-it14` (the working pack) stay.
+
+| Pack | Date | Aim | What was still wrong (fixed in) | Samples |
+| --- | --- | --- | --- | --- |
+| `sprites-p3c1` | 11-22 | First redrawn hero walks (190 frames, keyframes plus flow), own alpha, ungraded. | Heroes drew ungraded in every room; Watson had no scarf (p3c2, p3c3). | Holmes and Watson walk frames 24-27, cast frame 88 |
+| `sprites-p3c2` | 11-22 | Moved onto it10; Watson's scarf. | No per-room colour grade (p3c3). | manifest |
+| `sprites-p3c3` | 11-23 | Per-room `grade.json` in 75 rooms. | Grades were subtle. Room 18's 1996 dithered water band still showed over the redraw (p3c4). | manifest |
+| `sprites-p3c4` | 11-23 | Frozen texture objects: room 18's water and foam taken from the redraw. | The water no longer animates. Props were still 1996 art (p3c5). | manifest |
+| `sprites-p3c5` | 11-23 | Redrawn story-state props (LMY-67). | Watson's own animations were still old (p3c6). | manifest |
+| `sprites-p3c6` | 11-23 | Watson's two animations redrawn (48 frames). | Watson wore his hat indoors while writing (p3c7). | manifest |
+| `sprites-p3c7` | 11-23 | A hatless Watson writing. | Light halos around the hero cut-outs (p3c8). | manifest |
+| `sprites-p3c8` | 11-23 | Heroes re-matted; a halo gate (`halo_share` <= 0.04). | The "Gentleman in White" in room 14 was still old art (p3c9). | Holmes and Watson walk frames 24-27, 88 |
+| `sprites-p3c9` | 11-24 | Room 14's Gentleman in White redrawn. | He came out in light-blue trousers, but his white clothes are a story clue, and his frame brought its own floor strip. | bg 14 |
+| `sprites-p3c10` | 11-24 | Everything moved onto it13 (re-cut room objects). | Hero pose resources (standing, gestures) turned into walks or changed costume (LMY-83). | manifest |
+| `sprites-p3c11` | 11-24 | Watson TWRIGHT via route (a): 1996 legs under the redrawn upper body. | The 1996 legs are visibly softer than the redrawn coat. Route (b), ControlNet then klein, came next in p3c12. | Watson `twright_vgs` frames 0-3 |
+
+**Occlusion gate runs** (`work/occlusion/`). Each run cloned the pack once per room, removed the
+occluders and rendered both. The clones (`free_pack_*`, and the copies `pack`, `pack13`,
+`gate2_before/after/free_pack_*`) are deleted. The results (`gate.json`, `gate.md`, `scene_*/cut_*.png`)
+and logs stay in place, so the paths `occlusion-options.md` and `phase3-sprites.md` cite still work. The
+runs: `gate_before` and `gate_after` (the first re-cut), `gate13` (on p3c8 with it13), `gate_base` and
+`gate_c10`/`c10b`/`c10c` (p3c10), `gate_c11`, `gate_c12`, `gate2_*` (rooms 7 and 22). The `lmy94_*` runs
+are kept whole: they are the reference renders for scoring it14.
+
 ## August 2026: ChatGPT/Codex diffusion packs
 
 Made before November by the earlier ChatGPT/Codex effort, on A1111 (SDXL, a remote PC at
