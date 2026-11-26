@@ -40,7 +40,8 @@
   light. Holmes stands on the table in `08HCHAIN` (F20), the chain hangs straight, Illuminate still reports the
   glint. QA fails it on false positives (debris read as benches, the red sofa is there): `[assemble] accepted`.
 - **Room 46 (LMY-111):** from `L2-clean-s47`: the camera cloth is plain dark velvet in the same outline; QA
-  passes (0.924). Two earlier prompts: one lengthened the drape, one left it flat as card.
+  passes (0.924). The by-eye picks are in LMY-112; LMY-113 files the other large fitted warps (rooms 16, 7).
+  Two earlier prompts: one lengthened the drape, one left it flat as card.
 - **LMY-109:** `clean-plates --scenes 8` rerun before assembling; the check itself is still not fixed.
 - **Packs:** `generated/playable-overrides-2x-remaster-it16` (APFS clone of it15 with rooms 8 and 46 replaced)
   and `generated/playable-overrides-2x-sprites-it16` (`sprite_pack` with the same freezes; counts as it15; log

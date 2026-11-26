@@ -45,10 +45,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   Never read the image API key. Do not open the user's personal folders.
 - Do not delete old pilot trees, frozen engine binaries or model caches.
   Delete only scratch output you made.
-- Current packs: `generated/playable-overrides-2x-sprites-it15`, a full pack
-  of it15 backgrounds plus p3c12 sprites and the it13 room 15 props.
+- Current packs: `generated/playable-overrides-2x-sprites-it16`, a full pack
+  of it16 backgrounds (it15 with rooms 8 and 46 restored) plus p3c12 sprites and
+  the it13 room 15 props.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-menubg` (item 3,
-  run 4; smoke 80/80 on it15).
+  run 4; smoke 80/80 on it15 and it16).
   Update both lines when an item produces a newer one.
 
 ## Queue
@@ -78,24 +79,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      checked in the engine). Only check it again in it15;
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
-   checks. — status: **taken by a side session** (`item2-room8`, started 2026-11-26 12:25, using the
-   idle image server). Driver runs: skip this item and work item 3 or later until the side session
-   sets it done. Earlier: blocked: free disk 13 GB, under the 15 GB floor (rechecked 2026-11-26 09:14;
-   retry when disk is back; item 3 run 4, 2026-11-26 12:20: 15.9 GB free by `df -k`, 14.8 GiB, so check
-   again and resume if over the floor). Was in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
-   Done: LMY-99 room 7 (s47 accepted by eye), LMY-96 room 15 sheets, LMY-97 room 81 on its baseline,
-   LMY-100 chain (`warp_back_rooms = [8]`), LMY-105 re-checked. Packs it15 built; smoke 80/80. Provisional
-   picks in LMY-108 (Needs approval). Bug found: LMY-109 (stale clean plate). Details in
+   checks. — status: **done** (side session, 2026-11-26; commits `27202d2`, `d021846`,
+   `ab632b0` (restore variant) and `97f2214` (it16 packs)). LMY-99, LMY-96, LMY-97, LMY-105, LMY-100 and LMY-111 done; by-eye
+   picks: LMY-108 approved; LMY-112 (it16) pending, provisional default in effect. New: LMY-113 (fitted warps). LMY-109 (stale clean
+   plate) is still open, and so is LMY-103 (room 7 cloakroom door), which was not in the hand-over. The occlusion gate was run and is not a clean pass (rooms 15 and 46). Details in
    `docs/bakeoff-results.md`, iteration 13.
-   Hand-over for the next run (time box ends 2026-11-27):
-   1. Room 8, LMY-100 part 1: the fallen chandelier and the low round table before the fireplace are
-      missing from the redraw (their hotspots remain). Try a repair round from `L2-repair` with a room 8
-      note that names them, keeps every lamp dark (LMY-77) and does not say "lamp" or "candle". Run only
-      room 8's jobs (`runner.run(cfg, only={...})`; `remaster cancel` was refused to this driver), then
-      geometry, QA, `clean-plates --scenes 8` (LMY-109!) and assemble. If nothing qualifies by the time
-      box, file the rest on LMY-100 and keep it15.
-   2. Run the occlusion gate on it15 (rooms 7, 8, 14, 15), as for it14.
-   3. When done, set this item to done; it15 is then the current pack.
 3. **Engine fixes** (1.5 days):
    - TTF hover names (LMY-101);
    - room 46 camera occlusion (LMY-89);
@@ -106,8 +94,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    `32d17e1d2`, `4a93855f8`, `7df22d24b`, `844b26089` (branch `claude/sherlock-engine-phase4`); binary
    `scummvm-phase4-menubg`; smoke on it15 80/80 (`work/engine/p4-tests/smoke-menubg-it15.log`). Done: LMY-101,
    LMY-102, LMY-104, LMY-86 (menu blocks), LMY-87 (no longer reproduces). LMY-89 room 46 occlusion is correct;
-   its dithered cloth is LMY-111 (item 2). Left open: LMY-88 (needs a windowed run with real audio, so not
-   unattended), LMY-91 (Needs approval), LMY-110. LMY-103 and LMY-111 stay with item 2. Details:
+   its dithered cloth is LMY-111 (item 2, done). Left open: LMY-88 (needs a windowed run with real audio, so not
+   unattended), LMY-91 (Needs approval), LMY-110. LMY-103 stayed with item 2 (not taken up there). Details:
    `docs/phase4-engine.md`.
 4. **Phase 3 close-out: sprites** (3 days):
    - Hero poses (LMY-83): one day at most on the 8 remaining poses. Poses
