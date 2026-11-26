@@ -67,7 +67,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - room 7: dim ruin, candles and lamps out, period portraits (LMY-99);
    - room 8: chandelier and table kept, chain straight (LMY-100);
    - room 15: white sheet (LMY-96);
-   - room 14: the traction bed drawn as a rectangle (LMY-105);
+   - room 14: the traction bed drawn as a rectangle (LMY-105): **done** by a
+     side session in commit `8bd9957` (`traction_matte`, it14 updated in place,
+     checked in the engine). Only check it again in it15;
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
    checks. — status: in progress (run 1, 2026-11-25; commit "it13 mattes").
