@@ -47,8 +47,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   Delete only scratch output you made.
 - Current packs: `generated/playable-overrides-2x-sprites-it15`, a full pack
   of it15 backgrounds plus p3c12 sprites and the it13 room 15 props.
-- Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-subtitles` (item 3,
-  run 3; smoke 80/80 on it15).
+- Current engine: `work/engine/p4-tests/frozen/scummvm-phase4-menubg` (item 3,
+  run 4; smoke 80/80 on it15).
   Update both lines when an item produces a newer one.
 
 ## Queue
@@ -79,7 +79,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
    checks. — status: blocked: free disk 13 GB, under the 15 GB floor (rechecked 2026-11-26 09:14;
-   retry when disk is back). Was in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
+   retry when disk is back; item 3 run 4, 2026-11-26 12:20: 15.9 GB free by `df -k`, 14.8 GiB, so check
+   again and resume if over the floor). Was in progress (run 2, 2026-11-26; commits "it13 mattes", "it15 packs").
    Done: LMY-99 room 7 (s47 accepted by eye), LMY-96 room 15 sheets, LMY-97 room 81 on its baseline,
    LMY-100 chain (`warp_back_rooms = [8]`), LMY-105 re-checked. Packs it15 built; smoke 80/80. Provisional
    picks in LMY-108 (Needs approval). Bug found: LMY-109 (stale clean plate). Details in
@@ -99,20 +100,13 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - engine findings from item 1 (LMY-102, LMY-103, and LMY-104: room 8's
      exit; sweep all exits with and without the pack);
    - the open Phase 4 items in Linear, by priority.
-   Freeze a new binary and run smoke. — status: in progress (run 3, 2026-11-26; item 2 still blocked: disk
-   13 GB). Engine commits `1625ce886`, `32d17e1d2`, `4a93855f8`, `7df22d24b` (branch `claude/sherlock-engine-phase4`);
-   binary `scummvm-phase4-subtitles`; smoke on it15 80/80 (`work/engine/p4-tests/smoke-subtitles-it15.log`). Done:
-   LMY-101, LMY-102, LMY-104 (runs 1-2); run 3: LMY-89 room 46 checked: the occlusion is correct (camera re-cut and
-   applied), and the dithered cloth is the redraw's texture, filed as LMY-111 (Phase 2, needs image generation).
-   LMY-88: text windows on by default, and text is shown when a scene has no speech library (not reproducible
-   headless; checked for no regression only). LMY-110 (`remaster delegate` missing) still open. Details:
-   `docs/phase4-engine.md`, run 3. Time box ends 2026-11-27 evening.
-   Hand-over for the next run:
-   1. LMY-86 (translucent menus show dark noise blocks over the redraw, Low), then LMY-87 (post-load jump to
-      scene 83 asserts, Low; likely a jump artefact like LMY-52, so it may just be documented).
-   2. LMY-103 (room 7 cloakroom door) stays with item 2; LMY-111 joins item 2 (room 46 repair round).
-   3. When done or at the time box: freeze, smoke, set this item to done. The current engine is already
-      `scummvm-phase4-subtitles`.
+   Freeze a new binary and run smoke. — status: done (run 4, 2026-11-26). Engine commits `1625ce886`,
+   `32d17e1d2`, `4a93855f8`, `7df22d24b`, `844b26089` (branch `claude/sherlock-engine-phase4`); binary
+   `scummvm-phase4-menubg`; smoke on it15 80/80 (`work/engine/p4-tests/smoke-menubg-it15.log`). Done: LMY-101,
+   LMY-102, LMY-104, LMY-86 (menu blocks), LMY-87 (no longer reproduces). LMY-89 room 46 occlusion is correct;
+   its dithered cloth is LMY-111 (item 2). Left open: LMY-88 (needs a windowed run with real audio, so not
+   unattended), LMY-91 (Needs approval), LMY-110. LMY-103 and LMY-111 stay with item 2. Details:
+   `docs/phase4-engine.md`.
 4. **Phase 3 close-out: sprites** (3 days):
    - Hero poses (LMY-83): one day at most on the 8 remaining poses. Poses
      still failing keep their 1996 frames, upscaled, with the reason recorded.

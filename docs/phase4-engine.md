@@ -148,3 +148,15 @@ smoke on it15 80/80 (`work/engine/p4-tests/smoke-subtitles-it15.log`).
   Headless runs did not reproduce F10: room 46's entry talk shows text on the old and new binaries, with and without
   the speech libraries (the dummy audio setup appears to leave text on). So the fix is checked for no regression,
   not against the failing case. That case needs a windowed run with real audio and a fresh profile.
+
+**Run 4 (2026-11-26).** Engine commit `844b26089`, binary `work/engine/p4-tests/frozen/scummvm-phase4-menubg`;
+smoke on it15 80/80 (`work/engine/p4-tests/smoke-menubg-it15.log`).
+
+- LMY-86 (dark blocks in the Save panel): translucent panels remap palette indices, and some map to themselves,
+  so the compositor still drew the hires sprite there, undarkened. Only with the pack. `makeBGArea` now marks its
+  pixels (`markRoseTattooHiresDarkened`), which show the native value until the next scene draw. Checked at Baker
+  Street (Save panel, then closed) and with the inventory over room 8.
+- LMY-87 (scene 83 jump asserts): no longer reproduces from `baker.000`, with it15 or no pack. Closed.
+- Play-test note: the original Save widget needs `originalsaveload=true`. `tools/playtest_rosetattoo.py` writes
+  `false`, where ScummVM's modal save dialog stalls the script until the timeout.
+
