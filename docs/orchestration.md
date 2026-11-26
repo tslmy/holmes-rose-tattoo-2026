@@ -33,6 +33,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
 
 ## Standing rules for every item
 
+- Delegating: `delegate` is a stage, not a subcommand, so `remaster delegate --help`
+  prints the general usage. Write `tools/remaster/delegate_tasks/<task>.toml`
+  (`prompt`, `files`, `test`, optional `root`), then run
+  `uv run remaster delegate --resources <task>`. Results go to
+  `work/delegate/<task>/` (LMY-110).
 - Read `CLAUDE.md` and `docs/story-guide.md` first.
 - Plain git on `claude/integration`. Stage only your own files.
   `git diff --no-ext-diff`. No push, no PR.
