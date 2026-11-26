@@ -107,7 +107,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    — status: todo
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
-   deferred; file a Linear issue. — status: todo
+   deferred; file a Linear issue. — status: **taken by a side session** (`item5-anim`, started
+   2026-11-26 15:03, engine only). Driver runs: skip this item until the side session sets it done.
 6. **Phase 6: validation and release** (1.5 days):
    - a natural-entry play-test continuation as far as the time box allows;
    - `docs/reproducing.md` reduced to a handful of commands;
