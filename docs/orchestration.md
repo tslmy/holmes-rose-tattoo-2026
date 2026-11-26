@@ -7,14 +7,20 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
 
 ## How the chain works
 
-- Each workstream session, when its item is done (or it hits its time box),
-  does three things:
-  - updates the item's line below: status, commit IDs, Linear issues;
-  - commits this file with its other work;
-  - starts the next `todo` item as a new session (`start_session`,
-    `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`,
-    a Sonnet model), passing this file's path and the item's text as the brief.
-  The user gave standing approval for this chain on 2026-11-25.
+- A scheduled task, `shcrt-orchestrator`, runs every 3 hours. Sessions can't
+  start other sessions here, so each run does the work itself:
+  - If `work/orchestration.lock` exists and is less than 4 hours old, another
+    run is working, so this run exits at once.
+  - Otherwise it writes the lock (the time and the item), takes the first item
+    that is `in progress` (following its hand-over) or else the first `todo`
+    one, and works on it.
+  - It touches the lock at least every hour while working, which keeps the
+    lock fresh.
+  - It stops when the item is done, or when its context nears ~150K. Before
+    stopping, it updates the item's line below (status, commit IDs, Linear
+    issues, and a hand-over if unfinished), commits this file with its work,
+    and deletes the lock.
+  The user approved this driver on 2026-11-25.
 - If an item is blocked (disk under the 15 GB floor, image server down), mark
   it `blocked: <reason>` and start the next unblocked item. Retry blocked items
   before the final one.
@@ -22,8 +28,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   never blocking.
 - Time boxes are firm. When one runs out, record what is left as a Linear
   issue and move on.
-- Usage rules from `CLAUDE.md` apply: stay lean, and write a hand-over and
-  start a fresh session for the same item near ~200K context.
+- Usage rules from `CLAUDE.md` apply: stay lean. The next run picks up the
+  hand-over.
 
 ## Standing rules for every item
 
@@ -52,8 +58,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      and file the findings in Linear.
    — status: in progress. Pass 8 done (docs commit "eighth pass"): Illuminate
    reached; findings F18-F23 (LMY-102, LMY-103, comments on LMY-100 and
-   LMY-89). Holmes's half not started; one more session (pass 9) takes it, then
-   moves to item 2.
+   LMY-89). Holmes's half not started. Pass 9 (next run) plays it from the pass 8
+   hand-over in `docs/playtest-story.md`, within the remaining time box, then
+   sets this item to done.
 2. **Phase 2 iteration 13: room fixes from play-tests** (2 days; needs disk
    ≥15 GB and the image server):
    - room 81: keep the police sign and take the card panel out of the plate
