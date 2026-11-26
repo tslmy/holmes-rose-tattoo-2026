@@ -281,6 +281,9 @@ L1-s90 = { level = "L1", backends = ["remote-flux2-klein-9b"], strength = 0.9 }
 # override) in redrawn rooms; one edit per frame with the room's redraw as light reference.
 backend = "remote-flux2-klein-4b"
 canvas = [512, 512]
+# Per-object note appended to the prompt (iteration 13). Room 15's covered bodies came out as a flat, shadowless
+# white shape against the photographic morgue (LMY-96).
+descriptions = { "Body1" = "The body is covered by a heavy off-white linen sheet with soft folds, creases and grey shadows where it drapes over the table edge, lit like the room.", "Body2" = "The body is covered by a heavy off-white linen sheet with soft folds, creases and grey shadows where it drapes over the table edge, lit like the room.", "15SHEET1" = "A heavy off-white linen sheet with soft folds, creases and grey shadows, lit like the room." }
 
 [sprites.npcs]
 # Phase 3, LMY-60: longer room animations (people, animals, vehicles) via the props route. Pilot first:
@@ -358,4 +361,5 @@ characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 
 [bakeoff.room_notes]
 8 = "This room is an abandoned ruin just after an explosion, at dusk, cold and dim. The hanging brass fixture is a bare, bent, empty frame; the lantern by the window is dark, dusty glass. The only illumination is the faint pink twilight sky through the broken wall and roof, so the interior is in deep shadow, as dark as the original. Keep the dust, rubble and broken wood everywhere; do not turn it into a tidy furnished library."
 6 = "This is the front of a building just after an explosion: the stone facade is blackened with soot and smoke stains, the arched window and the transom glass above the door are smashed to jagged holes, the door is splintered and hangs open, and broken glass and charred wood lie on the steps and pavement. The street lamp heads are cold, with clear unlit glass; the light is the flat grey, smoky light of the original. Keep it as damaged and grim as the original."
+7 = "This is the hall and bar of a gentlemen's club just after an explosion, at dusk, cold and dim, as dark and shadowed as the original. The hanging brass fixture is a bare, bent, empty frame; the wall fittings behind the bar are dark, dusty glass. The faint grey light comes only from the doorway, so the corners and the bar are in deep shadow. The two portraits are old oil paintings in gilt frames, with visible brushwork and dark varnish. Keep the dust, debris and damage; do not tidy it."
 19 = "A shabby, dim attic room in grey daylight from the one window; the walls are bare and stained, the bedside and the right-hand corner hold nothing but shadow. The single small candle on the mantel is the only flame in the room."

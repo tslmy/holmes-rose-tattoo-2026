@@ -56,7 +56,16 @@ def settings(cfg: Config) -> dict:
         "seed": int(cfg.section("bakeoff").get("seed", 7)),
         "skip_names": tuple(n.upper() for n in ps.get("skip_names", SKIP_NAMES)),
         "max_lf_diff": float(ps.get("max_lf_diff", 45.0)),
+        "descriptions": dict(ps.get("descriptions", {})),
     }
+
+
+def prop_prompts(ps: dict, name: str) -> tuple[str, str]:
+    """(PROP_PROMPT, PROP_CHAIN_PROMPT), each with the per-object note for `name` appended when set."""
+    note = (ps.get("descriptions") or {}).get(name, "")
+    if not note:
+        return PROP_PROMPT, PROP_CHAIN_PROMPT
+    return PROP_PROMPT + " " + note, PROP_CHAIN_PROMPT + " " + note
 
 
 def lf_diff(redraw: np.ndarray, inp: np.ndarray, alpha: np.ndarray, sigma: float = 6.0) -> float:
@@ -144,7 +153,9 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
                 continue
             if any(k in str(obj.get("name", "")).upper() for k in ps["skip_names"]):
                 continue  # carries writing: never redrawn
-            fp = common.fingerprint(obj, entry, backend, canvas, seed, PROP_PROMPT, PROP_CHAIN_PROMPT,
+            name = str(obj.get("name", ""))
+            prompt, chain = prop_prompts(ps, name)
+            fp = common.fingerprint(obj, entry, backend, canvas, seed, prompt, chain,
                                     ps["max_lf_diff"], *CODE)
             specs.append(JobSpec(NAME, f"scene_{scene:03d}/room_{room:03d}",
                                  {"scene": scene, "room": room, "name": obj.get("name", "")}, fp,
@@ -203,7 +214,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             inp = target / f"{i:03d}_input.png"
             canvas_img.save(inp)
             if i == 0:
-                prompt, images = PROP_PROMPT, [inp]
+                prompt, images = prop_prompts(ps, str(obj.get("name", "")))[0], [inp]
             else:
                 cur_arr = np.asarray(canvas_img)
                 warped, _ = propagate.propagate_cycle(
@@ -213,7 +224,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
                     [0], lowfreq_sigma=0.0)
                 prior = target / f"{i:03d}_prior.png"
                 Image.fromarray(np.clip(np.rint(warped[1]), 0, 255).astype(np.uint8)).save(prior)
-                prompt, images = PROP_CHAIN_PROMPT, [inp, prior]
+                prompt, images = prop_prompts(ps, str(obj.get("name", "")))[1], [inp, prior]
             out = target / f"{i:03d}.png"
             rec = imagegen.generate(cfg, backend, prompt=prompt, images=list(images), size=canvas,
                                     seed=seed, out=out, log_dir=target / "logs")

@@ -6,7 +6,9 @@ Clones BASE_PACK with APFS clones (cp -c), then adds:
   1. hero walk and pose frames (work/hero-walks/<res>/, re-matted) and their frames.json (sidecar v1: origin [0,0],
      alpha own, graded true) for every resource in [sprites.hero_walks] characters;
   2. redrawn props and room animations, and hero cAnims (work/hero-walks/canims/, own alpha) (work/props/scene_NNN/room_NNN/), except where the base already
-     holds sprites/scene_NNN/room_NNN/frames.json (a Phase 2 re-cut frame: never overwritten);
+     holds sprites/scene_NNN/room_NNN/frames.json (a Phase 2 re-cut frame: never overwritten). Room animations
+     whose 1996 frame mostly copies the plate are matted to the redrawn plate (matte_to_plate) so the redraw's
+     own background does not show as a rectangle over the redrawn room;
   3. frozen texture objects (--freeze SCENE:NAME), only in rooms without geometry.json (a frozen frame is a
      crop of the background in logic space, wrong in a warped room);
   4. per-room grades for the hero resources (remaster.grades, merged into any grade.json the base has).
@@ -21,6 +23,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import numpy as np
+from PIL import Image, ImageFilter
+
 from .config import load_config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +37,37 @@ def _put(src: Path, dst: Path) -> None:
     shutil.copy2(src, dst)
 
 
+def background_fraction(native: np.ndarray, plate_under: np.ndarray, tolerance: int = 8) -> float:
+    """Fraction of the frame's opaque pixels that copy the plate under it (assemble._frame_masks `same`)."""
+    from .stages import assemble
+
+    alpha = native[..., 3]
+    if not (alpha > 0).any():
+        return 0.0
+    same, _, _ = assemble._frame_masks(native[..., :3], plate_under, alpha, tolerance, 24)
+    return float(same.sum()) / int((alpha > 0).sum())
+
+
+def matte_to_plate(frame2x: np.ndarray, native: np.ndarray, plate_under: np.ndarray, tolerance: int = 8,
+                   grow: int = 2) -> np.ndarray:
+    """A 2x frame whose alpha is zeroed where the 1x frame copies the plate (its own background, LMY-105).
+
+    `keep` is the opaque pixels that are not background (tint and shift pixels are kept), opened with
+    assemble._open3, upscaled NEAREST to the 2x size and dilated by `grow` pixels. RGB is untouched; the
+    alpha never rises above the frame's own."""
+    from .stages import assemble
+
+    alpha = native[..., 3]
+    same, tint, shift = assemble._frame_masks(native[..., :3], plate_under, alpha, tolerance, 24)
+    keep = assemble._open3((alpha > 0) & ~same)
+    size = (frame2x.shape[1], frame2x.shape[0])
+    keep2 = np.asarray(Image.fromarray(keep.astype(np.uint8) * 255).resize(size, Image.NEAREST), dtype=bool)
+    keep2 = np.asarray(Image.fromarray(keep2.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * grow + 1))) > 0
+    out = frame2x.copy()
+    out[..., 3] = np.where(keep2, frame2x[..., 3], 0).astype(np.uint8)
+    return out
+
+
 def build(base: Path, new: Path, freeze: list[str]) -> dict:
     from . import freeze_objects, grades
     from .stages import hero_poses, hero_walks, sprite_test
@@ -41,7 +77,7 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
         raise FileExistsError(new)
     subprocess.run(["cp", "-cR", str(base), str(new)], check=True)
     report = {"base_pack": str(base), "heroes": {}, "rooms_written": 0, "rooms_skipped_frames_json": [],
-              "frozen": [], "freeze_skipped_warped": [], "graded_rooms": 0}
+              "frozen": [], "freeze_skipped_warped": [], "matted": [], "graded_rooms": 0}
     # 1. heroes
     hero_resources = [sprite_test.settings(cfg)["characters"][c]["resource"]
                       for c in hero_walks.settings(cfg).get("characters", [])]
@@ -59,6 +95,7 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
              "frames": {}}, indent=2) + "\n")
         report["heroes"][res] = n
     # 2. props and room animations
+    from .stages import extract, prepare
     props_root = cfg.work / "props"
     for room_dir in sorted(props_root.glob("scene_*/room_*")):
         target = new / "sprites" / room_dir.parent.name / room_dir.name
@@ -69,6 +106,58 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
         for f in frames:
             _put(f, target / f.name)
         report["rooms_written"] += bool(frames)
+        try:
+            scene, room = int(room_dir.parent.name.split("_")[1]), int(room_dir.name.split("_")[1])
+        except (IndexError, ValueError):
+            continue
+        plate_path = prepare.out_root(cfg) / room_dir.parent.name / "plate.png"
+        sprite_dir = extract.scene_dir(cfg, "room-sprites", scene) / room_dir.name
+        objects = json.loads((extract.scene_dir(cfg, "rooms", scene) / "metadata.json").read_text()) \
+            if (extract.scene_dir(cfg, "rooms", scene) / "metadata.json").is_file() else {}
+        obj = next((o for o in objects.get("objects") or [] if o.get("sprite_type") == "active_bg_shape"
+                    and o.get("image_index") == room and int(o.get("scale_val") or 256) == 256), None)
+        native_frames = json.loads((sprite_dir / "metadata.json").read_text()).get("frames") or [] \
+            if (sprite_dir / "metadata.json").is_file() else []
+        if obj is None or not plate_path.is_file() or not native_frames:
+            continue
+        plate = np.asarray(Image.open(plate_path).convert("RGB"), dtype=np.int32)
+        plate_h, plate_w = plate.shape[:2]
+        pos = obj.get("position") or {}
+        fractions = []
+        matted_frames = []
+        bad_box = False
+        for i, meta in enumerate(native_frames):
+            try:
+                w, h = int(meta.get("width", 0)), int(meta.get("height", 0))
+                x = int(pos.get("x", 0)) + int(meta.get("offset_x", 0))
+                y = int(pos.get("y", 0)) + int(meta.get("offset_y", 0))
+            except (TypeError, ValueError):
+                bad_box = True
+                break
+            if w <= 0 or h <= 0 or x < 0 or y < 0 or x + w > plate_w or y + h > plate_h:
+                bad_box = True
+                break
+            frame_path = sprite_dir / (meta.get("file") or f"frame_{i:03d}.png")
+            if not frame_path.is_file():
+                continue
+            native = np.asarray(Image.open(frame_path).convert("RGBA"))
+            fractions.append(background_fraction(native, plate[y:y + h, x:x + w]))
+            matted_frames.append((i, x, y, w, h, native))
+        if bad_box or not fractions or sum(fractions) / len(fractions) < 0.2:
+            continue
+        for i, x, y, w, h, native in matted_frames:
+            frame2x = np.asarray(Image.open(target / f"frame_{i:03d}@2x.png"))
+            matted = matte_to_plate(frame2x, native, plate[y:y + h, x:x + w])
+            dst = target / f"frame_{i:03d}@2x.png"
+            dst.unlink(missing_ok=True)          # may be an APFS clone shared with the base pack
+            Image.fromarray(matted, "RGBA").save(dst)
+        # without a sidecar the engine clips the frame to the native (box) mask; "own" makes the matte count
+        rel = f"{room_dir.parent.name}/{room_dir.name}"
+        (target / "frames.json").write_text(json.dumps(
+            {"version": 1, "resource": rel, "defaults": {"origin": [0, 0], "alpha": "own", "graded": False},
+             "frames": {}}, indent=2) + "\n")
+        report["matted"].append(
+            f"{room_dir.parent.name}/{room_dir.name} {round(sum(fractions) / len(fractions), 3)}")
     # 2b. hero cAnims (stage hero-poses): re-matted, so they carry their own alpha
     report["hero_canims"] = []
     for c_dir in sorted(hero_poses.canim_out_root(cfg).glob("scene_*/canim_*")):

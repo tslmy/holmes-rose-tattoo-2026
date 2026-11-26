@@ -1,0 +1,46 @@
+# Delegated 2026-11-25 (iteration 13, LMY-105 and LMY-96). Spec and acceptance test by Opus; implementation by OpenCode.
+files = ["tools/remaster/sprite_pack.py", "tools/remaster/stages/props.py"]
+test = "python -m unittest tests.test_remaster_it13_mattes tests.test_remaster_props"
+timeout_s = 2400
+prompt = """
+Two small changes. Read tools/tests/test_remaster_it13_mattes.py first: it defines the names and behaviour. Do not
+edit any test. Python 3.11+, numpy and Pillow only. Keep the code plain, type-hinted and short.
+
+PART A, tools/remaster/sprite_pack.py. Phase 3 redraws of room animations (work/props/scene_NNN/room_NNN/) are
+opaque boxes: the 1996 frame was mostly a copy of the background with a figure in it, and the redraw paints its own
+background over the whole box, which shows as a rectangle over the redrawn room (LMY-105, room 14's patient).
+
+1. Add `background_fraction(native: np.ndarray, plate_under: np.ndarray, tolerance: int = 8) -> float`: native is
+   a 1x RGBA uint8 frame (h, w, 4), plate_under the plate's RGB pixels under it (h, w, 3). Use
+   `remaster.stages.assemble._frame_masks(native[..., :3], plate_under, native[..., 3], tolerance, 24)` and return
+   same.sum() / (alpha > 0).sum(), or 0.0 when no pixel is opaque.
+2. Add `matte_to_plate(frame2x: np.ndarray, native: np.ndarray, plate_under: np.ndarray, tolerance: int = 8,
+   grow: int = 2) -> np.ndarray`: keep = (native alpha > 0) & ~same (same from _frame_masks as above; tint and
+   shift pixels are kept); keep = assemble._open3(keep); upscale keep NEAREST to the 2x size (frame2x is exactly
+   twice native's height and width); dilate it by `grow` pixels with a square kernel (PIL MaxFilter(2*grow+1));
+   return a copy of frame2x whose alpha is min(frame2x alpha, 255 where keep else 0). RGB is unchanged.
+3. In build(), step 2 (props and room animations), after copying a room folder's frames, matte them when the room
+   object qualifies. Load cfg paths the way the stages do: plate =
+   `remaster.stages.prepare.out_root(cfg) / scene_dir_name / "plate.png"` (RGB, logic size), native frames and
+   their metadata from `remaster.stages.extract.scene_dir(cfg, "room-sprites", scene) / room_dir.name`
+   (metadata.json has "frames": [{"file", "width", "height", "offset_x", "offset_y"}, ...]; file defaults to
+   frame_{i:03d}.png), and the object from `extract.scene_dir(cfg, "rooms", scene) / "metadata.json"` "objects":
+   the first object with sprite_type "active_bg_shape" whose image_index equals the room number and whose
+   scale_val is 256 (0 or missing means 256). Skip (leave the frames as copied) when there is no such object, the
+   plate or metadata is missing, a frame's box (position + offset, native size) leaves the plate, or the mean
+   background_fraction over the frames is below 0.2. Otherwise rewrite each copied frame_iii@2x.png with
+   matte_to_plate (native frame i, plate crop under its box). Unlink the destination before writing (it may be an
+   APFS clone). Count matted folders in report["matted"] (a list of "scene_NNN/room_NNN" with the fraction rounded
+   to 3 decimals). Mention the step in the module docstring.
+
+PART B, tools/remaster/stages/props.py. A per-object prompt note (LMY-96: room 15's covered body is redrawn as a
+flat white shape).
+
+1. settings() also returns "descriptions": dict(ps.get("descriptions", {})) (object name -> note).
+2. Add `prop_prompts(ps: dict, name: str) -> tuple[str, str]`: (PROP_PROMPT, PROP_CHAIN_PROMPT), each with
+   " " + note appended when ps.get("descriptions", {}) has a non-empty note for name.
+3. run_job uses prop_prompts(ps, obj name) for the first-frame and chained prompts instead of the constants.
+4. plan(): the job fingerprint must stay exactly as it is now for objects without a note (do not add arguments to
+   the existing common.fingerprint call for them); for an object with a note, append the note as one more
+   argument to that call.
+"""
