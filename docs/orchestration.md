@@ -56,11 +56,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - Check it14's cleaned rooms as you reach them.
    - Write an eighth-pass section with findings in `docs/playtest-story.md`
      and file the findings in Linear.
-   — status: in progress. Pass 8 done (docs commit "eighth pass"): Illuminate
-   reached; findings F18-F23 (LMY-102, LMY-103, comments on LMY-100 and
-   LMY-89). Holmes's half not started. Pass 9 (next run) plays it from the pass 8
-   hand-over in `docs/playtest-story.md`, within the remaining time box, then
-   sets this item to done.
+   — status: done (time box closed after pass 9, 2026-11-25; docs commit
+   "ninth pass"). Mycroft's flat unlocked by play (`p9_flat.000`). New: LMY-104
+   (room 8 exit with the pack), LMY-105 (room 14 rectangle). Not played:
+   Mycroft's flat, Lord Lawton's, room 46: LEFTOVER, taken up in item 6.
 2. **Phase 2 iteration 13: room fixes from play-tests** (2 days; needs disk
    ≥15 GB and the image server):
    - room 81: keep the police sign and take the card panel out of the plate
@@ -68,13 +67,15 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - room 7: dim ruin, candles and lamps out, period portraits (LMY-99);
    - room 8: chandelier and table kept, chain straight (LMY-100);
    - room 15: white sheet (LMY-96);
+   - room 14: the traction bed drawn as a rectangle (LMY-105);
    - any new background findings from item 1.
    Build pack it15 plus its sprite pack, then run the smoke and occlusion
    checks. — status: todo
 3. **Engine fixes** (1.5 days):
    - TTF hover names (LMY-101);
    - room 46 camera occlusion (LMY-89);
-   - engine findings from item 1;
+   - engine findings from item 1 (LMY-102, LMY-103, and LMY-104: room 8's
+     exit; sweep all exits with and without the pack);
    - the open Phase 4 items in Linear, by priority.
    Freeze a new binary and run smoke. — status: todo
 4. **Phase 3 close-out: sprites** (3 days):

@@ -367,6 +367,55 @@ held), `p8_2017` (beam down). Next: leave the Club, then find the St Bart's
 receipt (flag 315) or the ward topic (1457) to open Mycroft's flat. Decode the
 files before clicking. Then Lord Lawton's, room 46, room 15.
 
+## Ninth pass: out of the Club, the matron, Mycroft's flat unlocked (pack it14)
+
+Pack `generated/playable-overrides-2x-sprites-it14`, engine
+`scummvm-phase4-haze2-downup-invmenu`, `--text`. Started from `p8_lit.000`. No
+save flag was edited. One step used `--no-pack`: leaving the Club (see F24).
+Evidence in `work/playtest/story-7/keep/`, saves in
+`work/playtest/story-saves/p9_*.000` (neither committed).
+
+**Played, all through the game's own gates:** Club to the map to St Bart's as
+Holmes, then:
+
+1. Matron, "see my brother" (313) and "guided by prejudice" (1440); Watson,
+   "dessicated old bat" (1111); matron, "visit the Coroner" (1112).
+2. **Look** at the balcony patients (293), then **Examine** the gurney patient
+   (306); matron, "pestiferous hall" (307).
+3. Watson, "epidemic" (1439). **Present** the permission slip to the matron
+   (1108); matron, "civil manner" (1109); Watson, "gruesome method" (292).
+4. Gurney patient, "if I pushed your gurney" (329), then **Move** him. The
+   matron leaves and Holmes ends up in the morgue (311, 1113).
+5. McCabe's two topics (he refuses the passage). Back to the hall, matron,
+   "we are going inside" (1114), then **Enter** the ward arch.
+6. Ward: Mycroft, "keeping well" (1449) and "what do you have for me" (1457);
+   Watson, "home is where the heart is". **Flag 10: Mycroft's flat is on the
+   map.** Save `p9_flat.000`.
+
+**Not reached:** Mycroft's flat itself, Lord Lawton's, room 46.
+
+| # | Room / story point | What is wrong | Sev | Evidence | Linear |
+|---|---|---|---|---|---|
+| F24 | Room 8, left exit | With the pack, some clicks walk Holmes off screen without changing room; without it they leave. `click 25 380` from scroll 0 works with the pack | high (engine) | repro in LMY-104 | LMY-104 |
+| F25 | Room 14, traction bed | Object `Whit14a2` is drawn as an opaque rectangle with a mismatched background (seen with Mycroft's talk menu open); clean without the pack | high | `ward_traction_*.png` | LMY-105 |
+| (known) | Room 15 | The white sheet is a flat hard-edged slab | high | `morgue15_pack.png` | LMY-96 |
+
+Counts, new this pass: high 2.
+
+Scripting lessons:
+
+- An exit only triggers if the room x (screen x + scroll) is inside the exit
+  rect and no object is under the pointer.
+- `s.sh` advance clicks at (330,30) land on the St Bart's balcony; set
+  `ADVPT="330 12"`.
+- A failed save leaves the input save in the slot, so check the flags after
+  copying it.
+- Many gates are not talk topics (Look, Examine, Present, Move). When no talk
+  file sets a flag, search the rooms' `metadata.json` for `look_flag` and
+  `uses`.
+- The St Bart's map icon appears with the map scrolled right and up, at about
+  (190,308).
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
