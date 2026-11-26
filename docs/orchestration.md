@@ -115,7 +115,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
 6. **Phase 6: validation and release** (1.5 days):
    - a natural-entry play-test continuation as far as the time box allows
      (**early part taken by side session `playtest-10`**, 2026-11-26: Mycroft's flat,
-     Lord Lawton's, room 46 on it16; the driver re-checks the final packs later);
+     Lord Lawton's, room 46 on it16; the driver re-checks the final packs later). Pass 10 done:
+     LMY-120, LMY-121; stopped at the doorman of Mycroft's flat; Lord Lawton's and room 46 not played;
    - `docs/reproducing.md` reduced to a handful of commands (**taken by side
      session `repro-doc`**, 2026-11-26; refresh the pack and engine names at release);
      **done** 2026-11-26: gaps LMY-114 to LMY-118, bug LMY-119 (near-black coat3/opium sprites in it16),

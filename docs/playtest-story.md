@@ -416,6 +416,54 @@ Scripting lessons:
 - The St Bart's map icon appears with the map scrolled right and up, at about
   (190,308).
 
+## Tenth pass: St Bart's to the Dorchester Arms; the hero walk frames (pack it16)
+
+Pack `generated/playable-overrides-2x-sprites-it16`, engine
+`scummvm-phase4-menubg`, `--text`. Started from `p9_flat.000` (St Bart's ward).
+No save flag was edited. Evidence in `work/playtest/story-7/keep/`, saves
+`work/playtest/story-saves/p10_*.000` (neither committed).
+
+**Played, all through the game's own gates:**
+
+1. Ward: **Open** the right-hand door; after the animation and talk, Holmes is
+   in the hall (scene 13, `p10_hall`).
+2. Hall "To the City"; the map has Baker Street, Mycroft's flat, the Club, the
+   Yard and St Bart's.
+3. Mycroft's flat is scene 10, the Dorchester Arms street (`p10_arms`).
+4. Doorman Colleran: "What is your name" (1204, `p10_c1`), "I can be trusted
+   upstairs" (1205, `p10_c2`). Talk to the man by the cab (328, `p10_c3`).
+
+**Not reached:** inside Mycroft's flat (bookcase, Bible, desk), Lord Lawton's,
+room 46, Pratt's loft, the Billiard Academy, Neville's Baths, St James Park.
+The pass went to tracing the walk frames after the user spotted Watson in a
+walking pose while standing.
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-7/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F26 | Any room, both heroes | Walk redraws ignore the 1996 pose: walking away shows their faces (`SVGAWALK`/`WATSON` frames 0-11, Holmes also 12-23); stop runs 60-73 front-on; after any walk the legs stay mid-stride (74-94). In every pack since p3c1 | urgent | `walk_away_pack_vs_orig.png`, `watson_idle_pack_vs_orig.png`, `watson_walkset_stop_sheet.png`, `holmes_walk_stops.png`, `watson_walk_loops.png` | LMY-120 |
+| F27 | Room 14, ward door | Two modern wall switch plates and a lever handle that the original does not have | medium | `ward_door_pack_vs_orig.png` | LMY-121 |
+
+Counts, new this pass: urgent 1, medium 1.
+
+Re-checked: the room 14 traction bed is now drawn correctly (LMY-105). Rooms 7,
+8, 46 and LMY-103 were not visited. The Dorchester Arms redraw keeps the sign;
+it is a warmer evening than the 1996 grey night (not filed). Seen again: low-res
+nurse and balcony figures (F3), the modern map (LMY-82).
+
+Why earlier passes missed F26: dumps were taken at rest in crowded rooms and
+compared for backgrounds. From now on compare hero pose against `--no-pack`
+after a walk.
+
+Hand-over for the next pass: load `p10_c3.000`. Watson (screen about (118,330))
+"something particular about that driver" (sets 331), then Watson "learned
+anything" (1228). Colleran "my brother was injured" needs 1207 and 1228; 1207
+comes from "Could we go in now" (`coll10b.TLK` #5), which needs 1203. No talk
+file sets 1203, so look for a Look/Examine gate (rooms' object `look_flag` or
+`uses`). `TALL10A.TLK` #1 (Constable Tallboy) follows 1208. Then the flat,
+Lord Lawton's, room 46. Local helpers: `work/playtest/story-7/s.sh SAVE STEPS`
+(steps as in `story-6/mk.py`), `t.sh` (one talk topic and save), `who.py FLAG`
+(talk files that set a flag), `obj.py`.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
