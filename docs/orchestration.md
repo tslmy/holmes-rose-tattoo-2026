@@ -132,5 +132,13 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      open Needs-approval issues.
    — status: todo
 
+Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
+- `bg-leftovers`: Phase 2 leftovers LMY-109, LMY-103, LMY-121, LMY-113, LMY-107.
+  It builds background pack it17 and updates "Current packs". Item 4 must build
+  its final sprite pack on the newest background pack named there.
+- `repro-pin`: reproducibility gaps LMY-114, LMY-116, LMY-117. New scripts go
+  under `tools/`; edits to `remaster.toml` stay small and are committed at once.
+- `playtest-11`: play-test pass 11 (LMY-106) from `p10_c3.000`.
+
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
 issues (LMY-20, 42-48, 54, 71, 92), and free disk when it is under the floor.
