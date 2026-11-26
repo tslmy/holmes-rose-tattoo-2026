@@ -61,6 +61,12 @@ def thresholds(cfg: Config) -> dict:
             "smooth": cfg.threshold("warp_smoothness", 2.0)}
 
 
+def identity_forced(cfg: Config, scene: int, level: str) -> bool:
+    """A restore room ships the identity warp when its table says so (no measured warp to ship)."""
+    return bool(redraw_bg.variant(cfg, level).get("restore")
+                and (redraw_bg.restore_spec(cfg, scene) or {}).get("identity_warp"))
+
+
 def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
     specs = []
     for spec in redraw_bg.plan(cfg, args):
@@ -320,13 +326,13 @@ def estimate(cfg: Config, scene: int, level: str, redraw_path: Path, out: Path) 
     else:
         fitted = warpmod.GridWarp.identity(W, H, scale, limits["spacing"])
         fitted.meta["note"] = "too few matches; identity"
-    measured = fitted.jacobian_stats()
-    measured["roundtrip_px"] = fitted.roundtrip_error()
+    # an identity room is judged on the warp it ships, not on the discarded fit
+    judged = warpmod.GridWarp.identity(W, H, scale, limits["spacing"]) if identity_forced(cfg, scene, level) else fitted
+    measured = judged.jacobian_stats()
+    measured["roundtrip_px"] = judged.roundtrip_error()
     base = redraw_bg.base_level(cfg, level)
-    if base == "L2":
-        shipped = fitted
-    else:
-        shipped = warpmod.GridWarp.identity(W, H, scale, limits["spacing"])
+    shipped = (fitted if base == "L2" and not identity_forced(cfg, scene, level)
+               else warpmod.GridWarp.identity(W, H, scale, limits["spacing"]))
     checks = {
         "invertible": measured["min_det"] > 0.05,
         "stretch_ok": measured["max_stretch"] <= limits["max_stretch"],

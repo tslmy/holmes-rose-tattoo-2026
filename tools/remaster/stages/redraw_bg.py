@@ -88,6 +88,7 @@ def variant(cfg: Config, name: str) -> dict:
             "mask_people": bool(table_name.get("mask_people", False)),
             "remove_people": bool(table_name.get("remove_people", False)),
             "repair": bool(table_name.get("repair", False)),
+            "restore": bool(table_name.get("restore", False)),
             "backends": (list(table_name["backends"]) if "backends" in table_name else None) if named else None,
             "controls": [list(c) for c in table_name.get("controls") or []] if named else None}
 
@@ -138,6 +139,11 @@ def repair_from(cfg: Config, scene: int) -> str | None:
     return str(value) if value else None
 
 
+def restore_spec(cfg: Config, scene: int) -> dict | None:
+    """[bakeoff.restore.<scene>]: the boxes to edit in a source redraw, plus prompt/feather/paste/shade."""
+    return (bakeoff(cfg).get("restore") or {}).get(str(scene))
+
+
 def repair_source(cfg: Config, scene: int, backend: str) -> str | None:
     """The non-repair level whose redraw is the best near-miss to repair, or None.
 
@@ -158,7 +164,7 @@ def repair_source(cfg: Config, scene: int, backend: str) -> str | None:
     rejected = rejected_levels(cfg, scene, backend)
     best: tuple[int, float, str] | None = None
     for level in levels(cfg):
-        if variant(cfg, level)["repair"] or level in rejected:
+        if variant(cfg, level)["repair"] or variant(cfg, level)["restore"] or level in rejected:
             continue
         path = qa.job_dir(cfg, scene, backend, level) / "qa.json"
         if not path.is_file():
@@ -193,6 +199,8 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
                 var = variant(cfg, level)
                 if var["backends"] is not None and backend not in var["backends"]:
                     continue  # the variant names the backends it runs on; this one is not one of them
+                if var["restore"] and restore_spec(cfg, scene) is None:
+                    continue  # the room has no table to restore
                 extra_parts: list[str] = []
                 extra_after: list[str] = []
                 if var["repair"]:
@@ -211,6 +219,13 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
                             extra_parts.append("")
                         extra_after.append(f"qa:{key(scene, backend, other)}")
                     extra_parts += [repair_from(cfg, scene) or "", *sorted(rejected_levels(cfg, scene, backend))]
+                elif var["restore"]:
+                    # The restore job edits the source redraw's pixels, so it must re-run when they change.
+                    spec = restore_spec(cfg, scene)
+                    extra_parts.append(spec)
+                    extra_parts.append(common.read_stamp(
+                        job_dir(cfg, scene, backend, spec["source"])).get("fingerprint"))
+                    extra_after.append(f"{NAME}:{key(scene, backend, spec['source'])}")
                 fp = common.fingerprint(brief_fp, prep_fp, bk, imagegen.level_prompt(var["level"]),
                                         var, var["extras"], var["seed"], room_note(cfg, scene),
                                         f"unavailable:{reason}" if reason else "available",
@@ -376,6 +391,10 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
         tmp = common.scratch_dir(cfg, f"redraw-{scene}-{backend}-{level}")
         return _run_repair(cfg, scene, backend, level, int(params.get("seed", 7)), size, source, tmp,
                            fingerprint)
+    if var["restore"]:
+        tmp = common.scratch_dir(cfg, f"redraw-{scene}-{backend}-{level}")
+        return _run_restore(cfg, scene, backend, level, int(params.get("seed", 7)), size, source, tmp,
+                            fingerprint)
     prompt = prompt_for(cfg, scene, level)
     masked_pixels = 0
     if var["mask_people"]:
@@ -575,3 +594,88 @@ def _run_repair(cfg: Config, scene: int, backend: str, level: str, seed: int,
     common.write_stamp(tmp, fingerprint, scene=scene, backend=backend, level=level)
     common.install_dir(tmp, target)
     return {k: record.get(k) for k in ("status", "reason", "seconds", "peak_memory_gb", "where", "output_size")}
+
+
+def _run_restore(cfg: Config, scene: int, backend: str, level: str, seed: int,
+                 size: tuple[int, int], source: Path, tmp: Path, fingerprint: str) -> dict:
+    """Restore variant: edit one box of a source redraw by hand, pasting the plate's pixels in
+    first and the edit back only around the box (and optionally shading the room's right side)."""
+    import numpy as np
+
+    spec = restore_spec(cfg, scene)
+    target = job_dir(cfg, scene, backend, level)
+    source_level = str(spec["source"])
+    src_redraw = job_dir(cfg, scene, backend, source_level) / "redraw.png"
+    cur_img = Image.open(src_redraw).convert("RGB")
+    cur_img.save(tmp / "redraw_raw.png")
+    width, height = cur_img.size
+    cur = np.asarray(cur_img, np.float32)
+    plate_img = Image.open(source).convert("RGB")
+    if plate_img.size != (width, height):
+        plate_img = plate_img.resize((width, height), Image.LANCZOS)
+    plate = np.asarray(plate_img, np.float32)
+    with Image.open(prepare.out_root(cfg) / f"scene_{scene:03d}" / "plate_dedither.png") as orig:
+        original_width = orig.width
+    scale = width / original_width
+    boxes = [[v * scale for v in box] for box in spec["boxes"]]
+    feather = int(spec.get("feather", 10))
+    alpha = cleanup_alpha(boxes, (width, height), grow=0.0, feather=max(feather, 1))[:, :, None]
+    if spec.get("paste", True):
+        input_arr = cur * (1 - alpha) + plate * alpha
+    else:
+        input_arr = cur
+    Image.fromarray(input_arr.round().astype(np.uint8)).save(tmp / "restore_input.png")
+    edits = [imagegen.generate(cfg, backend, prompt=spec["prompt"], images=[tmp / "restore_input.png"],
+                               size=size, seed=seed, out=tmp / "edit.png", level=level,
+                               settings=request_settings(cfg, imagegen.backend(cfg, backend), level),
+                               log_dir=tmp)]
+    edit_img = Image.open(tmp / "edit.png").convert("RGB")
+    if edit_img.size != (width, height):
+        edit_img = edit_img.resize((width, height), Image.LANCZOS)
+    edit = np.asarray(edit_img, np.float32)
+    result = cur * (1 - alpha) + edit * alpha
+    if spec.get("shade"):
+        result = shade_to_plate(result, plate, original_width, spec["shade"])
+    Image.fromarray(np.clip(result, 0, 255).round().astype(np.uint8)).save(tmp / "redraw.png")
+    record = {"scene": scene, "backend": backend, "level": level, "status": "ok", "source": source_level,
+              "prompt": spec["prompt"], "boxes": spec["boxes"], "edits": edits}
+    common.write_json(tmp / "record.json", record)
+    common.write_stamp(tmp, fingerprint, scene=scene, backend=backend, level=level)
+    common.install_dir(tmp, target)
+    return {k: record.get(k) for k in ("status", "reason", "seconds", "peak_memory_gb", "where", "output_size")}
+
+
+def shade_to_plate(picture, plate, original_width, shade):
+    '''Darken the picture right of shade["x0"] (original px, ramping in over shade["ramp"]) to the plate's local
+    brightness, leaving bright pink sky alone. picture, plate: uint8 RGB arrays of the same size.'''
+    import cv2
+    import numpy as np
+    H, W = picture.shape[:2]
+    cur, pl = picture.astype(np.float32), plate.astype(np.float32)
+    lum = lambda a: a @ np.array([0.299, 0.587, 0.114], np.float32)
+
+    def sky(a):
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        m = ((lum(a) > 140) & (r - g > 12) & (b - g > 0)).astype(np.uint8)
+        m[int(H * 0.55):] = 0
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.0002 * W * H]
+        return np.isin(lab, keep).astype(np.float32)
+
+    def blur(a, s):
+        return cv2.GaussianBlur(a, (0, 0), s)
+
+    def local_lum(a, s):
+        ground = 1 - sky(a)
+        return blur(lum(a) * ground, s) / np.maximum(blur(ground, s), 1e-3)
+
+    sigma = 28 * W / 1632
+    lc, lp = local_lum(cur, sigma), local_lum(pl, sigma)
+    gain = blur(np.clip(lp / np.maximum(lc, 1), float(shade.get("min_gain", 0.12)), 1.0).astype(np.float32),
+                sigma * 0.4)
+    scale = W / original_width
+    ramp = np.clip((np.arange(W, dtype=np.float32) - float(shade["x0"]) * scale)
+                   / max(float(shade.get("ramp", 100)) * scale, 1.0), 0, 1)[None, :]
+    weight = ramp * (1 - blur(sky(cur), 1.0))
+    out = cur * (1 - weight[..., None] * (1 - gain[..., None]))
+    return np.clip(out, 0, 255).round().astype(np.uint8)

@@ -1,0 +1,79 @@
+# Delegated 2026-11-26 (iteration 13, LMY-100 and LMY-111). Spec and acceptance test by Sonnet.
+files = ["tools/remaster/stages/redraw_bg.py", "tools/remaster/stages/geometry.py"]
+test = "python -m unittest tests.test_remaster_restore tests.test_remaster_repair tests.test_remaster_repair_source"
+timeout_s = 2400
+prompt = """
+Add a `restore` variant. Read tools/tests/test_remaster_restore.py first: it defines names and behaviour. Do not
+edit any test. numpy, OpenCV and Pillow only. Keep the code plain, type-hinted and short.
+
+tools/remaster/stages/redraw_bg.py:
+1. variant() also returns "restore": bool(table_name.get("restore", False)).
+2. Add `restore_spec(cfg, scene) -> dict | None`: (bakeoff(cfg).get("restore") or {}).get(str(scene)).
+3. plan(): for a variant with restore True, skip rooms whose restore_spec is None. For the others the job's
+   `after` also gets f"{NAME}:{key(scene, backend, spec['source'])}", and the fingerprint gets two extra parts:
+   the spec dict and the source redraw's stamp fingerprint
+   (common.read_stamp(job_dir(cfg, scene, backend, spec["source"])).get("fingerprint")).
+   Variants without restore must keep exactly their present fingerprint arguments.
+4. In the repair branch of plan() and in repair_source(), skip restore variants wherever repair variants are
+   skipped.
+5. run_job(): if var["restore"], return _run_restore(cfg, scene, backend, level, int(params.get("seed", 7)),
+   size, source, tmp, fingerprint), like the repair branch.
+6. _run_restore: spec = restore_spec(cfg, scene). `cur` = RGB of the source redraw
+   job_dir(cfg, scene, backend, spec["source"]) / "redraw.png"; save it as tmp/"redraw_raw.png". Its size (W, H)
+   is the picture size. `plate` = RGB of `source` (the resized input) resized to (W, H) with LANCZOS if needed.
+   Boxes spec["boxes"] are [x, y, w, h] in ORIGINAL plate pixels; the original size is the size of
+   prepare.out_root(cfg)/f"scene_{scene:03d}"/"plate_dedither.png"; scale them to picture pixels.
+   alpha = cleanup_alpha(boxes, (W, H), grow=0.0, feather=max(int(spec.get("feather", 10)), 1))[:, :, None]
+   (with feather=1 for 0). If spec.get("paste", True): edit input = cur*(1-alpha) + plate*alpha, else cur.
+   Save the input as tmp/"restore_input.png" and call imagegen.generate once with prompt=spec["prompt"],
+   images=[that file], size=size, seed=seed, out=tmp/"edit.png", level=level,
+   settings=request_settings(cfg, imagegen.backend(cfg, backend), level), log_dir=tmp. Resize the edit to (W, H)
+   if needed. result = cur*(1-alpha) + edit*alpha (rounded uint8). If spec.get("shade"):
+   result = shade_to_plate(result, plate, original_width, spec["shade"]). Save tmp/"redraw.png"; write record.json
+   {"scene", "backend", "level", "status": "ok", "source", "prompt", "boxes", "edits": [generate's return]},
+   write_stamp and install_dir exactly like _run_repair, and return the same dict of keys.
+   Catch nothing extra.
+7. Add this function verbatim (it is tested code; adjust only style):
+
+def shade_to_plate(picture, plate, original_width, shade):
+    '''Darken the picture right of shade["x0"] (original px, ramping in over shade["ramp"]) to the plate's local
+    brightness, leaving bright pink sky alone. picture, plate: uint8 RGB arrays of the same size.'''
+    import cv2
+    import numpy as np
+    H, W = picture.shape[:2]
+    cur, pl = picture.astype(np.float32), plate.astype(np.float32)
+    lum = lambda a: a @ np.array([0.299, 0.587, 0.114], np.float32)
+
+    def sky(a):
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        m = ((lum(a) > 140) & (r - g > 12) & (b - g > 0)).astype(np.uint8)
+        m[int(H * 0.55):] = 0
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+        keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.0002 * W * H]
+        return np.isin(lab, keep).astype(np.float32)
+
+    def blur(a, s):
+        return cv2.GaussianBlur(a, (0, 0), s)
+
+    def local_lum(a, s):
+        ground = 1 - sky(a)
+        return blur(lum(a) * ground, s) / np.maximum(blur(ground, s), 1e-3)
+
+    sigma = 28 * W / 1632
+    lc, lp = local_lum(cur, sigma), local_lum(pl, sigma)
+    gain = blur(np.clip(lp / np.maximum(lc, 1), float(shade.get("min_gain", 0.12)), 1.0).astype(np.float32),
+                sigma * 0.4)
+    scale = W / original_width
+    ramp = np.clip((np.arange(W, dtype=np.float32) - float(shade["x0"]) * scale)
+                   / max(float(shade.get("ramp", 100)) * scale, 1.0), 0, 1)[None, :]
+    weight = ramp * (1 - blur(sky(cur), 1.0))
+    out = cur * (1 - weight[..., None] * (1 - gain[..., None]))
+    return np.clip(out, 0, 255).round().astype(np.uint8)
+
+tools/remaster/stages/geometry.py:
+8. Add `identity_forced(cfg, scene: int, level: str) -> bool`: True when redraw_bg.variant(cfg, level)["restore"]
+   and (redraw_bg.restore_spec(cfg, scene) or {}).get("identity_warp") is true.
+9. In estimate(), when identity_forced(cfg, scene, level): shipped = warpmod.GridWarp.identity(W, H, scale,
+   limits["spacing"]), and measured = shipped.jacobian_stats() with measured["roundtrip_px"] =
+   shipped.roundtrip_error(), set BEFORE the checks dict, so warp_ok judges the shipped warp. Otherwise unchanged.
+"""
