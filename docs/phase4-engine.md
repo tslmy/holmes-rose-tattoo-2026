@@ -133,3 +133,18 @@ smoke on it15 80/80 (`work/engine/p4-tests/smoke-exitobj-it15.log`).
 - Room 46 occlusion (LMY-89): the camera's hood cloth is a hard 1996 dithered rectangle over Holmes. That is a
   pack-side fix (re-cut fallback or a redrawn prop), not an engine one.
 
+
+**Run 3 (2026-11-26).** Engine commit `7df22d24b`, binary `work/engine/p4-tests/frozen/scummvm-phase4-subtitles`;
+smoke on it15 80/80 (`work/engine/p4-tests/smoke-subtitles-it15.log`).
+
+- Room 46 (LMY-89) correction: the camera is not kept native. `Camera2` (46CAM) is re-cut and applied
+  (`work/assemble/backgrounds/scene_046/pick.json`). With Holmes behind it (y 377 against the camera's 402), the hood
+  and the tripod legs cover him correctly; a dump with him beside the camera, compared with one with him away, shows
+  the legs drawn over him. The dithered look is the redraw's own texture: img2img copied the cloth's 1996 dither
+  blotches. That is a background repair (LMY-111, needs image generation), not occlusion.
+- LMY-88 (text hidden with Voices On): ScummVM registers `subtitles` false, and Rose Tattoo hides the text window
+  when Voices are on and Text Windows off. Rose Tattoo now registers `subtitles` true by default, and a line whose
+  scene has no `SPEECHnn.LIB` shows its text window even with Text Windows off (`Sound::hasSpeechLibrary`).
+  Headless runs did not reproduce F10: room 46's entry talk shows text on the old and new binaries, with and without
+  the speech libraries (the dummy audio setup appears to leave text on). So the fix is checked for no regression,
+  not against the failing case. That case needs a windowed run with real audio and a fresh profile.
