@@ -1,0 +1,22 @@
+# LMY-98: hover name and item verb menu must read above the hi-res inventory icons.
+# Run with --save lantern_l8.000 --origsave --text --pack <absolute pack path>;
+# add --no-pack for the reference layering.
+waitidle 30000
+rclick 320 420
+waitframes 25
+verb Inventory
+waitframes 60
+move 320 440
+waitframes 20
+dump hover
+rclick 200 440
+waitframes 40
+move 205 445
+waitframes 20
+dump menu
+click 600 60
+waitframes 40
+click 600 60
+waitframes 60
+dump closed
+quit

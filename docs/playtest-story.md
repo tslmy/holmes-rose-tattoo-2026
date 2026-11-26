@@ -261,8 +261,8 @@ caught), `burn7`, `station5` (inside the Yard), `y_perm` (slip held), `lantern`
 (221B, lantern held), `lantern_h7` (Club hall), `lantern_l8` (lounge, lantern
 held).
 
-Hand-over for the next pass: load `lantern_l8.000` with the patched engine.
-Forbes must be distracted before the chain can be freed. The talk gates are in
+Hand-over for the next pass: load `lantern_l8.000` with the `-invmenu` engine
+(below). Forbes must be distracted before the chain can be freed. The talk gates are in
 `FORB07A/FORB08A.TLK` and `WATS07A/WATS08A.TLK` (decode with
 `tools/playtest_talk.py`): `WATS07A` #5 asks Watson to distract him and needs
 flag 106, from #4, which needs 101 from Forbes's hall topics `FORB07A` #1-#3.
@@ -282,6 +282,28 @@ Scripting lessons:
 - The lantern is on the inventory's second page (click the down arrow twice).
   Item verbs offered depend on the object first right-clicked.
 - Set flags are not shown anywhere, so check progress by reopening the talk menu.
+
+## F15 fixed (LMY-98): use the `-invmenu` engine
+
+Later play-tests use
+`work/engine/p4-tests/frozen/scummvm-phase4-haze2-downup-invmenu`
+(`--engine`; the tool's default is still the older haze2 build). It is fork
+branch `claude/sherlock-engine-phase4` at `a3d0d0386` plus
+`tools/playtest_scripts/engine-down-up.patch` (apply with
+`patch -p0 engines/sherlock/tattoo/tattoo_playtest.cpp`; not committed in the
+fork), built with `--disable-all-engines --enable-engine=sherlock
+--enable-freetype2 --disable-debug --enable-release`.
+
+- The hi-res icons were composited last. They are now skipped under the verb
+  menu and under bitmap-font hover names, and TTF text is drawn after them.
+- Also fixed: in scrolled rooms (room 8, scroll 349) the hi-res icons were drawn
+  off to the right of the inventory window, which kept its low-res icons.
+- Checked with `tools/playtest_scripts/inventory_layering.txt` on `lantern_l8`
+  (and a lantern verb menu on page 2) against `--no-pack`; smoke 80/80 with
+  it14. Pass `--pack` as an absolute path: the engine runs from the run folder,
+  so a relative path silently loads no pack.
+- Still open, older than this fix: with a TTF font the inventory shows no hover
+  name at all.
 
 ## Not covered (needs a second pass)
 
