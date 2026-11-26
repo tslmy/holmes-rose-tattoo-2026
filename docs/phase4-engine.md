@@ -118,3 +118,18 @@ scene-jump state; not followed up).
 Smoke, pack it15, all 80 scenes: 80/80 rendered (`work/engine/p4-tests/smoke-invclear-it15.log`). A first run
 of the intermediate binary gave 15 `sdl_blit_error`s while play-tests ran in parallel; all 15
 rendered on retry with both the previous and the new binary.
+
+**Run 2 (2026-11-26).** Engine commit `4a93855f8`, binary `work/engine/p4-tests/frozen/scummvm-phase4-exitobj`;
+smoke on it15 80/80 (`work/engine/p4-tests/smoke-exitobj-it15.log`).
+
+- LMY-102 play check: from `p8_free`, Inventory, scroll, right-click the chain, Dislodge. With pack it15 the
+  window and its icons go at once and "Dislodge Lounge with Chain" shows, as with `--no-pack`. Done.
+- LMY-104, room 46: the `--scene 46` failure was the entry talk (`Startroom`); click through it first. The map
+  exit is an object (`Realexit`, verb Exit), not a zone, so run 1's fix missed it: with the pack a click on the
+  stairs (190,450) stayed in the room on every binary. Now, when the warped point hits no object, the unwarped
+  point is taken for exit objects only (description "Exit" or an Exit use verb). Room 46 leaves to the map with
+  the pack. Spot checks (pack it15): room 51 (20,210) now leaves (old binary: no); room 6 (4,476) leaves on both;
+  room 6 (158,381) and room 51 (61,350) stay on both and also without the pack, so this matches the original.
+- Room 46 occlusion (LMY-89): the camera's hood cloth is a hard 1996 dithered rectangle over Holmes. That is a
+  pack-side fix (re-cut fallback or a redrawn prop), not an engine one.
+
