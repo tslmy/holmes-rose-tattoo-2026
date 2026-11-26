@@ -127,6 +127,17 @@ runs: `gate_before` and `gate_after` (the first re-cut), `gate13` (on p3c8 with 
 `gate_c10`/`c10b`/`c10c` (p3c10), `gate_c11`, `gate_c12`, `gate2_*` (rooms 7 and 22). The `lmy94_*` runs
 are kept whole: they are the reference renders for scoring it14.
 
+**Second prune (2026-11-26).** With `it16` current, these were deleted too (user-approved), with no new
+samples because each is written up where it was made:
+- `remaster-it13` (objects re-cut, `bakeoff-results.md` iteration 11) and `remaster-it14` (story-gated
+  objects painted out, iteration 12);
+- `remaster-it15` (iteration 13, run 1: room 7 dark, room 81 baseline, room 15 sheets);
+- `sprites-p3c12` (`phase3-sprites.md`, two-stage poses) and `sprites-it14`, `sprites-it15`;
+- the pack copies inside `work/occlusion/lmy94_it14` and `lmy94_p3c12`. Their `gate.json`, `gate.md` and
+  cut images stay.
+
+Kept: `remaster-it16`, `sprites-it16` (current) and `it9-haze`.
+
 ## August 2026: ChatGPT/Codex diffusion packs
 
 Made before November by the earlier ChatGPT/Codex effort, on A1111 (SDXL, a remote PC at
