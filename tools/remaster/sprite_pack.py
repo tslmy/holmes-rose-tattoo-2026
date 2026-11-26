@@ -72,6 +72,12 @@ def matte_to_plate(frame2x: np.ndarray, native: np.ndarray, plate_under: np.ndar
     return out
 
 
+def keep_original(cfg, res: str) -> set[int]:
+    """Frames of a hero resource whose redraw is wrong: [sprites.pack] keep_1996 = {res = [[first, last], ...]}."""
+    ranges = cfg.section("sprites").get("pack", {}).get("keep_1996", {}).get(res, [])
+    return {i for first, last in ranges for i in range(int(first), int(last) + 1)}
+
+
 def build(base: Path, new: Path, freeze: list[str]) -> dict:
     from . import freeze_objects, grades
     from .stages import hero_poses, hero_walks, sprite_test
@@ -91,12 +97,17 @@ def build(base: Path, new: Path, freeze: list[str]) -> dict:
         if not (hero_walks.out_root(cfg) / res).is_dir():
             continue   # a pose resource whose redraw has not passed its gates keeps the base frames
         n = 0
+        original = keep_original(cfg, res)
         for f in sorted((hero_walks.out_root(cfg) / res).glob("frame_*@2x.png")):
+            if int(f.name[len("frame_"):-len("@2x.png")]) in original:
+                continue   # the base pack's upscaled 1996 frame stays (LMY-120)
             _put(f, new / "sprites" / res / f.name)
             n += 1
         (new / "sprites" / res / "frames.json").write_text(json.dumps(
             {"version": 1, "resource": res, "defaults": {"origin": [0, 0], "alpha": "own", "graded": True},
-             "frames": {}}, indent=2) + "\n")
+             "frames": {str(i): {"alpha": "native", "graded": False} for i in sorted(original)}}, indent=2) + "\n")
+        if original:
+            report.setdefault("kept_1996", {})[res] = len(original)
         report["heroes"][res] = n
     # 2. props and room animations
     from .stages import extract, prepare

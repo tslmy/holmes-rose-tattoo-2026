@@ -1,0 +1,16 @@
+# 2026-11-26 (Phase 3, LMY-83): per-frame stage-2 seed overrides for single bad frames. Spec by the driver.
+files = ["tools/remaster/stages/hero_poses.py", "tools/tests/test_remaster_heroposes.py"]
+test = "python -m unittest tests.test_remaster_heroposes"
+prompt = """
+Small change to tools/remaster/stages/hero_poses.py. Make only these edits.
+1. In settings() add: s.setdefault("frame_seeds", {})
+   It maps a resource NAME (e.g. "TUPRIGHT.VGS") to a table of frame index string -> seed, e.g.
+   {"TUPRIGHT.VGS": {"17": 11}}.
+2. In run_two_stage, in the stage-2 loop only, the call imagegen.generate(...) passes
+   seed=int(s["frame_seeds"].get(name, {}).get(str(i), seed)) instead of seed=seed.
+   Stage 1 (cache key and manifest) keeps using `seed` unchanged.
+3. In plan(), add s["frame_seeds"].get(job["name"]) to the common.fingerprint(...) arguments (before *sources).
+4. In the tests, add one test for the default controlnet-klein route, following the existing fakes: with
+   [sprites.hero_poses.frame_seeds] for the test resource name set to {"1": 99}, the recorded generate call for
+   frame 1 has seed 99 and the call for frame 0 has the default seed.
+"""

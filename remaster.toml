@@ -340,6 +340,11 @@ colour_pick_cycles = [[36, 47], [48, 59]]
 cycles = [[0, 11, true], [12, 23, true], [24, 35, true], [36, 47, true], [48, 59, true],
           [60, 66, false], [67, 73, false], [74, 80, false], [81, 87, false], [88, 94, false]]
 
+[sprites.pack]
+# LMY-120: these walk redraws ignore the 1996 pose (back views drawn front-on, stops left mid-stride), so the
+# pack keeps the upscaled 1996 frames for them.
+keep_1996 = { "svgawalk_vgs" = [[0, 23], [60, 94]], "watson_vgs" = [[0, 11], [60, 94]] }
+
 [sprites.hero_poses]
 # Phase 3, F3 / LMY-83: the heroes' talk/turn poses (20 frames each), drawn whenever a hero stands or talks.
 # Chained-anchor with the walk cast sheet; re-matted in the stage; gates: crawl, colour shift, halo.
@@ -355,6 +360,10 @@ max_colour_shift = 40   # the 1996 scarf is grey-brown; the walk redraws' scarf 
 # klein reference edit with the walk cast sheet for costume and face. The leg gate is record-only on this route.
 route = "controlnet-klein"
 # Stage-1 posture sentence per resource (the control image gives the exact pose; this gives facing and action).
+# Stage-2 seeds for single bad frames (2026-11-26): TUPRIGHT 17 turned to face front, TDOWNRG 13 halo,
+# TRIGHT 1 and 12 halo.
+frame_seeds = { "TUPRIGHT.VGS" = { "17" = 11 }, "TDOWNRG.VGS" = { "13" = 11 }, "TRIGHT.VGS" = { "1" = 11, "12" = 11 } }
+
 [sprites.hero_poses.poses]
 "TRIGHT.VGS" = "He stands still with his feet together in side profile, facing right. His hands are bare and empty, with no gloves and nothing held."
 "TDOWNRG.VGS" = "He stands still with his feet together, body turned three-quarters toward the camera, looking right. His hands are bare and empty, with no gloves and nothing held."

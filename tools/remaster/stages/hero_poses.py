@@ -74,6 +74,7 @@ def settings(cfg: Config) -> dict:
     s.setdefault("colour_pick", [])
     s.setdefault("descriptions", {})
     s.setdefault("poses", {})
+    s.setdefault("frame_seeds", {})   # name -> {"frame": seed}, stage 2 only (single bad frames)
     s.setdefault("controlnet_python", "~/.local/share/uv/tools/mflux/bin/python")
     s.setdefault("controlnet_model", "mflux-community/z-image-turbo-controlnet-union-2-1-mflux-q8")
     s.setdefault("controlnet_steps", 8)
@@ -164,7 +165,7 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
                                 s["leg_cut_default"], s["leg_feather"], s["poses"].get(job["name"]),
                                 s["controlnet_python"], s["controlnet_model"], s["controlnet_steps"],
                                 s["controlnet_strength"], s["canny_strength"], s["control_blur"],
-                                s["canny_low"], s["canny_high"], *sources, *CODE)
+                                s["canny_low"], s["canny_high"], s["frame_seeds"].get(job["name"]), *sources, *CODE)
         specs.append(JobSpec(NAME, f"{job['character']}/{job['res']}", job, fp,
                              after=[f"sprite-test:{job['character']}/{s['backend']}"],
                              tags=["image-backend-provisional"]))
@@ -366,7 +367,8 @@ def run_two_stage(cfg: Config, s: dict, spec: dict, character: str, name: str, r
         seed_alpha = np.asarray(Image.open(tmp / "frames" / f"{i:03d}_seed_alpha.png"))
         imagegen.generate(cfg, s["backend"], prompt=prompt2,
                           images=[cache / f"{i:03d}_pose.png", tmp / "cast.png"],
-                          size=size, seed=seed, out=tmp / "frames" / f"{i:03d}.png",
+                          size=size, seed=int(s["frame_seeds"].get(name, {}).get(str(i), seed)),
+                          out=tmp / "frames" / f"{i:03d}.png",
                           log_dir=tmp / "logs")
         redraw = Image.open(tmp / "frames" / f"{i:03d}.png").convert("RGB")
         if redraw.size != size:
