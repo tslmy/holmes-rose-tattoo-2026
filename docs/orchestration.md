@@ -110,8 +110,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    deferred; file a Linear issue. — status: **taken by a side session** (`item5-anim`, started
    2026-11-26 15:03, engine only). Driver runs: skip this item until the side session sets it done.
 6. **Phase 6: validation and release** (1.5 days):
-   - a natural-entry play-test continuation as far as the time box allows;
-   - `docs/reproducing.md` reduced to a handful of commands;
+   - a natural-entry play-test continuation as far as the time box allows
+     (**early part taken by side session `playtest-10`**, 2026-11-26: Mycroft's flat,
+     Lord Lawton's, room 46 on it16; the driver re-checks the final packs later);
+   - `docs/reproducing.md` reduced to a handful of commands (**taken by side
+     session `repro-doc`**, 2026-11-26; refresh the pack and engine names at release);
    - a final pack and binary named as the release;
    - Linear milestones updated;
    - a short final report in this file: what is done, what is left, and the
