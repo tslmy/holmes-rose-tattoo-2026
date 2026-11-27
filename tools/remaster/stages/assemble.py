@@ -121,7 +121,8 @@ def pick_room(cfg: Config, scene: int) -> dict:
             if not final.is_file():
                 continue
             change = bakeoff.change_from_original(cfg, scene, final)
-            if change is None or change < min_change:
+            # a by-eye pick may sit close to the original: a room that is dim in 1996 stays dim (LMY-47)
+            if change is None or (change < min_change and not by_eye):
                 continue
             candidates.append({"backend": backend, "level": level, "score": summary.get("score") or 0.0,
                                "change": change, "accepted": by_eye and not summary.get("pass")})
