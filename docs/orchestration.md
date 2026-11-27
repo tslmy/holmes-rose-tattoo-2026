@@ -49,6 +49,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   (`generated/playable-overrides-2x-remaster-it17`: it16 with the 11 rooms of
   `docs/bakeoff-results.md` iteration 14) plus the Phase 3 close-out sprites
   (same recipe and counts as p3f); smoke 80/80.
+  **Release pack:** `generated/playable-overrides-2x-sprites-r1`, an APFS clone of
+  it17 with `coat3_vgs` and `opium_vgs` replaced (LMY-119); smoke 80/80.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
   the play-test `dumpframes` command; smoke 80/80 on it16). For byte-identical
@@ -112,7 +114,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      before building the final sprite pack; do this before LMY-83/60/67.
    - **LMY-124 and LMY-127 (urgent, play-test pass 11): room objects and a revealed clue are invisible
      with it16** (rejected recuts; room 12 foolscap). Fix before building the final sprite pack.
-   — status: **in progress** (driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
+   — status: **blocked: disk** (13.4 GiB free, floor 15, 2026-11-26 ~21:15; only the optional NPC redraw and
+  closing LMY-60/LMY-120 are left, so if disk is still short before the final report, close both with the
+  upscaled baseline and set the item done). Earlier: driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
    after them). Done: LMY-120 (fallback), LMY-83 (only TWRIGHT and TWUPRIGH redrawn), LMY-67 (earlier),
    baseline layer for 801 unredrawn room folders; candidate `generated/playable-overrides-2x-sprites-p3f`
    (it16, so without the LMY-124/127 fixes): smoke 80/80, occlusion as before. Details:
@@ -148,7 +152,16 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - Linear milestones updated;
    - a short final report in this file: what is done, what is left, and the
      open Needs-approval issues.
-   — status: todo
+   — status: **in progress** (driver, 2026-11-26 evening; commit "release pack r1"). Done: LMY-119 fixed;
+   release pack r1 and engine `scummvm-phase5-smooth` (`dfc5a9a8f`, still the branch head) named in
+   `profiles/release/release.toml`; `picks.json` exported from r1, `release_picks.py check --work` 0
+   mismatches; smoke 80/80 (`work/lmy119/smoke-r1.log`); `docs/reproducing.md` updated.
+   **Hand-over:** (1) play-test on r1 (LMY-106: continue from the eleventh pass's hand-over in
+   `docs/playtest-story.md`: Lord Lawton's, room 46, Holmes's half), time-boxed to one run; also look at the
+   disguise/coat sprites if reached (not checked in game). (2) Retry item 4 if disk is 15 GB or more.
+   (3) Linear milestones, then the final report here, listing open Needs-approval issues (LMY-20, 42-48,
+   66, 71, 91, 92, 93, 128, 129 as of tonight; recheck).
+   Left over for the report: LMY-130, LMY-115, LMY-118, LMY-88, LMY-110.
 
 Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
 - `bg-leftovers`: Phase 2 leftovers LMY-109, LMY-103, LMY-121, LMY-113, LMY-107, plus play-test

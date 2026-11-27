@@ -3,7 +3,7 @@
 # the engine binaries in engines.json. Paths are relative to the repository root. Release refreshes this file.
 
 [pack]
-reference = "generated/playable-overrides-2x-sprites-it16"   # the current pack
+reference = "generated/playable-overrides-2x-sprites-r1"   # the release pack
 background_dir = "work/assemble/backgrounds"
 sprite_dir = "enhanced/sprites-temporal"
 map = "work/map/it8-s47/frame_000@2x.png"                    # tools/redraw_rosetattoo_map.py --seed 47

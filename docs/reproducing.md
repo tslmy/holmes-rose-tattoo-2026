@@ -11,7 +11,7 @@ Checked 2026-11-26. The release's names and choices are tracked in
 | `briefs.json` | the vision LLM's scene paragraph and per-object query/writing/clue flags |
 | `engines.json` | which engine commit and flags made which frozen binary |
 
-Current pack: `generated/playable-overrides-2x-sprites-it16`. Current engine:
+Current pack: `generated/playable-overrides-2x-sprites-r1`. Current engine:
 `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (fork commit `dfc5a9a8f`).
 
 What has been checked (2026-11-26):
@@ -134,18 +134,20 @@ Not yet `remaster` stages (LMY-115). Run in `zsh`. Together these make the three
 the pack needs from outside the pipeline.
 
 Shared sprites (cursors, walk sheets, items, map). Which resources get which palette
-reproduces what the current pack was built from; some sets get none and come out black
-(LMY-119).
+reproduces what the current pack was built from. `COAT3` takes room 1's palette and `OPIUM`
+room 53's (LMY-119); the dart, hand, interface, journal, paper and loading sets get none and
+come out black, but no engine code reads their overrides.
 
 ```zsh
 ex() { uv run python tools/extract_rosetattoo_sprites.py --data-dir scummvm --output-dir extracted/sprites "$@"; }
 ex --palette-resource MAP.PAL --resources MAP.VGS MAPICONS.VGS
-ex --palette-scene 1 --resources {RMOUSE,OMOUSE,SVGAWALK,WATSON,NOHAT,COATWALK,MYCROFT,TOBY,TUX,WIGGINS,GREEN}.VGS \
+ex --palette-scene 1 --resources {RMOUSE,OMOUSE,SVGAWALK,WATSON,NOHAT,COATWALK,MYCROFT,TOBY,TUX,WIGGINS,GREEN,COAT3}.VGS \
   {CTDOWNRI,CTRIGHT,CTUPRIGH,HTDOWNRG,HTRIGHT,HTUPRIGH,JTDOWNRG,JTRIGHT,JTUPRIGH,TDOWNRG,TRIGHT,TUPRIGHT}.VGS \
   {3TDOWNRG,3TRIGHT,3TUPRIGH,GTDOWNRG,GTRIGHT,GTSDOWNR,GTSRIGHT,GTSUPRIG,GTUPRIGH}.VGS \
   {ITDOWNRG,ITRIGHT,ITUPRIGH,QTDOWNRG,QTRIGHT,QTUPRIG,TWDOWNRG,TWRIGHT,TWUPRIGH}.VGS \
   ITEM{01..84}.VGS
-ex --resources {COAT3,OPIUM,DARTBD,DARTMAP,DARTS,DARTSLFT,HAND1,HAND2,INTRFACE,JOURNAL,PAPER,LOADING,LOADING0,LOADING1,LOADING2}.VGS
+ex --palette-scene 53 --resources OPIUM.VGS
+ex --resources {DARTBD,DARTMAP,DARTS,DARTSLFT,HAND1,HAND2,INTRFACE,JOURNAL,PAPER,LOADING,LOADING0,LOADING1,LOADING2}.VGS
 for n in 01 04 06 10 13 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 40 42 44 45 46 47 48 49 50 52 54 56 61 69 73; do ex --palette-scene $((10#$n)) --resources RES$n.VGS; done
 for r in 16A 16B 20A 20B 36A 36B; do ex --palette-scene $((10#${r%?})) --resources RES$r.VGS; done
 ```
