@@ -109,6 +109,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - **LMY-120 (urgent, from play-test pass 10, 2026-11-26): hero walk frames 0-23 and 60-94 ignore the
      1996 pose** (back views drawn front-on, standing frames mid-stride). Fix or fall back to 1996 frames
      before building the final sprite pack; do this before LMY-83/60/67.
+   - **LMY-124 and LMY-127 (urgent, play-test pass 11): room objects and a revealed clue are invisible
+     with it16** (rejected recuts; room 12 foolscap). Fix before building the final sprite pack.
    — status: todo
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
@@ -142,7 +144,10 @@ Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
   — **done** 2026-11-26 (`a4eca5f`, `efaf7a2`; `docs/reproducing.md`). For item 6: once the release
   pack is built, set `[pack] reference` (and `[engine]`) in `profiles/release/release.toml`, run
   `uv run python tools/release_picks.py export` while `work/` still holds its inputs, and commit.
-- `playtest-11`: play-test pass 11 (LMY-106) from `p10_c3.000`.
+- `playtest-11`: play-test pass 11 (LMY-106) from `p10_c3.000`. **Done** 2026-11-26: Mycroft's flat and
+  bedroom played. New: LMY-124 and LMY-127 (urgent: invisible clue objects, **fix before the final pack**),
+  LMY-125, LMY-126. Lord Lawton's, room 46 and Holmes's half stay in LMY-106. Hand-over in
+  `docs/playtest-story.md`, eleventh pass.
 
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
 issues (LMY-20, 42-48, 54, 71, 92), and free disk when it is under the floor.

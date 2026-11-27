@@ -464,6 +464,64 @@ Lord Lawton's, room 46. Local helpers: `work/playtest/story-7/s.sh SAVE STEPS`
 (steps as in `story-6/mk.py`), `t.sh` (one talk topic and save), `who.py FLAG`
 (talk files that set a flag), `obj.py`.
 
+## Eleventh pass: Mycroft's keys, the doorman, the flat and bedroom (pack it16)
+
+Pack `generated/playable-overrides-2x-sprites-it16`, engine
+`scummvm-phase5-smooth` with `SCUMMVM_SHERLOCK_TATTOO_INTERPOLATE=0`, `--text`.
+Started from `p10_c3.000`. No save flag was edited. Evidence in
+`work/playtest/story-8/keep/`, saves `work/playtest/story-saves/p11_*.000`
+(neither committed).
+
+**Played, all through the game's own gates:**
+
+1. The doorman needs Mycroft's keys (flag 1203). Map to St Bart's, ward: **Read**
+   the wall paperwork (it covers the receipt), **Take** the receipt (118).
+2. Hall: **Give** the receipt to the matron (315), then the new topic "this
+   receipt is in order" (1110); she hands over the key ring.
+3. Dorchester Arms: **Examine** the plant (1219), **Show** the keys to Colleran,
+   "Could we go in now" (1207), Watson about the driver (331). Watson walks off
+   behind the cab; talking to Colleran again brings him back. "Learned
+   anything" (1228), "my brother was injured" (1208), the constable-driver
+   Tallboy (1223), "insure we are not disturbed" (1211), **Open** the door.
+4. Flat (scene 11): **Thumb** the bookcase (1232), **Read** the Bible (308).
+5. Bedroom (scene 12): **Search** the desk (296), **Move** the candlestick.
+
+**Not reached:** examining or treating the foolscap, Lord Lawton's house, room
+46, Pratt's loft, the Billiard Academy, Neville's Baths, St James Park, Dewar's
+lab.
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-8/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F28 | Room 12, dispatch case | Not drawn with the pack: its layer is bare desk shadow (recut rejected, old matte shipped). Rooms 3 (newspaper), 43 (reticule), 16 and 52 look the same on a layer sheet, not checked in game | urgent | `bed12_dispatchcase.png`, `rejected_recuts_sheet.png` | LMY-124 |
+| F29 | Room 12, desk | After **Move**, a candlestick is still drawn in the old place and the foolscap clue does not appear; the 1996 art shows both changes | urgent | `bed12_candle_moved_pack_vs_orig.png` | LMY-127 |
+| F30 | Rooms 11 and 12 | Chandelier and oil-lamp shades ringed with black pixel junk baked into their layers; specks on the water jug | high | `flat11_chandelier_pack_vs_orig.png`, `bed12_lamp.png`, `bed12_jug.png` | LMY-125 |
+| F31 | Room 10 | The flowering plant (a clue) lost its flowers and changed urn | medium | `arms_plant_pack_vs_orig.png` | LMY-126 |
+| F32 | Rooms 10, 11, 12 | Watson (flat, bedroom) and the doorman mid-talk are 1996 pixel frames | medium | `flat11_pack.png`, `bed12_pack.png` | LMY-60 |
+
+Counts, new this pass: urgent 2, high 1, medium 2.
+
+Story-guide checks: the glass-fronted bookcase, Bible and bureau desk are there
+and clickable; people present match the 1996 art. Seen but not filed: the
+mantel bust is white marble (1996: dark), the foreground flowers in room 11
+changed, the bedroom chart is pseudo-writing. Known and seen again: LMY-120
+(heroes stop mid-stride), LMY-121 (ward switches).
+
+Scripting lessons:
+
+- A right-click on empty floor, `verb Inventory`, then right-click the item
+  opens its Look/Give/Show menu (`verb` does not see it: click it by position),
+  then click the target. The window follows the click point; the lower arrow
+  scrolls to page two.
+- Wanted flag set by no talk file: search `extracted/rosetattoo/scene_*/
+  metadata.json` `uses` (`work/playtest/story-8/gate.py FLAG`).
+
+Hand-over for the next pass: load `p11_desk.000` (bedroom, desk searched;
+`rclick 133 242`, `verb Move`, then the foolscap; the water glass by Watson
+fills for damp paper). `p11_flat.000` and `p11_bed.000` are earlier gates. Then
+Lord Lawton's (find which flag puts it on the map), room 46, Holmes's half.
+Helpers in `work/playtest/story-8/`: `s.sh SAVE STEPS`, `gate.py`, `room.py N`
+(objects and verbs), `req.py FLAG` (topics needing a flag), `who.py FLAG`.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
