@@ -143,6 +143,36 @@ class RestoreTest(unittest.TestCase):
         self.assertLess(out[h // 2, int(0.9 * w)].max(), 80)              # right: as dark as the plate
         self.assertGreater(out[h // 8, int(0.92 * w)][0], 215)            # sky kept
 
+    def with_spec(self, **extra):
+        orig = self.cfg.section
+
+        def section(name):
+            data = orig(name)
+            if name == "bakeoff":
+                data = {**data, "restore": {"12": {**data["restore"]["12"], **extra}}}
+            return data
+        self.cfg.section = section
+
+    def test_spec_seed_replaces_the_variant_seed(self):
+        self.with_spec(seed=23)
+        self.run_restore()
+        self.assertEqual(self.calls[0]["seed"], 23)
+
+    def test_crop_edits_an_enlarged_part_and_puts_it_back(self):
+        # crop is [x, y, w, h] in original plate px; the model sees only that part, enlarged to `size`
+        self.with_spec(crop=[8, 36, 24, 16], paste=True)
+        _, out = self.run_restore()
+        w, h = self.size
+        seen = self.calls[0]["image"]
+        self.assertEqual((seen.shape[1], seen.shape[0]), (w, h))
+        # the yellow patch (x 10..18, y 40..46) sits at (2..10, 4..10) of the 24x16 crop
+        np.testing.assert_array_equal(seen[int(7 / 16 * h), int(6 / 24 * w)], YELLOW)
+        np.testing.assert_array_equal(seen[int(14 / 16 * h), int(20 / 24 * w)], SOURCE)
+        cx, cy = self.inside()
+        np.testing.assert_array_equal(out[cy, cx], EDIT)
+        np.testing.assert_array_equal(out[2, 2], SOURCE)
+        np.testing.assert_array_equal(out[int(50 * self.sy), int(28 * self.sx)], SOURCE)  # in crop, outside box
+
     def test_plan_only_rooms_with_a_table(self):
         args = argparse.Namespace(scenes=[12, 13], all=False)
         with mock.patch.object(imagegen, "availability", return_value=None):

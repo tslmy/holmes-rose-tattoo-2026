@@ -1,0 +1,21 @@
+# Delegated 2026-11-27 (LMY-129): zoomed restore edits. Spec and acceptance tests by Sonnet.
+files = ["tools/remaster/stages/redraw_bg.py"]
+test = "python -m unittest tests.test_remaster_restore tests.test_remaster_repair tests.test_remaster_repair_source"
+timeout_s = 1800
+prompt = """
+Make two small additions to the function `_run_restore` in tools/remaster/stages/redraw_bg.py. Change nothing
+else, and do not edit any test. See the new tests at the end of tools/tests/test_remaster_restore.py.
+
+1. Per-room seed: if spec.get("seed") is not None, use int(spec["seed"]) instead of the `seed` argument.
+
+2. Optional spec["crop"] = [x, y, w, h] in ORIGINAL plate pixels (same units as spec["boxes"]). When present:
+   - x0, y0, x1, y1 = the crop scaled to picture pixels with the same `scale` as the boxes, rounded to int.
+   - Save as tmp/"restore_input.png" the part input_arr[y0:y1, x0:x1] enlarged to `size` with Image.LANCZOS
+     (instead of the whole input_arr).
+   - After generate: open tmp/"edit.png", resize it to (x1 - x0, y1 - y0) with LANCZOS, and place it at
+     (x0, y0) into a copy of `cur_img`; that full-size picture is `edit`.
+   - Everything after that (match, composite with alpha, shade, record) is unchanged. Also put "crop" and
+     "seed" into the record dict.
+   Without crop the behaviour is exactly as now.
+Keep it short and plain. Add one sentence about `crop` and `seed` to the function's docstring.
+"""

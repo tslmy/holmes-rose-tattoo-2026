@@ -599,10 +599,14 @@ def _run_repair(cfg: Config, scene: int, backend: str, level: str, seed: int,
 def _run_restore(cfg: Config, scene: int, backend: str, level: str, seed: int,
                  size: tuple[int, int], source: Path, tmp: Path, fingerprint: str) -> dict:
     """Restore variant: edit one box of a source redraw by hand, pasting the plate's pixels in
-    first and the edit back only around the box (and optionally shading the room's right side)."""
+    first and the edit back only around the box (and optionally shading the room's right side).
+    `spec` may set `seed` (replacing the variant seed) and `crop` = [x, y, w, h] in original
+    plate pixels, which limits the edit to that part of the picture."""
     import numpy as np
 
     spec = restore_spec(cfg, scene)
+    if spec.get("seed") is not None:
+        seed = int(spec["seed"])
     target = job_dir(cfg, scene, backend, level)
     source_level = str(spec["source"])
     src_redraw = job_dir(cfg, scene, backend, source_level) / "redraw.png"
@@ -624,15 +628,29 @@ def _run_restore(cfg: Config, scene: int, backend: str, level: str, seed: int,
         input_arr = cur * (1 - alpha) + plate * alpha
     else:
         input_arr = cur
-    Image.fromarray(input_arr.round().astype(np.uint8)).save(tmp / "restore_input.png")
+    crop = spec.get("crop")
+    if crop is not None:
+        cx, cy, cw, ch = crop
+        x0, y0 = int(cx * scale), int(cy * scale)
+        x1, y1 = int((cx + cw) * scale), int((cy + ch) * scale)
+    else:
+        x0, y0, x1, y1 = 0, 0, width, height
+    Image.fromarray(input_arr[y0:y1, x0:x1].round().astype(np.uint8)) \
+        .resize(size, Image.LANCZOS).save(tmp / "restore_input.png")
     edits = [imagegen.generate(cfg, backend, prompt=spec["prompt"], images=[tmp / "restore_input.png"],
                                size=size, seed=seed, out=tmp / "edit.png", level=level,
                                settings=request_settings(cfg, imagegen.backend(cfg, backend), level),
                                log_dir=tmp)]
     edit_img = Image.open(tmp / "edit.png").convert("RGB")
-    if edit_img.size != (width, height):
-        edit_img = edit_img.resize((width, height), Image.LANCZOS)
-    edit = np.asarray(edit_img, np.float32)
+    if crop is not None:
+        edit_img = edit_img.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+        pasted = cur_img.copy()
+        pasted.paste(edit_img, (x0, y0))
+        edit = np.asarray(pasted, np.float32)
+    else:
+        if edit_img.size != (width, height):
+            edit_img = edit_img.resize((width, height), Image.LANCZOS)
+        edit = np.asarray(edit_img, np.float32)
     if spec.get("match"):
         edit = match_to_surround(edit, cur, alpha[:, :, 0], sigma=float(spec.get("match_sigma", 12)) * scale)
     result = cur * (1 - alpha) + edit * alpha
@@ -640,7 +658,7 @@ def _run_restore(cfg: Config, scene: int, backend: str, level: str, seed: int,
         result = shade_to_plate(result, plate, original_width, spec["shade"])
     Image.fromarray(np.clip(result, 0, 255).round().astype(np.uint8)).save(tmp / "redraw.png")
     record = {"scene": scene, "backend": backend, "level": level, "status": "ok", "source": source_level,
-              "prompt": spec["prompt"], "boxes": spec["boxes"], "edits": edits}
+              "prompt": spec["prompt"], "boxes": spec["boxes"], "crop": crop, "seed": seed, "edits": edits}
     common.write_json(tmp / "record.json", record)
     common.write_stamp(tmp, fingerprint, scene=scene, backend=backend, level=level)
     common.install_dir(tmp, target)
