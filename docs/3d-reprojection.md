@@ -15,6 +15,11 @@ render it back to 2D. Exploratory; it does not block release r1. Experiment file
 recommendation below stands for rigid props only. Hero walks and poses go the video-generation route (gaming-PC
 pilot); 3D for heroes is shelved unless video generation fails, and at most as a pose or depth guide for it.
 
+**Props, 2026-11-27:** the room 44 fan and the room 50 piano pedals are built as a candidate override layer
+(`work/3d-pilot/ship/`, merge steps in its `MERGE.md`); both pass the warp-error gate (0.76 and 0.84). The lever in
+room 53 is blocked on its background; the other rigid candidates already look right in r1. See "Shippable rigid
+props".
+
 - **Temporal stability is solved by construction.** A rigid or skinned mesh with a fixed texture cannot flicker:
   the fan's warp-error ratio is 0.79 against the 1996 floor with the gate's own flow (gate 1.5), and the walk
   render's own-flow ratio is 0.37, against 0.92 for Seedance and 3-4x the floor for per-frame redraws.
@@ -126,6 +131,84 @@ over a clean plate. Animated.*
   development, not a pipeline limit.
 - Files: `work/3d-pilot/fan/` (`fan_blender.py`, `r2/comp_*.png`, `r2_compare.gif`, `r2_metric.json`),
   `work/3d-pilot/fan_fit3.py`, `fan_fit.json`, `fan_plate_s8.png`.
+
+## Shippable rigid props (2026-11-27)
+
+Follow-up to the user's review: build the rigid props for real and hand over a candidate override layer. Layer:
+`work/3d-pilot/ship/` (`sprites/` in pack layout, `manifest-3d.json`, `MERGE.md`). Not merged into any pack.
+
+### Room 44 ceiling fan, final
+
+![44FAN in the room, animated: 1996 upscaled | r1 as shipped | 3D](../work/3d-pilot/44FAN_compare.gif)
+
+*Left to right: the 1996 frames upscaled, r1 (ESRGAN of the 1996 frames, wallpaper inside the box), the 3D fan.
+Shown in the room at the object's box, 10 fps, all 10 frames.*
+
+- **Look pass.** The housing was re-modelled to the 1996 proportions (flared cup, neck, body, disc and finial,
+  37 px tall at 1x; the first pilot's was a tall gourd), the blades widened to the 1996 paddles, motion blur over a
+  full frame. Colour comes from the redraw itself: the redraw's own painted fan (redraw minus clean plate) is split
+  into brass and wood by brightness and saturation, and each material of the render gets a per-channel gain to that
+  colour, keeping the render's shading. A first attempt with mean-and-contrast transfer turned the wood purple;
+  gain alone is stable. Then a 0.7 px blur to the plate's sharpness (high-pass energy 12.1 vs the plate's 12.8)
+  and composite over the plate (`fan/lookmatch.py`).
+- **Still different from 1996:** the blades are solid where 1996's are blurred and translucent, and the housing is
+  smoother than the redraw's painted one. Judge by eye in the GIF.
+- **Gates:** warp-error ratio **0.76** against the r1 floor with the 1996 flow (gate 1.5), 0.24 with its own flow.
+- **Engine:** clone of r1 with only `scene_044/room_001` replaced, frozen `scummvm-phase5-smooth`, post-load jump to
+  scene 44, `dumpframes` 24 frames: the fan turns through its frames, no seam at the box edge, the old wallpaper is
+  gone (`work/3d-pilot/fan/engine_check.png`, `engine_r1_vs_3d.gif`). The smoke marker renders for both packs.
+  The clone was deleted afterwards; r1 was not touched.
+
+### Other candidates
+
+Every animated room object in the 80 scenes was listed from the room metadata (592 animated objects matching
+always-running or mechanical names, `work/3d-pilot/candidates_raw.txt`); the rigid or hinged ones were viewed in
+the room against r1 (`candidates.png`, `cand_context.png`).
+
+| Object | Room | Frames | r1 today | Visible in play | Verdict |
+| --- | --- | ---: | --- | --- | --- |
+| `44FAN` ceiling fan | 44 | 10 | 1996 upscale, old wallpaper in the box | always running | **done** |
+| `50PUMP` player-piano pedals | 50 (and 61) | 31 | 1996 upscale: bright old pedals and floor patch over the dark redraw | when the piano plays (a story moment; no verb of its own) | **done for 50**; 61 has a different redraw, left as r1 |
+| `53LEVER1` wall lever, opium den | 53 | 10 | 1996 upscale, dark box | when used | **blocked**: the redraw paints a wall lamp where the lever's slot is, so the background needs fixing first |
+| `02DOOR` / `67DOOR` 221B door | 2, 67 | 5 | 1996 upscale | when someone enters | not needed: the "second door" seen while it swings is in the 1996 original too (its background has the door painted shut) |
+| `24MOBILE` hanging mobile | 24 | 34 | re-based on the redraw, clean | always running | not needed |
+| `35DIAL` gauge | 35 | 8 | re-based, clean | always running, 16x14 px | not needed |
+| `29CAB1`, `69TRAIN`, fire, water, people | | | | | not rigid; out of scope |
+
+Clue objects (story guide) were left alone; the hookah stays frozen.
+
+### Room 50 player-piano pedals
+
+![50PUMP in the room, animated: 1996 upscaled | r1 as shipped | 3D](../work/3d-pilot/50PUMP_compare.gif)
+
+*Left to right as above, all 31 frames at 10 fps; the front pedal is pressed in frames 9-11, 13-14 and 17-18.*
+
+- **Timing from 1996:** only three states occur: rest; half press (frames 9, 11, 18, tip down 1 px at 1x); full
+  press (10, 13, 14, 17, 3 px). Only the front pedal moves.
+- **Model:** the front pedal is a board hinged at the piano (x ≈ 1200 in the 2x picture). The redraw's own painted
+  front pedal is cut out by its outline, rotated about the hinge so its tip drops 3.6° (half) or 10.1° (full),
+  scaled from the 1996 drop by board length, and laid over the redraw with the gap it leaves inpainted. At rest the
+  frame equals the redraw exactly, so there is no seam and no 1996 floor patch. This is a planar version of the
+  same idea (one rigid part, one hinge, pose from 1996, texture from the redraw); no Blender needed
+  (`pump/build.py`).
+- **Placement:** room 50 is warped (`geometry.json`); the box is cut at the warped anchor (591.3, 380.1 native;
+  local scale 0.999 x 1.022) and resized to the native 130x106.
+- **Gates:** warp-error ratio **0.84** with the 1996 flow, 0.22 with its own flow (the floor is small because the
+  object is mostly still).
+- **Engine:** room 50 loads clean with the layer (post-load jump, `dumpframes` 60). The pedals only animate when a
+  piano roll plays, which a scene jump does not reach, so the animation itself was checked offline at the warped
+  box, not in the engine.
+
+### Packaging
+
+`work/3d-pilot/ship/MERGE.md` has the exact steps: build the pack as usual, confirm scenes 44 and 50 still use the
+r1 backgrounds (both objects carry background pixels in their boxes), copy `ship/sprites/` over the pack, run
+`python -m remaster.sidecars`, the smoke test on scenes 44 and 50, and the fan `dumpframes` check. The sidecar
+validator passes on the test clone. Each object has a `frames.json` with the defaults (`alpha: native` keeps the
+1996 box mask, which is the full box for both).
+
+Routine scripting was not delegated to OpenCode this time: each script was under 60 lines and shaped by what the
+previous image showed, so writing a task file would have cost more than the script.
 
 ## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
 
