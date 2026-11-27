@@ -409,7 +409,9 @@ source = "L2-clean-s19"
 boxes = [[524, 139, 15, 14], [610, 139, 20, 18], [539, 167, 22, 32]]
 paste = false
 feather = 3
-prompt = "Make three small changes and nothing else. Remove the small white rectangular electric light switch on the pale wall to the left of the dark wooden door and the white rectangular plate on the wall to the right of the door, leaving plain painted wall. Replace the modern lever handle and long metal plate on the door with an old Victorian lock: a small round dark brass doorknob above a small plain brass keyhole plate."
+# the model relights the frame: match the edit to the wall around each box
+match = true
+prompt = "Keep this photograph exactly as it is: the same warm bright lamp light, the same brightness and colours, the same wall lamps still glowing. Change only two details. First, the two small white square objects stuck on the cream wall, one each side of the dark wooden door, are gone: that wall is bare, evenly lit cream paint. Second, the long metal handle plate on the door is now a small round aged brass doorknob with a small brass keyhole cover above it."
 
 [bakeoff.restore.46]
 # LMY-111: the redraw copied the 1996 dither blotches onto the camera's focusing cloth.

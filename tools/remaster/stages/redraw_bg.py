@@ -633,6 +633,8 @@ def _run_restore(cfg: Config, scene: int, backend: str, level: str, seed: int,
     if edit_img.size != (width, height):
         edit_img = edit_img.resize((width, height), Image.LANCZOS)
     edit = np.asarray(edit_img, np.float32)
+    if spec.get("match"):
+        edit = match_to_surround(edit, cur, alpha[:, :, 0], sigma=float(spec.get("match_sigma", 12)) * scale)
     result = cur * (1 - alpha) + edit * alpha
     if spec.get("shade"):
         result = shade_to_plate(result, plate, original_width, spec["shade"])
@@ -643,6 +645,22 @@ def _run_restore(cfg: Config, scene: int, backend: str, level: str, seed: int,
     common.write_stamp(tmp, fingerprint, scene=scene, backend=backend, level=level)
     common.install_dir(tmp, target)
     return {k: record.get(k) for k in ("status", "reason", "seconds", "peak_memory_gb", "where", "output_size")}
+
+
+def match_to_surround(edit, picture, alpha, sigma: float):
+    """Bring an edit's local brightness and colour to the picture's, judged on the pixels around the boxes
+    (alpha == 0): the model relights the whole frame, which would show as boxes in the composite (LMY-121)."""
+    import cv2
+    import numpy as np
+
+    outside = (np.asarray(alpha) <= 0).astype(np.float32)[..., None]
+
+    def local(a):
+        total = cv2.GaussianBlur(a * outside, (0, 0), sigma)
+        weight = cv2.GaussianBlur(outside, (0, 0), sigma)[..., None]
+        return total / np.maximum(weight, 1e-4)
+
+    return np.clip(edit * (local(picture) + 1) / (local(edit) + 1), 0, 255).astype(np.float32)
 
 
 def shade_to_plate(picture, plate, original_width, shade):
