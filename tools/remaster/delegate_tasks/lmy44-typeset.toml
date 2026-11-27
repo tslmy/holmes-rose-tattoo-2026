@@ -1,0 +1,105 @@
+# Delegated 2026-11-27 (LMY-44, typeset signs). Spec by Claude; module and tests by OpenCode, reviewed.
+# A NEW module (lesson from p3-2: new files go well, edits inside long modules time out).
+files = ["tools/remaster/typeset.py", "tools/tests/test_remaster_typeset.py"]
+test = "python -m unittest tests.test_remaster_typeset"
+timeout_s = 3600
+prompt = '''
+Write a new Python module tools/remaster/typeset.py and its tests tools/tests/test_remaster_typeset.py
+(unittest, synthetic images only, in a tempfile.TemporaryDirectory). Change no other file. Libraries:
+numpy, Pillow, cv2 (all installed). Keep it compact (about 300 lines), plain functions, short docstrings.
+
+PURPOSE. A post-pass over an "override pack" of game backgrounds: it removes garbled lettering from a sign
+and typesets the wanted text there, in perspective, blended with the picture's light and grain.
+
+PACK LAYOUT. <pack>/scene_NNN/background@2x.png (RGB, 2x the room's logic size), optional
+<pack>/scene_NNN/geometry.json, and sprite overlays <pack>/sprites/scene_NNN/room_NNN/frame_000@2x.png (RGBA)
+with an optional frames.json beside it. NNN is zero-padded to 3.
+
+CONFIG (a parsed dict, from remaster.toml table [typeset]):
+  {"font": "tools/fonts/eb-garamond/EBGaramond-Regular.ttf",   # default font, relative to the repo root
+   "signs": [ {sign}, ... ]}
+A sign:
+  scene (int), id (str)
+  quad: [[x,y] x4] top-left, top-right, bottom-right, bottom-left of the sign face, in pixels of
+        background@2x.png. May extend past the visible part.
+  lines: list; each item is a str, or {"text": str, "scale": float=1.0, "suffix": str="",
+        "suffix_scale": float=0.5}. A suffix is set smaller after the text on the same baseline.
+        lines = [] means erase only.
+  erase: "fill" (default) | "inpaint" | "none"
+  color: [r,g,b] ink (required when lines is not empty)
+  optional: font (path), shadow: {"color":[r,g,b], "offset":[dx,dy]} (offset in background pixels),
+  clip: [x0,y0,x1,y1] (background px; nothing outside it may change), padding: [fx, fy] fraction of the face
+  left free on each side (default [0.06, 0.08]), tracking: extra letter spacing in em (default 0),
+  line_gap: fraction of line height between lines (default 0.15), weight: stroke width in em added to
+  thicken the glyphs (default 0), soften: gaussian sigma of the ink mask in background px (default 0.5),
+  ink_from: [r,g,b] and ink_tol (default 60): for erase="inpaint", pixels of the old lettering,
+  grain: multiplier for added noise (default 1.0), overlays: [layer names] (see below).
+
+FUNCTIONS (these names and signatures are the interface):
+ face_mask(shape_hw, quad, clip=None) -> float32 array (h, w) 0..1: anti-aliased coverage of the quad
+   (supersample 4x, downscale with cv2.INTER_AREA), zero outside clip.
+ text_mask(size_wh, lines, font_path, padding, tracking, line_gap, weight) -> PIL "L" image of size_wh: the
+   lines centred horizontally and vertically in the rectangle, as large as fits inside the padding (one
+   common font size; each line is size*scale). A line that would only fit by making all text small may be
+   condensed horizontally down to 0.8 of its natural width before the font size is reduced.
+   Lines are laid out by font ascent/descent so baselines are regular.
+ typeset_sign(img: np.ndarray uint8 (H,W,3), sign: dict, font_path, seed=0) -> (new uint8 image, float32 mask)
+   Steps: (a) mask = face_mask(...). (b) erase inside the face:
+     "fill": for each channel fit a 2nd-order 2-D polynomial to the pixels in a ring just inside the quad edge
+       (ring width max(2, 12% of the face height)), refit twice dropping pixels with residual > 2 std; fill the
+       whole face with the fitted surface.
+     "inpaint": old-ink mask = pixels inside the face whose RGB distance to ink_from < ink_tol, dilated 2 px,
+       then cv2.inpaint(..., 3, cv2.INPAINT_TELEA).
+     "none": nothing.
+   (c) render text_mask at 4x the face size (width = mean length of top and bottom edges, height = mean of left
+     and right edges), warp it onto the quad with cv2.getPerspectiveTransform/warpPerspective at 4x the
+     picture's resolution (work on a local patch around the quad, not the whole image), downscale with
+     INTER_AREA, blur by `soften`.
+   (d) lighting: L = gaussian-blurred luma (sigma about face height / 4) of the erased face; ink at each pixel =
+     color * clip(L / median(L over the face), 0.6, 1.4). Composite the shadow first (same mask shifted by
+     offset, same lighting), then the ink, both multiplied by the face mask.
+   (e) grain: std = std of (original - gaussian(original, 1.0)) luma over the ring pixels, capped at 6;
+     add the same monochrome gaussian noise (np.random.default_rng(seed)) times grain times std over the face.
+   Pixels where mask == 0 must stay byte-identical. Return (result, mask).
+ forward(geometry: dict|None, pts: np.ndarray (n,2) logic px) -> (n,2) picture logic px.
+   geometry.json: {"warp": {"grid_step": s, "cols": c, "rows": r, "points": [[px,py], ... c*r row-major]}};
+   points[row*cols+col] is where logic point (col*s, row*s) lands; bilinear inside a cell, clamp the cell
+   index at the edges. None -> pts unchanged.
+ patch_overlay(frame: RGBA uint8 array, topleft_xy (logic px, floats), new_bg uint8 (H,W,3), mask float32 (H,W),
+   geometry) -> (new RGBA array, number of pixels changed). The frame is 2x: pixel (i,j) has logic position
+   topleft + ((i+0.5)/2, (j+0.5)/2); its picture position in background pixels is 2*forward(...). Sample new_bg
+   and mask there bilinearly (pixel centres at +0.5; cv2.remap with map = position - 0.5, constant border 0)
+   and set rgb = rgb*(1-m) + sample*m. Alpha is never changed.
+ overlay_rects(plate_json: dict, sprite_dir: Path) -> list of {"name","dir": Path,"topleft": (x,y),
+   "frame": Path} for every layer of plate_json["layers"] (keys image_index, name, x, y, width, height,
+   optional flipped) whose sprite_dir/room_{image_index:03d}/frame_000@2x.png exists and is not flipped.
+   topleft = (x + ox, y + oy) where (ox, oy) is frames.json["frames"]["0"]["origin"] if that file and key
+   exist, else (0, 0). One entry per image_index.
+ apply_pack(pack: Path, typeset: dict, root: Path, work: Path, scenes=None) -> report dict.
+   Edits `pack` in place. For each scene with signs: read background@2x.png; apply its signs in order
+   (accumulating); the union of their masks (per sign) is kept. Plate layers come from
+   work/"prepare"/f"scene_{n:03d}"/"plate.json" (no file -> no overlays). For each overlay layer: if its name
+   is listed in a sign's "overlays", patch it with the final background and that sign's mask; if it is not
+   listed but its opaque pixels (alpha > 0) fall on a sign's mask (> 0.5) after mapping through forward(),
+   record it in the report's "unlisted_overlaps". A listed name with no such layer raises ValueError.
+   Before writing any file, unlink the existing one (pack files may be APFS clones or hard links).
+   Report: {"signs": [{"scene","id"}...], "overlays": [{"scene","id","name","pixels"}],
+   "unlisted_overlaps": [{"scene","id","name","pixels"}]}.
+ main(argv=None) -> int: usage
+   python -m remaster.typeset SOURCE_PACK NEW_PACK [--scenes N ...] [--config remaster.toml]
+   Refuses (return 2, message) if NEW_PACK exists or SOURCE_PACK does not. Clones SOURCE_PACK to NEW_PACK with
+   `cp -cR` (subprocess; fall back to shutil.copytree if it fails). Read the toml with tomllib. repo root =
+   the config file's parent (default: the parent of tools/, i.e. Path(__file__).resolve().parents[2] /
+   "remaster.toml"); work = root / config["paths"]["work"] (default "work"). Run apply_pack on NEW_PACK, write
+   NEW_PACK/typeset.json (the report, indent=1), print one line per sign and per unlisted overlap, return 0.
+
+TESTS (at least these): pixels outside the face stay identical; dark junk lettering inside a flat sign face is
+gone after "fill" with lines=[] ; with text, dark pixels appear and lie inside the quad for a skewed quad;
+clip is honoured; text_mask keeps all ink inside the padding for a long line and handles a suffix;
+forward() with a translating geometry grid and with None; patch_overlay changes rgb only under the mask and
+never alpha, including with a translating geometry; apply_pack patches a listed overlay, reports an unlisted
+one, and does not modify the source of a hard-linked file; main() refuses an existing destination.
+Use the repo font path relative to the repo root: Path(__file__).resolve().parents[2] /
+"tools/fonts/eb-garamond/EBGaramond-Regular.ttf".
+Run the tests from tools/ with ../.venv/bin/python -m unittest tests.test_remaster_typeset and fix until they pass.
+'''

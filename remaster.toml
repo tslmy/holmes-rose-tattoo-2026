@@ -453,3 +453,111 @@ prompt = "Only change the surface of the cloth that hangs over the old wooden ca
 6 = "This is the front of a building just after an explosion: the stone facade is blackened with soot and smoke stains, the arched window and the transom glass above the door are smashed to jagged holes, the door is splintered and hangs open, and broken glass and charred wood lie on the steps and pavement. The street lamp heads are cold, with clear unlit glass; the light is the flat grey, smoky light of the original. Keep it as damaged and grim as the original."
 7 = "This is the hall and bar of a gentlemen's club just after an explosion, at dusk, cold and dim, as dark and shadowed as the original. The hanging brass fixture is a bare, bent, empty frame; the wall fittings behind the bar are dark, dusty glass. The faint grey light comes only from the doorway, so the corners and the bar are in deep shadow. The two portraits are old oil paintings in gilt frames, with visible brushwork and dark varnish. Keep the dust, debris and damage; do not tidy it."
 19 = "A shabby, dim attic room in grey daylight from the one window; the walls are bare and stained, the bedside and the right-hand corner hold nothing but shadow. The single small candle on the mantel is the only flame in the room."
+
+# LMY-44: signs whose lettering the redraws garbled, re-set in period type on a built pack
+# (docs/typeset-signs.md): `cd tools && ../.venv/bin/python -m remaster.typeset <pack> <new pack>`.
+# quad (top-left, top-right, bottom-right, bottom-left) and clip are in pixels of the scene's
+# background@2x.png, so a room that is redrawn needs its quads measured again.
+[typeset]
+font = "tools/fonts/eb-garamond/EBGaramond-Regular.ttf"
+
+[[typeset.signs]]
+scene = 4
+id = "police"
+quad = [[670, 112], [920, 112], [921, 166], [670, 165]]
+lines = ["METROPOLITAN", "POLICE"]
+color = [46, 24, 8]
+weight = 0.018
+
+[[typeset.signs]]
+scene = 4
+id = "no-loitering"
+quad = [[311, 474], [383, 474], [383, 520], [311, 520]]
+lines = ["NO", "LOITERING"]
+overlays = ["caution1"]
+color = [30, 16, 6]
+shadow = { color = [196, 128, 48], offset = [1, 1] }
+weight = 0.02
+soften = 0.4
+
+[[typeset.signs]]
+scene = 4
+id = "great-scotland-yard"
+quad = [[449, 398.5], [509, 398.5], [509, 417.5], [449, 417.5]]
+lines = [{ text = "Great", scale = 0.85 }, "Scotland Yard"]
+color = [20, 14, 12]
+padding = [0.03, 0.06]
+line_gap = 0.2
+grain = 0.4
+weight = 0.02
+soften = 0.35
+overlays = ["04SSIGN"]
+
+# The redraw doubled this plate: erase the ghost of a second one above it first.
+[[typeset.signs]]
+scene = 13
+id = "patient-ward-ghost"
+quad = [[107, 249.5], [204, 249.5], [204, 254.5], [107, 261.5]]
+lines = []
+
+# The front pillar hides the left end of the plate, as in 1996.
+[[typeset.signs]]
+scene = 13
+id = "patient-ward"
+quad = [[84, 266.5], [204.5, 258], [204.5, 297], [84, 306]]
+clip = [107, 240, 210, 320]
+lines = ["PATIENT", "WARD"]
+align = "left"          # as in 1996, "PA" and "W" are behind the pillar
+padding = [0.025, 0.1]
+tracking = 0.1
+color = [226, 178, 84]
+shadow = { color = [60, 22, 16], offset = [1, 1] }
+
+[[typeset.signs]]
+scene = 13
+id = "morgue"
+quad = [[370, 258], [514, 258], [514, 291], [370, 291]]
+lines = ["MORGUE"]
+padding = [0.12, 0.17]
+color = [236, 190, 96]
+shadow = { color = [60, 22, 16], offset = [1, 1] }
+tracking = 0.05
+overlays = ["13BALC"]
+
+[[typeset.signs]]
+scene = 13
+id = "st-bartholomews"
+quad = [[730, 589], [908, 602], [906, 650], [730, 632]]
+lines = ["St. Bartholomew’s", "Hospital"]
+padding = [0.025, 0.07]
+line_gap = 0.25
+color = [176, 144, 72]
+shadow = { color = [18, 8, 4], offset = [1, 1] }
+weight = 0.015
+# 13MCASH: the seated matron, drawn with the desk front. 13MSTAND stands in front of it: not listed.
+overlays = ["13DESK", "13MCASH"]
+
+[[typeset.signs]]
+scene = 13
+id = "silence"
+quad = [[1031, 537], [1082, 542], [1081, 557], [1030, 551]]
+lines = ["Silence"]
+color = [34, 22, 16]
+weight = 0.03
+soften = 0.35
+padding = [0.05, 0.1]
+grain = 0.4
+overlays = ["13DESK"]
+
+[[typeset.signs]]
+scene = 42
+id = "castle-stationery"
+quad = [[228, 112], [576, 112], [576, 140], [228, 140]]
+erase = "inpaint"
+ink_from = [196, 164, 104]
+ink_tol = 80
+lines = [{ text = "CASTLE STATIONERY", suffix = "Ltd" }]
+color = [212, 178, 108]
+shadow = { color = [14, 12, 14], offset = [1, 1] }
+padding = [0.01, 0.02]
+tracking = 0.03
