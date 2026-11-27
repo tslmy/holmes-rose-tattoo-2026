@@ -194,8 +194,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      tint), 91 ("270 / WALTERS & CO"), 1 ("EXTRA" placards) and 58 ("EXTRA" rack). Boxes and method:
      `docs/typeset-signs.md`; code `tools/remaster/typeset.py` (`ee45abc`). Do not set rooms 49 or 36: their
      wording is the user's call.
-   - Run `cd tools && ../.venv/bin/python -m remaster.typeset ../generated/playable-overrides-2x-sprites-it17
-     ../generated/playable-overrides-2x-typeset-c2` (it refuses an existing destination). Check the images and the
+   - Run `cd tools && ../.venv/bin/python -m remaster.typeset ../generated/playable-overrides-2x-sprites-it18
+     ../generated/playable-overrides-2x-typeset-c2` (it18, the next candidate; room 4 kept r1's art there) (it refuses an existing destination). Check the images and the
      "not listed" overlap lines, frame-dump the rooms in the engine, update the doc, commit only your own files,
      and leave a short 🤖 comment on LMY-44 in words only.
    - r1 and "Current packs" stay unchanged. If room 4 has a new redraw by then (`it18`), measure its quads again.
