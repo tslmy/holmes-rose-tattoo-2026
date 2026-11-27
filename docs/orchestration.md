@@ -175,6 +175,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    topic 1). Probes from the r1 bedroom save: a right-edge click gives a description box, not the map, and a left-edge click
    did not walk out. Comment on LMY-106. Not reached: Lawton's, room 46, Holmes's half.
    **Run 2026-11-27 (driver, 09:14 PST, item 6, short):** disk 12 GB (floor 15), so step (2) stays blocked. Step (1) not played: the last Lawton's probe (06:16) timed out on `waitidle` with the map closed in scene 12. Comment on LMY-106. Step (3) checked: 'Needs approval' issues open (LMY-71, 128, 48, 46, 44, 45, 20, 43, 42, 47, 92, 129, 91, 93); milestones not edited this run.
+   **Run 2026-11-27 (driver, 15:14 PST, item 6, short):** disk 14 GB (floor 15), so steps (2) and item 4 stay blocked. No new
+   play-test run: the Lawton's gates were not resolved by the earlier probes, and nothing new was tried. Comment on LMY-106. Linear
+   check: 'Needs approval' issues listed (LMY-20, 42-48, 66, 71, 91, 92, 93, 128, 129 still open; 44, 47, 123 and 129 show done or
+   started as noted in Linear); milestones unchanged, and Phase 6 is at 70% in Linear.
    **Hand-over (next run):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
