@@ -1,0 +1,232 @@
+# 3D re-projection: build the asset in 3D, render it back in the 1996 camera
+
+Study, 2026-11-26. A fourth route beside upscaling, image-to-image redraws and image-to-video: model an asset in
+3D (by hand-written script or with an image-to-3D model), fit its camera and per-frame pose to the 1996 frames, and
+render it back to 2D. Exploratory; it does not block release r1. Experiment files are untracked under
+`work/3d-pilot/` (game-derived; not in git).
+
+## Answer first
+
+- **Temporal stability is solved by construction.** A rigid or skinned mesh with a fixed texture cannot flicker:
+  the fan's warp-error ratio is 0.79 against the 1996 floor with the gate's own flow (gate 1.5), and the walk
+  render's own-flow ratio is 0.37, against 0.92 for Seedance and 3-4x the floor for per-frame redraws.
+- **Pose and facing come from the 1996 frames, not from a prompt.** The camera and per-frame joint angles are
+  fitted to the 1996 silhouettes, so the walk-away loop faces away and keeps the 1996 timing (12 frames, loop
+  closed by a periodic fit). This is the LMY-120 failure mode, removed.
+- **Not yet a release look for the hero.** Leg-silhouette IoU is 0.84, just under the 0.86 bar (Seedance), because
+  the coat shape is wrong (shorter, flared hem from the A-pose reference), and skinned cloth is stiff. The fan
+  meets every bar.
+- **Recommendation:** adopt after r1 for two asset classes: (1) **rigid animated props** (fans, wheels, clock
+  hands, doors, the hookah if it is ever animated) as script-built meshes; (2) **the two heroes' walk and pose
+  sets** as one rigged mesh each, since one asset then serves all 95 frames per hero and every direction with the
+  same identity (the story guide's "must look the same in every room and every walking direction"). Do not use it
+  for rooms (2D redraws already pass) or for the long tail of one-off NPC cAnims (the per-asset set-up cost does not
+  pay back). Details and caveats below.
+
+## Survey (2026-11-26)
+
+Where each tool could run: **Mac** = M2 Max, Apple Silicon, no CUDA. **Server** = the image server at 10.0.0.26
+(only `/v1/images/generations` with `flux2-klein-4b`, `flux2-klein-9b`, `flux3-image-klein`; up to 8 input
+images, `strength`, `steps`, `guidance`; no 3D or video). **PC** = the gaming PC, RTX 4070 Ti 12 GB, 32 GB RAM,
+Windows, driver 610.
+
+### Image to 3D (objects and characters)
+
+| Tool | What it gives | Licence | VRAM | Runs on |
+| --- | --- | --- | --- | --- |
+| [TRELLIS.2-4B](https://huggingface.co/microsoft/TRELLIS.2-4B) (Microsoft, Dec 2025) | textured PBR mesh from one image | MIT (nvdiffrast/nvdiffrec deps have their own licences) | 24 GB stated on [mirror cards](https://huggingface.co/henrybit/TRELLIS.2-4B); 16 GB at 512³ per [a news summary](https://www.codesota.com/news/trellis-2-3d-generation) (unverified) | none of ours; community GGUF and Windows forks exist ([stableprojectorz](https://github.com/IgorAherne/TRELLIS.2-stableprojectorz)), not tried |
+| [Hunyuan3D-2.1](https://huggingface.co/tencent/Hunyuan3D-2.1) (Tencent) | shape (3.3B DiT) + PBR paint | Tencent Hunyuan 3D 2.1 Community License: not in EU/UK/South Korea, separate licence above 1M MAU | shape ~10 GB, paint ~21 GB ([model card summaries](https://deepwiki.com/Tencent-Hunyuan/Hunyuan3D-2.1/2.1-shape-generation-pipeline)) | **PC: shape only** (native ComfyUI nodes, used in this pilot); paint does not fit |
+| [Hunyuan3D-2mini](https://huggingface.co/tencent/Hunyuan3D-2mini) | 0.6B shape | same family licence | ~5-6 GB | PC |
+| [Hunyuan3D-Omni](https://arxiv.org/abs/2509.21245) | shape conditioned on a skeleton pose, point cloud, voxels or box | Tencent community licence | not stated | PC, probably; would make the A-pose mesh directly |
+| [SAM 3D Objects](https://github.com/facebookresearch/sam-3d-objects) (Meta, Nov 2025) | object shape + texture + layout from one image, handles occlusion | SAM License (commercial use allowed, conditions) | 32 GB, Linux ([docs index](https://docsearch.algolia.com/mcp/docs/repo/facebookresearch/sam-3d-objects), unverified) | none of ours |
+| Multi-view diffusion (Hunyuan3D-2mv, MV-Adapter, SV3D) | 4-6 consistent views, then reconstruct | SV3D is Stability non-commercial; others vary | 12-24 GB | PC for the smaller ones |
+| Gaussian splats / NeRF from few views | view synthesis | mostly research licences | 8-24 GB | PC |
+
+Splats and NeRF need several consistent views of the same pose. Each 1996 sprite pose exists in one view only, so
+they only make sense after a multi-view generator, and then a mesh is easier to rig and light. Not pursued.
+
+### Rigged humans
+
+- **Parametric bodies.** SMPL-X is [licensed for non-commercial research only](https://smpl-x.is.tue.mpg.de/modellicense.html)
+  (commercial via Meshcapade), and every single-image animatable-avatar method found builds on it:
+  [LHM](https://openaccess.thecvf.com/content/ICCV2025/papers/Qiu_LHM_Large_Animatable_Human_Reconstruction_Model_for_Single_Image_to_ICCV_2025_paper.pdf),
+  [AniGS](https://arxiv.org/pdf/2412.02684), [DiGS-Avatar](https://arxiv.org/pdf/2608.20759),
+  [Forwardrobe](https://www.alphaxiv.org/abs/2607.29106) (garment layer for loose clothing). Holmes's Inverness
+  cape and long coat are the loose-garment worst case these papers name as open.
+- **Per-frame body pose from the 1996 frames:** [SAM 3D Body](https://huggingface.co/facebook/sam-3d-body-dinov3)
+  (SAM License, gated weights, VRAM not published). This pilot fits pose by silhouette instead, because a back view
+  with a cape hides most joints and the silhouette is what the gate measures.
+- **Rigging a generated mesh:** Blender's heat-diffusion weights (GPL, used here) need a watertight mesh with
+  separated limbs; [UniRig](https://arxiv.org/abs/2504.12451) predicts skeleton and weights for arbitrary meshes
+  (licence not checked). Image-to-3D of a person whose legs touch gives fused legs, so the reference must be an
+  A-pose first (here: one klein edit on the server).
+
+### Rooms and scenes from one image
+
+[MoGe-2](https://github.com/microsoft/moge) gives a metric point map plus camera intrinsics from one image (code
+MIT; weights licence to confirm). [Depth Pro](https://arxiv.org/abs/2410.02073) (Apple) gives sharp metric depth;
+its licence was not confirmed here. Depth to mesh with the image projected back gives a 2.5D room whose camera is the
+1996 camera by construction. For this game the backgrounds already pass their gates in 49+ of 80 rooms as 2D
+redraws, the camera never moves, and nothing is re-lit, so a room mesh buys little; its uses are small: clean plates
+behind animated objects, occlusion masks, and depth guides for an image-to-image pass.
+
+### Rendering and restyling
+
+- **Blender Cycles** (GPL) renders a sprite-sized frame in under a second on the PC's CPU (measured, fan pilot);
+  it runs natively on the Mac too (Metal), though not used here because of disk space.
+- **Differentiable renderers** for fitting: PyTorch3D (BSD), nvdiffrast (NVIDIA source licence,
+  non-commercial). This pilot fits with a 10-line numpy splat rasteriser instead; good enough for silhouettes.
+- **Back to the painted look:** a render can be the depth/normal/edge guide of an image-to-image pass (FLUX
+  ControlNets, or klein edit with `strength` on our server). Doing that per frame brings the flicker back (LMY-71).
+  Two stable alternatives: (1) restyle **once in texture space** (paint or edit the reference/texture, re-project,
+  re-render), or (2) restyle keyframes and propagate with the **renderer's exact motion vectors**, which removes the
+  optical-flow failures that limited `propagate.py` (legs, disocclusions).
+
+## Where 3D could win
+
+The cases r1 left on the upscaled 1996 art (`docs/phase3-sprites.md`, "Close-out run"; `docs/bakeoff-results.md`):
+
+| Case | Why 2D failed | Why 3D fits |
+| --- | --- | --- |
+| Hero walk cycles (LMY-120): Holmes 0-23 and 60-94, Watson 0-11 and 60-94 keep the 1996 frames | redraws ignored the 1996 pose (faces on walk-away frames, standing frames mid-stride); flicker 3-4x the floor (LMY-71) | facing and pose are geometry; texture is fixed to the surface |
+| Hero poses (LMY-83): TDOWNRG, TUPRIGHT, TRIGHT fail crawl/halo gates | per-frame redraws crawl | same rig as the walk |
+| Animated room objects (`44FAN` shows 1996 wallpaper; `53HOOKA`, room 18 water and foam are frozen) | the redraw paints its own object in one pose; frames are cut from the 1996 art | rigid motion is trivial to render; the clean plate comes from one edit |
+| NPCs (801 room folders on the upscaled baseline) | one-off redraws failed pilots 1-3; long chains drift | only recurring NPCs with many frames would repay a rig (Watson first) |
+| Water, smoke, fire | | 3D does not help; keep 2D or flow-based |
+
+## Pilot 1: the room 44 ceiling fan (`44FAN`, 10 frames)
+
+- **Fit (Mac, numpy, 8 s).** Blade pixels per frame = difference from the 10-frame median. A projected
+  paddle-blade model (blade count, turn per frame, radius, camera elevation and distance, blade pitch, motion blur)
+  was fitted by silhouette IoU. Free per-frame angles were noisy; constraining to steady rotation gave the answer:
+  **3 blades turning 12° a frame clockwise**, so the 10 frames are exactly a third of a turn and loop seamlessly.
+  Mean blade IoU 0.42 (the 1996 masks are thin, dithered and motion-blurred; the residual is in blade width, not
+  angle). Note the r1 room redraw paints a 4-blade fan; the 1996 animation has 3.
+- **Clean plate (server, 1 image, 5 s).** One `flux2-klein-4b` edit of the redrawn background removes the
+  painted fan; seed 8 was clean, seed 7 kept a rod stub.
+- **Model and render (PC CPU, Blender 4.5.9, 0.5 s a frame).** A ~90-line script builds a lathed brass housing,
+  downrod, brass blade irons and pitched walnut paddles, keys the fitted rotation, and renders 396x94 RGBA frames with
+  motion blur in the fitted camera; composited over the plate.
+- **Result.** In the fan region the warp-error ratio to the 1996 floor is **0.79** with the 1996 flow (the gate's
+  definition) and **0.29** with the render's own flow. The redraw's wall now shows between the blades (the r1 bug).
+  The look needs an artist pass (housing proportions to match the redraw's fan, wood grain); that is look
+  development, not a pipeline limit.
+- Files: `work/3d-pilot/fan/` (`fan_blender.py`, `r2/comp_*.png`, `r2_compare.gif`, `r2_metric.json`),
+  `work/3d-pilot/fan_fit3.py`, `fan_fit.json`, `fan_plate_s8.png`.
+
+## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
+
+Pipeline, each step a script under `work/3d-pilot/walk/`:
+
+1. **A-pose reference (server, 1 image, 11 s).** Image-to-3D fuses legs that touch, and a fused mesh cannot be
+   rigged, so `backref.png` (the fal back view) was edited to stand feet apart, arms off the coat
+   (`apose_s7.png`). Matte by grabcut as in `cut.py`, floor shadow removed (`prep.py`).
+2. **Mesh (PC GPU, 74 s, 8.5 GB peak).** Hunyuan3D-2.1 shape through ComfyUI 0.46's native nodes
+   (`pc/hy_workflow.json`: 30 steps, cfg 5, seed 7, octree 384, surface net), from a copy of the video pilot's
+   ComfyUI portable at `E:\shcrt-3d\comfy` (GPU slot agreed with that session). 250k vertices, decimated to
+   92k triangles. It built a sensible back and an invented front, and fused a floor slab from the reference's floor
+   shadow to the feet (cut below 1.5 cm in `rig.py`; before the cut it pulled the camera fit to a 27° pitch).
+   Baseline without any 3D model: the A-pose silhouette inflated to a 2.5D
+   shell (`inflate.py`, 23k vertices), to prove the rest of the chain and to measure what the model adds.
+3. **Rig (PC CPU, Blender, 30 s; `pc/rig.py`).** Upright and scale normalised; a 13-bone skeleton placed from
+   body proportions and leg/hand vertex clusters; Blender heat-diffusion weights, nearest-bone fallback.
+4. **Colour.** The reference projected orthographically onto the rest mesh as vertex colours (`colors.py`). Only
+   the back is ever seen in this loop.
+5. **Fit to 1996 (Mac CPU, 40 s; `fit.py`).** Linear blend skinning in numpy; orthographic camera from behind
+   (pitch, scale, offset) fitted on the rest pose; shared arm/leg abduction; then per-frame hip, knee, ankle, arm
+   swing, sway and sideways shift by coordinate descent on 0.5 x full-silhouette IoU + 0.5 x leg-silhouette IoU.
+   The angles are then replaced by a 2-harmonic Fourier fit over the 12-frame loop: no pose jitter and a closed
+   loop.
+6. **Render (PC CPU, Blender Cycles, ~1 s a frame; `pc/render.py`).** The posed vertex arrays from step 5 go
+   straight into the mesh, so the fit and the render deform identically. 142x370 RGBA, the 1996 canvas.
+
+Results (`evaluate.py`; leg IoU as in `work/fal-pilot/cut.py`; warp error against the r1 frames' floor of 2.85):
+
+| Loop | Leg-silhouette IoU (bar 0.86) | Warp-error ratio, 1996 flow | Warp-error ratio, own flow | Timing |
+| --- | ---: | ---: | ---: | --- |
+| 1996 upscale (r1) | 1.00 | 1.00 | 1.00 | 1.20 s, 12 frames |
+| Seedance 2.5 (fal pilot) | 0.85 | 2.21 | 0.92 | 1.21 s |
+| 3D, inflated silhouette | 0.84 | 2.03 | 0.32 | 1.20 s by construction |
+| 3D, Hunyuan3D-2.1 mesh | 0.85 | 2.18 | 0.40 | 1.20 s by construction |
+| 3D, Hunyuan3D-2.1 + coat damping | 0.84 | 2.01 | 0.37 | 1.20 s by construction |
+
+Coat damping: above the hem the thighs drive the coat at 35% and the shins not at all, the rest follows the
+pelvis. Without it, linear blend skinning tears the coat open between the legs mid-stride (frame 4); with it the
+tear is gone but the hem balloons slightly. Leg IoU is still just under the 0.86 bar set by Seedance; the residual
+is shape, not pose: the A-pose edit flared the coat, so the 3D coat is shorter and wider at the hem than 1996's,
+and the hands are hidden in the cape. By eye: one identity in all 12 frames, faces away, no texture crawl, legs
+move as in 1996; but it reads as clean CG, the cape is boxier than 1996's, and the hem shape is wrong.
+
+Reading the warp-error columns: the gate's definition warps with the **1996** flow, so it also charges any
+difference in pose geometry, not only texture flicker. A re-posed asset whose legs move a few pixels differently
+from 1996 scores above 1 even if it is perfectly stable. The own-flow column isolates flicker; for 3D it is below
+the 1996 floor because the 1996 art itself has dither crawl. For re-posed assets, gate on leg IoU for pose and
+own-flow warp error for flicker.
+
+Animations: `work/3d-pilot/walk/compare.gif` (columns: r1, Seedance, 3D inflated, 3D Hunyuan, 3D Hunyuan + coat damping), `compare_strip.png`, `hy_coat_strip12.png`; fan: `work/3d-pilot/fan/r2_compare.gif`.
+
+## Cost per asset and reproducibility
+
+| Step | Fan | Walk loop |
+| --- | --- | --- |
+| Server images | 1 (plate) | 1 (A-pose) |
+| GPU (PC) | none | 74 s, 8.5 GB (shape); paint not run (21 GB) |
+| CPU | fit 8 s, render 5 s | rig 30 s, fit 40-90 s (Mac), render ~12 s (1 s a frame) |
+| Design time | ~1 h script once; the next rigid prop is parameters | rig/fit/render scripts reusable for every hero direction |
+
+Every step is seeded or deterministic: the two server images and the mesh have fixed seeds, the fits have no
+randomness, and the renders are scripted with fixed samples. Bit-for-bit repeatability was not checked (Cycles'
+denoiser can differ across hardware), but the outputs are defined by inputs plus scripts, which the
+image-to-image and video routes cannot offer. The scripts are in `work/3d-pilot/` (untracked, next to their
+game-derived inputs): `fan_fit3.py`, `fan/fan_blender.py`, `fan/comp.py`, `fan/metric.py`, `walk/prep.py`,
+`walk/inflate.py`, `walk/colors.py`, `walk/fit.py` (`--coat` for coat damping), `walk/evaluate.py`,
+`walk/pc/{rig.py,render.py,hy_workflow.json,hy_client.py,hy_run.ps1}`. Move them into `tools/` before building on
+them.
+
+**Reuse is the economic point.** One rigged Holmes covers his 95 `SVGAWALK` frames and the three pose resources;
+only the camera yaw and a pose fit per direction change, and identity cannot drift between directions.
+
+## What does not work yet
+
+- Loose cloth is skinned, not simulated: the cape and coat hem swing with the thighs instead of draping. At sprite
+  size from behind this reads as acceptable; side views will need a cloth layer (Blender cloth on the coat,
+  baked per loop) or corrective shapes.
+- Only the side seen in the reference is textured. Every new direction needs its reference view (the cast sheet
+  has front and side; back came from the fal edit) or a multi-view texturing step (Hunyuan paint needs 21 GB).
+- The fit uses silhouettes only. Arm swing inside the cape outline is barely constrained.
+- Look: the renders are clean CG; the painted 1996 look or the photoreal redraw look must come from the texture
+  (restyle once in texture space) or from a keyframe restyle propagated with the renderer's exact motion vectors,
+  never from a per-frame image-to-image pass.
+
+## Recommendation
+
+**Adopt after r1, for two classes, in this order.**
+
+1. **Rigid animated room objects: yes, now-grade.** The fan pilot meets every bar (warp-error ratio 0.79 with
+   the gate's own definition, seamless loop, the 1996 rotation fitted to the frame) for about an hour of scripting
+   per object type, one server image for the clean plate and seconds of CPU. Candidates: `44FAN` first (it fixes
+   the wallpaper-between-blades bug from iteration 3), then any rotating or hinged object that r1 freezes or cuts
+   from 1996 art. Keep clue objects (story guide) recognisable and in place; the hookah is frozen and a clue, so
+   leave it unless it is animated in game.
+2. **Hero walk and pose sets: yes, as a Phase-3b build, not a drop-in.** The pilot proves the hard parts: facing
+   and timing come from the 1996 frames, flicker is gone (own-flow ratio 0.37 vs 0.92 for the best video model and
+   3-4x for redraws), identity cannot drift, and one rig serves all of a hero's 95 frames and directions. What it
+   does not yet have is a release look. Needed, roughly in cost order: (a) a reference without coat flare
+   (A-pose by a better edit, or front/back/side views from the cast sheet fed to Hunyuan's multi-view
+   conditioning), (b) cloth simulation of the coat and cape baked per loop in Blender, (c) a texture from more than
+   one view, (d) the photoreal look from the texture once, or from keyframe restyles propagated along the
+   renderer's exact motion vectors. Estimate: 1-2 days of scripting per hero, then minutes per direction. Do
+   Holmes first, then Watson (scarf pattern is a texture, so it cannot change between frames).
+3. **Not worth it:** rooms (2D redraws pass, the camera never moves), water/smoke/fire, and one-off NPC
+   animations (set-up per asset is too high for a few frames each). Recurring NPCs with many frames are a later
+   maybe, once the hero pipeline is cheap.
+
+**Gate change needed for any re-posed asset:** keep leg IoU (pose fidelity) and add warp error with the asset's
+own flow (flicker). The current `temporal_warp_error` with 1996 flow mixes the two and fails every re-posed loop,
+including Seedance's.
+
+**Hardware:** everything here ran on the gaming PC (Hunyuan shape on the GPU, Blender on its CPU) and the Mac
+(fits, metrics) plus two images on the image server. The Mac cannot run the image-to-3D models (CUDA kernels);
+TRELLIS.2, SAM 3D Objects and Hunyuan paint need 21-32 GB cards. Downloads (user-approved 2026-11-26): Blender
+4.5.9 portable (399 MB) and the Hunyuan3D-2.1 shape checkpoint (7.4 GB, Tencent licence: not for EU/UK/South
+Korea) on the PC's E: drive.
