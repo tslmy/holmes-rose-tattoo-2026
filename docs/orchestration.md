@@ -230,6 +230,10 @@ full list in the side-session note `walkthrough-decisions.md`):
 - `review/queue.json` needs the walk-through answers applied by hand (linear-sync skips 🤖 comments); it has
   another session's uncommitted edits, so its owner does this.
 - Done: scene 8's three hero animations dropped from `[sprites.hero_poses] canims` (LMY-128).
+- 3D prop layer ready (2026-11-27, `e1d867e`): room 44's fan and room 50's piano pedals at `work/3d-pilot/ship/`,
+  merge steps in `ship/MERGE.md`. Fold into the next snapshot; scenes 44 and 50 must keep r1's backgrounds (the
+  objects carry background pixels). Room 61's pedals need their own outline (LMY-132); room 53's lever is blocked
+  by the redraw's lamp.
 
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
 issues (answered in the walk-through on 2026-11-26; see Linear), and free disk when it is under the floor.
