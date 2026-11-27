@@ -233,7 +233,10 @@ full list in the side-session note `walkthrough-decisions.md`):
   with a red emblem, not a deerstalker.
 - Redraws: room 43 reticule (broken parquetry), room 77 case (one case, red as in 1996), room 4 (the lamp is
   allowed, no painted-in people, dim as 1996) (LMY-129, LMY-47).
-- Object outlines not accepted (LMY-91/92): redo, for example with a segmentation model, and judge in game.
+- Segmentation matting (queued 2026-11-27 for the gaming PC, right after the hero walks): soft alpha from a
+  segmentation or matting model for the 767 cAnims and the room objects, replacing the pixel-difference cut in
+  `assemble.canim_sprites` and the rejected object outlines (LMY-91/92). Feeds the video route (clean figures on
+  a plain background). Judge in game with a character behind objects.
 - Typeset signs (LMY-44): survey the rooms, build the step (mock-up `work/walkthrough/lmy44_signs.png`).
 - Driver, item 6: `docs/reproducing.md`'s launch command points at `work/engine/build/...`, which is empty on
   this Mac; point it at the frozen binary. LMY-88's windowed real-audio check (`work/lmy88/run.sh`) is not done.
