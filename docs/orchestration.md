@@ -162,9 +162,13 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    release pack r1 and engine `scummvm-phase5-smooth` (`dfc5a9a8f`, still the branch head) named in
    `profiles/release/release.toml`; `picks.json` exported from r1, `release_picks.py check --work` 0
    mismatches; smoke 80/80 (`work/lmy119/smoke-r1.log`); `docs/reproducing.md` updated.
+   **Run 2026-11-27 (driver, short):** disk 11 GB (floor 15), so step (2) stays blocked (LMY-93 is still open).
+   Play-test on r1 started: `p11_desk` loaded, candlestick moved, room renders (`work/playtest/story-8/r1z/`,
+   local). Too small to judge LMY-127's foolscap clue, so LMY-127 is not checked. Comment on LMY-106 (In Progress).
+   Helper note: `work/playtest/story-8/s_r1.sh` is `s.sh` with the r1 pack; `s.sh` itself still pins it16.
    **Hand-over:** (1) play-test on r1 (LMY-106: continue from the eleventh pass's hand-over in
-   `docs/playtest-story.md`: Lord Lawton's, room 46, Holmes's half), time-boxed to one run; also look at the
-   disguise/coat sprites if reached (not checked in game). (2) Retry item 4 if disk is 15 GB or more.
+   `docs/playtest-story.md`: Lord Lawton's, room 46, Holmes's half, and check the foolscap clue for LMY-127 at
+   a larger render), time-boxed to one run; also look at the disguise/coat sprites if reached (not checked in game). (2) Retry item 4 if disk is 15 GB or more.
    (3) Linear milestones, then the final report here, listing open Needs-approval issues (LMY-20, 42-48,
    66, 71, 91, 92, 93, 128, 129 as of tonight; recheck).
    Left over for the report: LMY-130, LMY-115, LMY-118, LMY-88, LMY-110.
