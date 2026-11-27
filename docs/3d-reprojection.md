@@ -222,8 +222,8 @@ how visible r1's box is on the redraw. That splits the objects by route:
 | Class | Route | Examples (scene:room) |
 | --- | --- | --- |
 | Background-restore or small-change sprites (d96 ≤ 5) | cut the redraw at the warped box; keep only the 1996 pixels that change | `21WALL`, `Stit49a4`, `01FRONT`, leaks in 35: **batch 1, done** |
-| Rigid animated objects that the redraw does not paint | Blender rigid model or planar re-projection, motion fitted to 1996 | `18BOAT` family (68:28-29 always on screen, 18:21-23), `23BALLSH`, `57LAMP1A`, `57DOOR2A`, `40DCLOSB`: batch 2 |
-| State objects (open or closed) whose closed state the redraw paints | hinge model on the redraw's own part (as the pedals) | `16STVOPN` stove (clue), `15WARD` wardrobe (clue), `25COALO/M`, `11SAFCL/OP`, `Bust2`, kiosk shutter 1:27, `02RTOPEN`: batch 3 |
+| Rigid animated objects that the redraw does not paint | Blender rigid model or planar re-projection, motion fitted to 1996 | `18BOAT` family (68:28-29 always on screen, 18:21-23) and `40DCLOSB`: **batch 2, done** |
+| State objects (open or closed) whose closed state the redraw paints | hinge model on the redraw's own part (as the pedals) | `16STVOPN` stove (clue), `15WARD` wardrobe (clue), `25COALO/M`, `11SAFCL/OP`, `Bust2`, kiosk shutter 1:27, `02RTOPEN`, and `23BALLSH` (its balls are painted into the redraw): batch 3 |
 | Small pickups the redraw leaves out | keep r1 unless a later look pass restyles the 1996 item once | `18Gun`, `Lantern`, `Brandy2`, `Match Box`, ...: batch 4, low priority |
 | Not for this route | see "What 3D can't do" below | flames, fish, signs, figure poses |
 
@@ -274,11 +274,66 @@ box. The pure restore sprites keep 0.3-1.3 in warped rooms from resampling the c
   The layer now matches the redraw, so the shop name is gone from the window in both states. This is for the
   typeset-signs step (LMY-44), not for this layer.
 
+### Batch 2: rigid animated objects
+
+![Room 68 boat, animated: 1996 upscaled | r1 as shipped | rigid re-projection](../work/3d-pilot/68_18BOAT_compare.gif)
+
+*Room 68's boat hull, all 20 frames at 10 fps; left to right the 1996 upscale, r1, the layer. Room 18 uses the same
+art.*
+
+![Room 40 cabinet door, animated: 1996 upscaled | r1 as shipped | hinged panel](../work/3d-pilot/40DCLOSB_compare.gif)
+
+*Room 40's cabinet door swinging shut, all 18 frames.*
+
+| Object | Rooms | Frames | Route | Warp-error ratio, 1996 flow / own flow |
+| --- | --- | ---: | --- | --- |
+| `18BOAT` hull | 68 (on screen whenever room 68 is), 18 | 20 | rigid planar | 0.52 / 0.38 |
+| `18BSEAT` seat layer | 68, 18 | 20 | rigid planar | 0.51 / 0.34 |
+| `18BBOW` bow layer | 18 | 20 | rigid planar | 0.66 / 0.51 |
+| `40DCLOSB` cabinet door | 40 (on screen at load) | 18 | hinged panel | 0.98 / 0.67 |
+
+- **Boat (rigid planar, `work/3d-pilot/boat/build.py`).** The 1996 boat is a pre-rendered 3D boat rocking by
+  about 1° with sub-pixel shifts, and r1 upscales each frame on its own, so the planks crawl. One texture (r1's
+  frame 10, the middle of the loop) is moved by the affine motion fitted to each 1996 frame. The fit uses ECC on a
+  blurred mix of silhouette and grey, so the dither does not drive it. The texture's 2 px ESRGAN edge halo is
+  dropped and its inside colours extended, so each frame's 1996 mask is filled from the boat itself. The alpha
+  stays 1996's.
+  - Fit residual against r1's own frames: 2.6-3.8 (0-255).
+  - First attempts went wrong: fitting on raw grey with frame 0 as reference drifted to a 7% scale, and the warp
+    was applied in the wrong direction. Both gave a doubled rim that the gate missed (1996-flow ratio 1.9) but the
+    engine dump showed.
+- **Look of the boat.** The room 68 and 18 redraws are as bright as the 1996 rooms around the boat: the
+  per-channel gain from the nearby wall and water is 0.99-1.00, so the boat keeps r1's colour. Two restyle edits
+  of the boat in its room (`flux2-klein-4b`, seed 7) were tried and not used:
+  - keep 0.6: plausible weathered planks, but the edit reshapes the bow and adds a mooring rope, which gives
+    double outlines under the 1996 mask;
+  - keep 0.8: the shape holds, but it adds only faint grain.
+
+  A real look pass needs a boat model (Blender, as for the fan) or a restyle constrained to the outline.
+- **Cabinet door (hinged panel, `batch/build_quad.py`).** The sprite is the door itself: its alpha is the
+  door's quad, narrowing from 96 to 28 px as it swings shut about the table leg. One texture (r1 frame 0, the most
+  open view) is warped by the homography between frame 0's quad and each frame's quad, taken from the corners of
+  the 1996 alpha. The last three frames (under 6 px wide) stay r1.
+- **In-game check.** A partial APFS clone of r1 (scenes 18, 40 and 68 plus the shared sprite folders), with and
+  without the layer, ran `waitidle`, `objects` and `dumpframes` 30. All runs passed and the sidecar validator
+  passed. The clone was deleted afterwards.
+  - Room 68: the boat rocks with the 1996 timing and stays solid (`batch/b2_engine68.gif`, r1 left, layer right).
+    Other differences between the two runs are the water animation's phase, which shifts between runs.
+  - Room 40: the door shows at load in its almost-closed frame, with no edge halo.
+  - Room 18: the boat is hidden until the story brings it, so it was checked offline.
+- **Gate measure.** `objcompare.py` now places each frame at its own offset and measures over the union of the frame
+  boxes in the room, so objects whose frames change size (the boat, the door) can be measured. For same-size
+  frames the result barely moves: room 4's sign went from 0.60 to 0.62.
+- **Not taken into this batch.**
+  - `57LAMP1A` and `57DOOR2A` (the bomb in the prologue): fire and explosion, not rigid.
+  - `23BALLSH` (the cue shot in room 23): the redraw paints the balls at rest on the table, so moving balls would
+    double them. It needs the balls out of the plate first: batch 3, with the other state objects.
+
 ### What 3D can't do (running list)
 
 | Objects | Why |
 | --- | --- |
-| `05CNDL1-4` candle flames (room 5), `39FIRE3`, `20CAN2` bin fire | fire is not rigid; video or keep r1 |
+| `05CNDL1-4` candle flames (room 5), `39FIRE3`, `20CAN2` bin fire, `57LAMP1A` and `57DOOR2A` (the bomb) | fire is not rigid; video or keep r1 |
 | `55FISH` (aquarium fish), `Birds`, `Cage` krait, `Bhouse` mongoose | animals: the video route |
 | `01BAN2-5`, `01NOBAN` headline banners, room 49's window lettering | writing: the typeset step (LMY-44) |
 | `02HREADT`, `07CARPW`, `08CLOCKW/H`, `26NOOPEN`, `54TOOLH`, `Cksafe`, `10CDOOR` | a figure is part of the sprite: the video route |
