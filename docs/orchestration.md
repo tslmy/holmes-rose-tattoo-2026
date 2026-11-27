@@ -45,9 +45,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   Never read the image API key. Do not open the user's personal folders.
 - Do not delete old pilot trees, frozen engine binaries or model caches.
   Delete only scratch output you made.
-- Current packs: `generated/playable-overrides-2x-sprites-it16`, a full pack
-  of it16 backgrounds (it15 with rooms 8 and 46 restored) plus p3c12 sprites and
-  the it13 room 15 props.
+- Current packs: `generated/playable-overrides-2x-sprites-it17`: it17 backgrounds
+  (`generated/playable-overrides-2x-remaster-it17`: it16 with the 11 rooms of
+  `docs/bakeoff-results.md` iteration 14) plus the Phase 3 close-out sprites
+  (same recipe and counts as p3f); smoke 80/80.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
   the play-test `dumpframes` command; smoke 80/80 on it16). For byte-identical
@@ -150,9 +151,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    — status: todo
 
 Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
-- `bg-leftovers`: Phase 2 leftovers LMY-109, LMY-103, LMY-121, LMY-113, LMY-107.
-  It builds background pack it17 and updates "Current packs". Item 4 must build
-  its final sprite pack on the newest background pack named there.
+- `bg-leftovers`: Phase 2 leftovers LMY-109, LMY-103, LMY-121, LMY-113, LMY-107, plus play-test
+  pass 11's LMY-124 to LMY-127. **Done** 2026-11-26: packs it17 (see "Current packs"), which already
+  include the sprite layer, so item 4's step (1) is done. Item 6: `profiles/release/picks.json` still
+  pins it16's picks (rooms 10, 14 and 16 changed pick), so export it again from it17.
 - `repro-pin`: reproducibility gaps LMY-114, LMY-116, LMY-117. New scripts go
   under `tools/`; edits to `remaster.toml` stay small and are committed at once.
   — **done** 2026-11-26 (`a4eca5f`, `efaf7a2`; `docs/reproducing.md`). For item 6: once the release

@@ -1,5 +1,48 @@
 # Phase 1 bake-off results
 
+## Iteration 14: background leftovers, packs it17 (2026-11-26, side session bg-leftovers)
+
+- **Stale clean plate (LMY-109):** `clean-plates` records a hash of the picture it cleaned; `assemble` refuses a
+  `clean.png` whose source, object list or extra boxes changed (older stamps: file time).
+- **Room 7 cloakroom door (LMY-103):** `[clean_plates] state_objects` paints `Door`/`DoorW` out like gated objects.
+  In the engine (from `lantern_h7.000`) the closed door and axe show, and **Open** shows the dark doorway.
+- **Room 14 switches and handle (LMY-121):** `[bakeoff.restore.14]`, with `match = true` (new): the edit model
+  relights the frame, so each box is brought to the surrounding brightness. Both switches gone; the lever handle is
+  a brass knob under a keyhole plate. The first prompt switched the wall lamps off; the second kept them.
+- **Room 10 plant (LMY-126):** `[bakeoff.restore.10]`, fourth attempt: yellow-orange flowers and a pale urn behind
+  the pillar. The flower tips are slightly flat at the top, and the urn is more ornate than in 1996.
+- **Warps (LMY-113):** edge overlays (share of 1996 edges within 2 px of a redraw edge), identity against fitted:
+  room 7 0.77 / 0.72, room 16 0.89 / 0.87, room 8 0.65 / 0.60; by eye the fitted warp offsets tables, stool and
+  wallpaper. Rooms 7 and 16 now ship the identity warp (`[geometry] identity_warp_rooms`), room 8 as before.
+  `warp_back_rooms` was not used: it would bend the picture with the same wrong warp. Room 16 is held on
+  `L2-clean-s53` (the redraw checked; its QA score fell to 0.79 with the identity warp, still passing).
+- **Curtain specks (LMY-107) and lamp junk (LMY-125):** `[assemble] despeckle` (room 14's curtain shadows) and
+  `smooth_overlays` (rooms 11 and 12: the redraw times a smoothed, bounded brightness change).
+- **Lost objects (LMY-124):** `[assemble] baseline_objects` ships the upscaled 1996 object, matched in brightness:
+  3 newspaper, 12 dispatch case, 22 jeweller's box, 34 gasogene, 50 and 61 clock and piano rolls. Found by ranking
+  all 274 clickable static layers by edge correlation and checking the lowest 96 by eye. Left as redrawn: 43
+  reticule (there, shifted; the 1996 copy beside it showed two), 77 dispatch case (a leather case is there), and
+  unclickable decor (16 `16NOTES1`, 52 keg).
+- **Room 12 desk (LMY-127):** the candlestick is painted out (seed 2) and the foolscap ships from its own 1996
+  frame. In the engine (from `p11_desk.000`), **Move** takes the candlestick away and the paper shows.
+- **Packs:** `generated/playable-overrides-2x-remaster-it17` (APFS clone of it16 with rooms 3, 7, 10, 11, 12, 14,
+  16, 22, 34, 50 and 61 re-assembled) and `generated/playable-overrides-2x-sprites-it17` (`sprite_pack` with the
+  p3f freezes; counts as p3f, so it carries the Phase 3 close-out sprites; log `work/it17-sprite-pack.log`).
+- **Checks:** smoke 80/80 on `scummvm-phase5-smooth` (`work/smoke/it17-sprites.log`); rooms 3, 10, 11, 14, 16, 22,
+  34, 50 and 61 rendered and looked at.
+- **Occlusion** (`scummvm-occ`, `baker.000`, `work/occlusion/it17run*`), failed / judged, it16 then it17:
+
+  | room | 3 | 7 | 10 | 11 | 12 | 14 | 16 | 22 | 34 | 50 | 61 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | it16 | 0/1 | 0/0 | 2/4 | 2/4 | 0/0 | 0/0 | 0/3 | 0/6 | 2/4 | 2/4 | 0/3 |
+  | it17 | 0/1 | 1/1 | 0/2 | 0/3 | 0/0 | 1/1 | 0/2 | 0/6 | 0/3 | 0/5 | 2/6 |
+
+  Not a clean automated pass. The new fails (7, 14, 61) look like ordinary occlusion by eye (a leaning portrait, a
+  chair, the sofa back), none on a layer changed here; the two runs do not judge the same samples.
+- **Weak spots:** the 1996 objects look flat and pixelated beside the redraw (newspaper, gasogene's block of wall,
+  the clocks); room 12's foolscap is bright; room 31's blanket and hoop and room 39's cabinet are not checked.
+- **Disk:** it fell to 6 GB (system swap) during the session; image jobs waited until it was back above 15 GB.
+
 ## Iteration 13: room fixes from the play-tests, packs it15 (2026-11-26)
 
 - **Room 7 (LMY-99):** eight seeds redrawn with a dim, lamps-dark room note. Picked **s47** by eye: luma mean
