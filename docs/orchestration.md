@@ -195,5 +195,20 @@ Started 2026-11-26 late, exploratory, after release r1 (the driver leaves these 
   models of assets (figures, props, rooms), then render them back to 2D in the 1996 poses and camera.
   Results in `docs/3d-reprojection.md`.
 
+Before the real release (walk-through decisions, 2026-11-26; not for the driver before 12-05 unless an item says so;
+full list in the side-session note `walkthrough-decisions.md`):
+- Animation through video generation on the gaming PC; flicker is a hard fail; rebuild the pack only once stable.
+- Redraw setup: add a back view and a facing direction to the walk references; the cast sheet shows a peaked cap
+  with a red emblem, not a deerstalker.
+- Redraws: room 43 reticule (broken parquetry), room 77 case (one case, red as in 1996), room 4 (the lamp is
+  allowed, no painted-in people, dim as 1996) (LMY-129, LMY-47).
+- Object outlines not accepted (LMY-91/92): redo, for example with a segmentation model, and judge in game.
+- Typeset signs (LMY-44): survey the rooms, build the step (mock-up `work/walkthrough/lmy44_signs.png`).
+- Driver, item 6: `docs/reproducing.md`'s launch command points at `work/engine/build/...`, which is empty on
+  this Mac; point it at the frozen binary. LMY-88's windowed real-audio check (`work/lmy88/run.sh`) is not done.
+- `review/queue.json` needs the walk-through answers applied by hand (linear-sync skips 🤖 comments); it has
+  another session's uncommitted edits, so its owner does this.
+- Done: scene 8's three hero animations dropped from `[sprites.hero_poses] canims` (LMY-128).
+
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
-issues (LMY-20, 42-48, 54, 71, 92), and free disk when it is under the floor.
+issues (answered in the walk-through on 2026-11-26; see Linear), and free disk when it is under the floor.

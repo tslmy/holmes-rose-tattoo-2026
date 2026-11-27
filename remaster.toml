@@ -370,8 +370,9 @@ resources = { holmes = ["TRIGHT.VGS", "TDOWNRG.VGS", "TUPRIGHT.VGS"], watson = [
 # Seed pick by cast-sheet colour only where Watson's scarf faces the camera (on the back view it turned him round).
 colour_pick = ["TWRIGHT.VGS", "TWDOWNRG.VGS"]
 # Hero cAnims (scripted animations; 540 Holmes + 49 Watson, 26k frames in all): pilot in scene 8 first.
-# 08WMATC1/2: Watson kneels and strikes a match at the debris (play-test F3); 08HPKUP: Holmes picks up.
-canims = { "08WMATC1" = "watson", "08WMATC2" = "watson", "08HPKUP" = "holmes" }
+# Scene 8's 08WMATC1/2 (Watson strikes a match) and 08HPKUP (Holmes picks up) were removed on
+# 2026-11-26 (LMY-128, user); they keep the upscaled 1996 frames until the video route is ready.
+canims = {}
 max_twe_ratio = 3.0
 max_colour_shift = 40   # the 1996 scarf is grey-brown; the walk redraws' scarf is striped orange and blue
 # Two-stage route (LMY-83): Z-Image ControlNet from each 1996 frame for pose (stage 1, local mflux), then the
