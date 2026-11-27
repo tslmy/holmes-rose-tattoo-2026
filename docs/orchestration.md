@@ -244,6 +244,14 @@ Route policy for sprites (user, 2026-11-27):
 - This supersedes "drop the NPC redraw until the video route is ready" (LMY-93): NPCs now go the video route,
   after the heroes.
 
+Waiting for the user to start (2026-11-27 evening; sessions can't start sessions on their own):
+- 3D inventory-item pilot (84 `itemNN_vgs`): hand-over in the side-session note `3d-props-batches.md`, "Hand-over".
+  Image-to-3D only for items with depth (bottle, weapon, box); flat papers stay.
+- LMY-134: ball-free (room 23) and single-bust (room 11) plates need a background edit and a pack build; the
+  user decides.
+- Disk: 14 GB, under the floor; the 15:14 driver run skipped its play-test for it. Freeing space needs a pack
+  deletion (for example `typeset-c1` once `typeset-c2` exists), which needs the user's yes.
+
 Before the real release (walk-through decisions, 2026-11-26; not for the driver before 12-05 unless an item says so;
 full list in the side-session note `walkthrough-decisions.md`):
 - Animation through video generation on the gaming PC; flicker is a hard fail; rebuild the pack only once stable.
