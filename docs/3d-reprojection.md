@@ -10,6 +10,11 @@ render it back to 2D. Exploratory; it does not block release r1. Experiment file
 
 ## Answer first
 
+**User review (2026-11-27): for Holmes walking away, the 3D renders look worse than video generation**
+(Seedance and VACE): the coat hem balloons and the gait looks stiff, whatever the metrics say. So the
+recommendation below stands for rigid props only. Hero walks and poses go the video-generation route (gaming-PC
+pilot); 3D for heroes is shelved unless video generation fails, and at most as a pose or depth guide for it.
+
 - **Temporal stability is solved by construction.** A rigid or skinned mesh with a fixed texture cannot flicker:
   the fan's warp-error ratio is 0.79 against the 1996 floor with the gate's own flow (gate 1.5), and the walk
   render's own-flow ratio is 0.37, against 0.92 for Seedance and 3-4x the floor for per-frame redraws.
@@ -225,7 +230,7 @@ only the camera yaw and a pose fit per direction change, and identity cannot dri
    the wallpaper-between-blades bug from iteration 3), then any rotating or hinged object that r1 freezes or cuts
    from 1996 art. Keep clue objects (story guide) recognisable and in place; the hookah is frozen and a clue, so
    leave it unless it is animated in game.
-2. **Hero walk and pose sets: yes, as a Phase-3b build, not a drop-in.** The pilot proves the hard parts: facing
+2. **Hero walk and pose sets: shelved (user review, 2026-11-27: worse than video generation).** Original text: The pilot proves the hard parts: facing
    and timing come from the 1996 frames, flicker is gone (own-flow ratio 0.37 vs 0.92 for the best video model and
    3-4x for redraws), identity cannot drift, and one rig serves all of a hero's 95 frames and directions. What it
    does not yet have is a release look. Needed, roughly in cost order: (a) a reference without coat flare

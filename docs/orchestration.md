@@ -213,6 +213,8 @@ Started 2026-11-26 late, exploratory, after release r1 (the driver leaves these 
 - `3d-reproject`: evaluate a fourth approach beside upscaling, image-to-image and image-to-video: build 3D
   models of assets (figures, props, rooms), then render them back to 2D in the 1996 poses and camera.
   Results in `docs/3d-reprojection.md`.
+  Outcome: adopt for rigid animated props (room 44's fan first). For hero walks the user judged 3D worse than
+  video generation (2026-11-27), so heroes stay on the video route.
 
 Before the real release (walk-through decisions, 2026-11-26; not for the driver before 12-05 unless an item says so;
 full list in the side-session note `walkthrough-decisions.md`):
