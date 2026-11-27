@@ -188,6 +188,20 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    66, 71, 91, 92, 93, 128, 129 as of tonight; recheck).
    Left over for the report: LMY-130, LMY-115, LMY-118, LMY-88, LMY-110.
 
+7. **Typeset the remaining signs (LMY-44)** (small; not before 2026-11-27 14:10, when the usage limit resets;
+   the driver may do it before or after item 6's play-test). Asked for by the user through the typeset session.
+   - Add `[[typeset.signs]]` entries in `remaster.toml` for rooms 71 and 81 (the police sign as in room 4, red
+     tint), 91 ("270 / WALTERS & CO"), 1 ("EXTRA" placards) and 58 ("EXTRA" rack). Boxes and method:
+     `docs/typeset-signs.md`; code `tools/remaster/typeset.py` (`ee45abc`). Do not set rooms 49 or 36: their
+     wording is the user's call.
+   - Run `cd tools && ../.venv/bin/python -m remaster.typeset ../generated/playable-overrides-2x-sprites-it17
+     ../generated/playable-overrides-2x-typeset-c2` (it refuses an existing destination). Check the images and the
+     "not listed" overlap lines, frame-dump the rooms in the engine, update the doc, commit only your own files,
+     and leave a short 🤖 comment on LMY-44 in words only.
+   - r1 and "Current packs" stay unchanged. If room 4 has a new redraw by then (`it18`), measure its quads again.
+     Disk is tight: delete `typeset-c1` only if `typeset-c2` replaces it and the user agreed.
+   — status: todo.
+
 Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
 - `bg-leftovers`: Phase 2 leftovers LMY-109, LMY-103, LMY-121, LMY-113, LMY-107, plus play-test
   pass 11's LMY-124 to LMY-127. **Done** 2026-11-26: packs it17 (see "Current packs"), which already
