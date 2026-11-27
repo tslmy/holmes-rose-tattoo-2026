@@ -114,9 +114,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      before building the final sprite pack; do this before LMY-83/60/67.
    - **LMY-124 and LMY-127 (urgent, play-test pass 11): room objects and a revealed clue are invisible
      with it16** (rejected recuts; room 12 foolscap). Fix before building the final sprite pack.
-   — status: **blocked: disk** (13.4 GiB free, floor 15, 2026-11-26 ~21:15; only the optional NPC redraw and
-  closing LMY-60/LMY-120 are left, so if disk is still short before the final report, close both with the
-  upscaled baseline and set the item done). Earlier: driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
+   — status: **close-out only**: the NPC redraw is dropped (LMY-93), so close LMY-60 and LMY-120 with the
+  upscaled baseline and set the item done; no disk needed. Earlier: driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
    after them). Done: LMY-120 (fallback), LMY-83 (only TWRIGHT and TWUPRIGH redrawn), LMY-67 (earlier),
    baseline layer for 801 unredrawn room folders; candidate `generated/playable-overrides-2x-sprites-p3f`
    (it16, so without the LMY-124/127 fixes): smoke 80/80, occlusion as before. Details:
@@ -128,8 +127,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    --freeze 18:18WTR01 18:18WTR02 18:18FOAM01 18:18FOAM02 18:18FOAM03 53:53HOOKA` (if a sprites-it17 already
    exists, check its `manifest.json` has `phase3.baseline` and `phase3.kept_1996`, and rebuild under a new
    name if not); smoke it; update "Current packs". Do not rerun `hero-poses` (risk note in the doc).
-   (2) Optional, one attempt at most: redraw recurring named NPCs with `npcs` (Watson animations first);
-   otherwise they keep the upscaled baseline. Then close LMY-60 and LMY-120 and set this item done.
+   (2) **Dropped by the user 2026-11-26 (LMY-93): do not run the NPC redraw, even if disk is freed;** it waits
+   for the video route (gaming-PC pilot). NPCs keep the upscaled baseline. Then close LMY-60 and LMY-120 and set this item done.
    Disk was 16 GB (floor 15).
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
