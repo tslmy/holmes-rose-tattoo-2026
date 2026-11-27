@@ -210,6 +210,83 @@ validator passes on the test clone. Each object has a `frames.json` with the def
 Routine scripting was not delegated to OpenCode this time: each script was under 60 lines and shaped by what the
 previous image showed, so writing a task file would have cost more than the script.
 
+### Inventory of r1's upscaled object sprites (2026-11-27)
+
+`work/3d-pilot/batch/inventory.py` lists every r1 room-sprite folder whose frames are byte-identical to
+`enhanced/room-remaster-20261031` (a pure upscale): **801 folders**. By name, description and a contact sheet
+(1996 in its room | r1 in the redraw | the redraw alone at the warped box; `batch/sheet_*.png`), 125 are inanimate
+objects; the rest are figures, sound/timer placeholders, and close-up screens (scenes 71, 91-98). For each object,
+`batch/classify.py` measures how far the 1996 frames differ from the 1996 background under them (`d96`, 0-255) and
+how visible r1's box is on the redraw. That splits the objects by route:
+
+| Class | Route | Examples (scene:room) |
+| --- | --- | --- |
+| Background-restore or small-change sprites (d96 ≤ 5) | cut the redraw at the warped box; keep only the 1996 pixels that change | `21WALL`, `Stit49a4`, `01FRONT`, leaks in 35: **batch 1, done** |
+| Rigid animated objects that the redraw does not paint | Blender rigid model or planar re-projection, motion fitted to 1996 | `18BOAT` family (68:28-29 always on screen, 18:21-23), `23BALLSH`, `57LAMP1A`, `57DOOR2A`, `40DCLOSB`: batch 2 |
+| State objects (open or closed) whose closed state the redraw paints | hinge model on the redraw's own part (as the pedals) | `16STVOPN` stove (clue), `15WARD` wardrobe (clue), `25COALO/M`, `11SAFCL/OP`, `Bust2`, kiosk shutter 1:27, `02RTOPEN`: batch 3 |
+| Small pickups the redraw leaves out | keep r1 unless a later look pass restyles the 1996 item once | `18Gun`, `Lantern`, `Brandy2`, `Match Box`, ...: batch 4, low priority |
+| Not for this route | see "What 3D can't do" below | flames, fish, signs, figure poses |
+
+### Batch 1: background-restore and small-change sprites
+
+![Batch 1 in the room, animated: before (r1) and after, alternating](../work/3d-pilot/batch/batch1_before_after.gif)
+
+*Animated, 1.2 s per state: each tile alternates r1 as shipped (orange label) and the layer (white label), frame 0,
+in the room at the object's box.*
+
+Many hidden room sprites in 1996 repaint the background under them (to restore it after a story change) or change
+it only a little (steam, a shard). r1 shows them as ESRGAN boxes of 1996 art over the redraw, for example the dark
+square on room 21's wall and the old reversed shop lettering in room 49's window. Each frame is now the redraw cut
+at the object's warped box (`batch/build_restore.py`), resized to the frame's 2x size, plus the 1996 pixels that
+differ from the 1996 background by more than a threshold (24 by default, 70 for the vial shards, whose dark ground
+otherwise left a halo), feathered by 1.5 px. For the faint steam of the three leaks in room 35, the signed 1996
+change is added to the redraw instead, so the puff stays visible over the new pipes.
+
+| Object | Room | Frames | Patch r1 → layer | Warp-error ratio, 1996 flow / own flow |
+| --- | --- | ---: | --- | --- |
+| `Stit49a4` window, Rumsey's | 49 | 1 | 30.4 → 1.3 | static |
+| `03BEDPAP` papers on the bed | 3 | 1 | 11.9 → 2.2 | static |
+| `01FRONT` kiosk front | 1 | 1 | 11.1 → 1.2 | static |
+| `48VILSMH` smashed vial (shards kept) | 48 | 1 | 8.5 → 1.8 | static |
+| `21WALL` wall | 21 | 1 | 7.4 → 0.3 | static |
+| `35LEAK05` / `02` / `03` steam leaks | 35 | 4 each | 3.3 / 1.9 / 2.6 → 0.5 / 0.1 / 0.5 | 2.49 / 0.78; 1.24 / 0.63; 1.44 / 0.87 |
+| `13LEAVE` wall | 13 | 1 | 2.4 → 0.3 | static |
+| `caution2` sign | 4 | 5 | 1.2 → 0.4 | 0.60 / 0.55 |
+| `02CHR1`, `02SLIPPR`, `02ARM4H`, `02DSKCNR` | 2 | 1 each | ≤ 0.9 → 0.0 | static |
+
+*Patch: mean absolute difference to the redraw (0-255) over the box plus 40 px, object composited at its warped
+box. The pure restore sprites keep 0.3-1.3 in warped rooms from resampling the cut at a fractional box.*
+
+- **Gates.** Static frames: the patch measure above. Animated frames: `objcompare.py`. The leaks pass with their own
+  flow (no flicker; 0.63-0.87) but not with the 1996 flow (1.24-2.49): the 1996 frames are a dark, almost flat
+  patch, so their flow is noise, and warping the detailed redraw texture with it costs more than warping r1's flat
+  patch. As for re-posed assets, own flow is the meaningful gate here; by eye there is no flicker.
+- **In-game check.** A partial APFS clone of r1 (only scenes 1, 2, 3, 4, 7, 13, 21, 35, 48, 49 and the shared
+  sprite folders, because the disk was under its 15 GB floor) with and without the layer; sidecar validator passed;
+  frozen `scummvm-phase5-smooth`, post-load jump, `waitidle` and a dump per scene. All 10 scenes passed in both.
+  The dumps are pixel-identical except in room 4, where the caution sign is drawn at load and now has no old patch
+  beside the lettering (`batch/b1_engine4.png`). The other 13 sprites are hidden until a story trigger, which a
+  scene jump does not reach, so they were checked offline at their warped boxes. The clone was deleted afterwards.
+- **Dropped from the batch.** `07PAPR02` (room 7, torn wallpaper, 3 frames): the 1996 frames animate a sheet of
+  paper that the redraw paints differently. The mix fails the own-flow gate (1.30) and loses the motion. It needs
+  its own redraw, not this route.
+- **Writing.** Room 49's 1996 sprite repaints the reversed window lettering ("Rumsey") that the redraw left out.
+  The layer now matches the redraw, so the shop name is gone from the window in both states. This is for the
+  typeset-signs step (LMY-44), not for this layer.
+
+### What 3D can't do (running list)
+
+| Objects | Why |
+| --- | --- |
+| `05CNDL1-4` candle flames (room 5), `39FIRE3`, `20CAN2` bin fire | fire is not rigid; video or keep r1 |
+| `55FISH` (aquarium fish), `Birds`, `Cage` krait, `Bhouse` mongoose | animals: the video route |
+| `01BAN2-5`, `01NOBAN` headline banners, room 49's window lettering | writing: the typeset step (LMY-44) |
+| `02HREADT`, `07CARPW`, `08CLOCKW/H`, `26NOOPEN`, `54TOOLH`, `Cksafe`, `10CDOOR` | a figure is part of the sprite: the video route |
+| `07PAPR02` torn wallpaper | paper animation that the redraw paints differently; needs a redraw (above) |
+| `Pebble`, `Formula` (room 1) | 1996 placeholder labels, not art |
+| `50ROLLIN`, `50NOROLL`, `50PIANO` (rooms 50, 61) | the piano front is redrawn differently; with room 61's pedals (LMY-132) |
+| `53LEVER1` | blocked by the redraw's lamp (LMY-132) |
+
 ## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
 
 ![Walk-away loop, animated: r1, Seedance, 3D inflated, 3D Hunyuan, 3D Hunyuan with coat damping](../work/3d-pilot/walk/compare.gif)
