@@ -166,7 +166,17 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    Play-test on r1 started: `p11_desk` loaded, candlestick moved, room renders (`work/playtest/story-8/r1z/`,
    local). Too small to judge LMY-127's foolscap clue, so LMY-127 is not checked. Comment on LMY-106 (In Progress).
    Helper note: `work/playtest/story-8/s_r1.sh` is `s.sh` with the r1 pack; `s.sh` itself still pins it16.
-   **Hand-over:** (1) play-test on r1 (LMY-106: continue from the eleventh pass's hand-over in
+   **Run 2026-11-27 (driver, 03:14 PST, item 6):** disk 13 GB (floor 15), so step (2) stays blocked. Played
+   the one-run play-test box on r1: the bedroom desk at 2x against the no-pack original. The candlestick moves in
+   both, and the foolscap clue is now visible (LMY-127 provisionally fixed, plain white wedge as a cosmetic
+   follow-up). Comments on LMY-106 and LMY-127. Not reached: Lord Lawton's house, room 46, Holmes's half.
+   **Hand-over (next run):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
+   Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
+   reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
+   `SIZE=1280` is what shows detail. (2) Retry item 4 if disk is 15 GB or more. (3) Linear milestones, then the
+   final report here, listing open Needs-approval issues (LMY-20, 42-48, 66, 71, 91, 92, 93, 128, 129; recheck).
+   Earlier hand-over, kept for reference:
+   **Hand-over (earlier):** (1) play-test on r1 (LMY-106: continue from the eleventh pass's hand-over in
    `docs/playtest-story.md`: Lord Lawton's, room 46, Holmes's half, and check the foolscap clue for LMY-127 at
    a larger render), time-boxed to one run; also look at the disguise/coat sprites if reached (not checked in game). (2) Retry item 4 if disk is 15 GB or more.
    (3) Linear milestones, then the final report here, listing open Needs-approval issues (LMY-20, 42-48,
