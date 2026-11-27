@@ -115,10 +115,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
    deferred; file a Linear issue. — status: **done** (side session
-   `item5-anim`, 2026-11-26). Engine commits `0b4114875`, `390081fc3` (branch
-   `claude/sherlock-engine-phase4`, not pushed); binary
-   `scummvm-phase5-anim`; smoke on it16 80/80. LMY-31 done, in-betweens
-   deferred as LMY-122. LMY-123 decided: smooth movement on (`dfc5a9a8f`).
+   `item5-anim`, 2026-11-26). Engine commits `0b4114875`, `390081fc3`,
+   `dfc5a9a8f` (branch `claude/sherlock-engine-phase4`, pushed to `fork`,
+   LMY-36); binary `scummvm-phase5-smooth`; smoke on it16 80/80. LMY-31 done,
+   in-betweens deferred as LMY-122. LMY-123 decided: smooth movement on.
    Details: `docs/phase5-animation.md`.
 6. **Phase 6: validation and release** (1.5 days):
    - a natural-entry play-test continuation as far as the time box allows
