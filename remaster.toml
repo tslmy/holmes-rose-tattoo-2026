@@ -178,14 +178,20 @@ rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2
             "10/remote-flux2-klein-9b/L2-clean-s47",
             "14/remote-flux2-klein-9b/L2-clean-s19",
             "16/remote-flux2-klein-9b/L2-clean-s19",
-            "16/remote-flux2-klein-9b/L2-repair"]
+            "16/remote-flux2-klein-9b/L2-repair",
+            # LMY-129: superseded by the L2-restore redraws (43 reticule, 77 case)
+            "43/remote-flux2-klein-9b/L2-clean-s19", "43/remote-flux2-klein-9b/L2-fix-s19",
+            "77/remote-flux2-klein-9b/L2-clean-s19", "77/remote-flux2-klein-9b/L2-clean-s31",
+            "77/remote-flux2-klein-9b/L2-clean-s47", "77/remote-flux2-klein-9b/L2-fix-s31"]
 # Redraws accepted by eye although a QA gate failed them (the user's call): count as passing.
 # 8 L2-restore (iteration 13, from L2-repair): the user accepted L2-repair on 2026-11-22 (LMY-77); the restore keeps
 # its lamps and adds the table. Failed gates are false positives (debris read as benches, the red sofa is there).
 # Provisional (Linear "Needs approval").
 # 7 L2-clean-s47 (it13 room note, LMY-99): dim, lamps dark, painted portraits; the "bench" obstacle is the
 # fallen lattice panel and the "missing" carpet and rack are there (provisional, 2026-11-26 orchestrator).
-accepted = ["8/remote-flux2-klein-9b/L2-restore", "7/remote-flux2-klein-9b/L2-clean-s47"]
+# 4 L2-restore (LMY-47): fails "obstacles" on the bench that is in the 1996 art.
+accepted = ["8/remote-flux2-klein-9b/L2-restore", "7/remote-flux2-klein-9b/L2-clean-s47",
+            "4/remote-flux2-klein-9b/L2-restore"]
 # Rooms whose 1996 art is deliberately tinted: the redraw takes the original's colour cast (Lab a/b).
 # 81: the red twin of card room 71 (LMY-18).
 tint_rooms = [81]
@@ -450,6 +456,40 @@ source = "L2-clean-s47"
 boxes = [[323, 264, 54, 76]]
 paste = false
 prompt = "Only change the surface of the cloth that hangs over the old wooden camera: make it a plain very dark brown heavy velvet with deep soft vertical folds, creases and a gentle sheen where the window light catches it, with no pattern, print or blotches. The cloth keeps exactly its present outline: the same short length, ending at the same bottom edge high above the floor, and the same width. Do not lengthen or enlarge it. Keep the camera body, lens, tripod and everything else exactly as they are."
+
+[bakeoff.restore.4]
+# LMY-47: relight of s41 (whole frame): dull and as dim as 1996, lamp posts cold, no people. `shade` only
+# darkens, to the 1996 plate's local brightness. The archway lamp is allowed (user, 2026-11-26).
+source = "L2-clean-s41"
+seed = 11
+boxes = [[-20, -20, 680, 520]]
+paste = false
+shade = { x0 = -200, ramp = 100 }
+feather = 1
+prompt = "Keep this photograph of the police station exactly as it is: the same stone facade, arch, door, windows, lamp posts, signs, bench, bollard, wagon and cobbles, all in the same places and shapes. Change only these things. The light is dim, soft and dull, as under a heavy overcast sky: warm neutral grey stone, brown cobbles, muted natural colours, no blue cast, not night. The wall around the arch is gently visible; the top of the picture, the street and the corners fall into shadow. The three-headed street lamp posts are cold, with clear unlit glass. All windows are dark. No people anywhere. The gold sign above the arch reads METROPOLITAN POLICE and the small brass plaque on the left wall reads NO LOITERING."
+
+[bakeoff.restore.43]
+# LMY-129: the reticule's front diamond was half drawn. The model only redraws it from a zoomed `crop`;
+# the boxes keep the edit to the case's two panels.
+source = "L2-clean-s19"
+seed = 23
+boxes = [[531, 330, 24, 24], [550, 330, 24, 31], [573, 334, 18, 27]]
+crop = [520, 310, 80, 60]
+paste = false
+match = true
+match_sigma = 8
+feather = 2
+prompt = "A photograph of an antique wooden case on curved legs, seen from a corner, in a dim room. Keep its shape, size, legs, brass handles, the curtain, floor and rug exactly where they are, and keep the same low warm light. Both visible side panels of the case are warm reddish-brown wood inlaid with the same marquetry: one complete diamond outlined by a thin pale wood line, with four straight unbroken sides and four sharp points, and a small blue-grey four-pointed star inlaid at its centre. The diamond on the right end panel is as whole and as clearly visible as the one on the left panel. The looped brass handle hangs on the right end panel near its left edge and does not hide the diamond."
+
+[bakeoff.restore.77]
+# LMY-129: the dispatch case read as two suitcases. The 1996 red case is pasted in first, so it stays one
+# red case as in room 12.
+source = "L2-clean-s31"
+seed = 5
+boxes = [[77, 314, 41, 34]]
+paste = true
+feather = 2
+prompt = "Make only the blurry low-resolution red rectangle sharp and photographic, keeping the rest of the photograph, its light and colours exactly as they are. It is one single closed Victorian dispatch case of deep red leather standing on its long edge on the floor, leaning against the cabinet: a flat rectangle with one front face, a thin edge, stitched corners and two small brass catches on top. Same outline, same size, same place."
 
 [bakeoff.room_notes]
 8 = "This room is an abandoned ruin just after an explosion, at dusk, cold and dim. The hanging brass fixture is a bare, bent, empty frame; the lantern by the window is dark, dusty glass. The only illumination is the faint pink twilight sky through the broken wall and roof, so the interior is in deep shadow, as dark as the original. Keep the dust, rubble and broken wood everywhere; do not turn it into a tidy furnished library."
