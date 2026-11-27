@@ -178,5 +178,16 @@ Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
   LMY-125, LMY-126. Lord Lawton's, room 46 and Holmes's half stay in LMY-106. Hand-over in
   `docs/playtest-story.md`, eleventh pass.
 
+Started 2026-11-26 late, exploratory, after release r1 (the driver leaves these alone):
+- `pilot-walk-cycle-video-g`: the user's gaming PC (RTX 4070 Ti, over SSH; hand-over in the side-session
+  note `gaming-pc-video-pilot.md`). Scope widened by the user on 2026-11-26: not only the walk cycles but
+  any hard case where the pipeline fell back to the upscaled 1996 asset (redraws rejected for flicker,
+  facing or lost objects; rooms and items too). Stronger models fit there, so try those cases there first
+  before accepting the fallback. Temporal stability is a hard requirement (LMY-71: "the flickering is
+  unacceptable").
+- `3d-reproject`: evaluate a fourth approach beside upscaling, image-to-image and image-to-video: build 3D
+  models of assets (figures, props, rooms), then render them back to 2D in the 1996 poses and camera.
+  Results in `docs/3d-reprojection.md`.
+
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
 issues (LMY-20, 42-48, 54, 71, 92), and free disk when it is under the floor.
