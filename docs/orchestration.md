@@ -139,6 +139,9 @@ Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
   its final sprite pack on the newest background pack named there.
 - `repro-pin`: reproducibility gaps LMY-114, LMY-116, LMY-117. New scripts go
   under `tools/`; edits to `remaster.toml` stay small and are committed at once.
+  — **done** 2026-11-26 (`a4eca5f`, `efaf7a2`; `docs/reproducing.md`). For item 6: once the release
+  pack is built, set `[pack] reference` (and `[engine]`) in `profiles/release/release.toml`, run
+  `uv run python tools/release_picks.py export` while `work/` still holds its inputs, and commit.
 - `playtest-11`: play-test pass 11 (LMY-106) from `p10_c3.000`.
 
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval

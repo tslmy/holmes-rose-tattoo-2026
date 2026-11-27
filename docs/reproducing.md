@@ -1,17 +1,39 @@
 # Rebuilding the playable remaster
 
 From a legal copy of the game, this repository and two machines to a playable build.
-Checked 2026-11-26. **Release refreshes these two names:**
+Checked 2026-11-26. The release's names and choices are tracked in
+[`profiles/release/`](../profiles/release/release.toml), which a release refreshes:
 
-- current pack: `generated/playable-overrides-2x-sprites-it16`
-- current engine: `work/engine/p4-tests/frozen/scummvm-phase4-menubg` (fork commit `844b26089`)
+| File | Pins |
+|---|---|
+| `release.toml` | current pack, engine commit and configure flags, texture freeze list, map frame, smoke save |
+| `picks.json` | per room: redraw level and seed (or baseline), by-eye acceptance, hashes of the redraw and of the pack's files; shipped props, hero resources and map |
+| `briefs.json` | the vision LLM's scene paragraph and per-object query/writing/clue flags |
+| `engines.json` | which engine commit and flags made which frozen binary |
+
+Current pack: `generated/playable-overrides-2x-sprites-it16`. Current engine:
+`work/engine/p4-tests/frozen/scummvm-phase5-smooth` (fork commit `dfc5a9a8f`).
+
+What has been checked (2026-11-26):
+
+- `release_picks.py check --work`: pins, it16, `remaster.toml` and `work/` agree on all 80 rooms.
+- `build_release_pack.py` at commit `a4eca5f`, from a snapshot of the inputs it16 was built from:
+  40,926 files, none different from it16, and 80/80 rooms rendered. The sprite stage has
+  changed since (LMY-60, LMY-120), so today's code gives a pack that differs from it16 on
+  purpose; refresh the pins with the next release pack.
+- `build_engine.py`: rebuilding `dfc5a9a8f` gave a binary with the same sha256 as
+  `scummvm-phase5-smooth`.
+- Not checked: a rebuild from game data with fresh redraws.
 
 Two limits today:
 
 - The engine commits are not on the public fork, so the engine builds only from this
   machine's local `scummvm-src` clone (LMY-36).
-- A rebuild gives a pack of the same kind, not the same pixels as the current pack: LLM
-  briefs, by-eye picks and some hand steps are not pinned (LMY-114).
+- The pins fix which level and seed each room takes and what it was prompted with, not the
+  image server's output. A rebuild gets the same pixels only where the server repeats itself;
+  `tools/release_picks.py check --work` lists the rooms where it did not. Repair and restore
+  redraws also depend on the vision model's QA findings, and QA must still run (`status ok`)
+  on a pinned redraw and see it differ from the original.
 
 Times come from this project's job records (M2 Max, image server and LLM on a second
 laptop). The chain has not been run end to end in one go.
@@ -48,59 +70,61 @@ Do not trust `--dry-run` on stages; it still queues jobs (LMY-76).
 | # | Command | Produces | About |
 |---|---|---|---|
 | 1 | `uv run remaster extract prepare brief baseline --all` | `work/extract`, `prepare`, `brief`, `baseline`: rooms, sprites, plates, prompts, ESRGAN backgrounds | 40 min |
-| 2 | the commands in [Sprite baselines](#sprite-baselines-and-map) | `enhanced/sprites-temporal`, cAnim upscales, the redrawn map | not timed |
-| 3 | `uv run remaster redraw-bg geometry qa --all` | `work/redraw-bg`, `geometry`, `qa`: candidate redraws and verdicts | 15-20 h |
-| 4 | the same command again | repair and restore redraws, which need step 3's verdicts | a few hours |
-| 5 | `uv run remaster clean-plates assemble --all` | `work/clean-plates`, `work/assemble`: one 2x background and its overrides per room | 45 min |
-| 6 | `uv run remaster sprite-test hero-walks` | cast sheets, `work/hero-walks`: walk cycles | 1 h |
-| 7 | `uv run remaster hero-poses` | talk and turn poses (uses this Mac's GPU) | 4 h |
-| 8 | `uv run remaster props npcs` | `work/props`: story-state props and room animations | 1 h |
+| 2 | `uv run python tools/release_picks.py apply` | the pinned briefs in `work/brief`, and `remaster.pinned.toml` | seconds |
+| 3 | the commands in [Sprite baselines](#sprite-baselines-and-map) | `enhanced/sprites-temporal`, cAnim upscales, the redrawn map | not timed |
+| 4 | `uv run remaster redraw-bg geometry qa --all` | `work/redraw-bg`, `geometry`, `qa`: candidate redraws and verdicts | 15-20 h |
+| 5 | the same command again | repair and restore redraws, which need step 4's verdicts | a few hours |
+| 6 | `uv run remaster --config remaster.pinned.toml clean-plates assemble --all` | `work/clean-plates`, `work/assemble`: one 2x background and its overrides per room | 45 min |
+| 7 | `uv run remaster sprite-test hero-walks` | cast sheets, `work/hero-walks`: walk cycles | 1 h |
+| 8 | `uv run remaster hero-poses` | talk and turn poses (uses this Mac's GPU) | 4 h |
+| 9 | `uv run remaster --config remaster.pinned.toml props npcs` | `work/props`: story-state props and room animations | 1 h |
+| 10 | `uv run python tools/release_picks.py apply` | moves pose and prop outputs the release does not ship out of the pack's way | seconds |
 
-Then build the pack (no single command yet, LMY-116). Both output directories must be new.
-The second command clones its base (APFS), so only the files it changes take new disk.
+Use `remaster.pinned.toml` only where the table does: in it every level but the pinned one is
+rejected, which would change what the repair redraws start from.
+
+Then build the pack and smoke-test every room. `<name>` must be new; the script writes
+`generated/<name>-bg` (backgrounds) and `generated/<name>` (the playable pack).
 
 ```bash
-uv run python tools/build_remaster_pack.py --output-dir generated/release-bg --map work/map/it8-s47/frame_000@2x.png
-```
-```bash
-uv run python -m remaster.sprite_pack generated/release-bg generated/release --freeze 18:18WTR01 18:18WTR02 18:18FOAM01 18:18FOAM02 18:18FOAM03 53:53HOOKA
+uv run python tools/build_release_pack.py release
 ```
 
-`generated/release` is the playable pack.
+It needs the engine (section 2) for the smoke test (`--no-smoke` skips it) and a Rose Tattoo
+save: `[smoke] save` in `release.toml` names one on the build machine; any save works. It is
+copied, not changed.
+
+Check the result against the pins:
+
+```bash
+uv run python tools/release_picks.py check --pack generated/release --work
+```
 
 ## 2. Engine
 
-Builds the engine commit named above in its own worktree (LMY-117). Configure takes
-seconds; the compile was not timed.
+Builds the commit and flags of `[engine]` in `release.toml` in a worktree of the `scummvm-src`
+submodule (`work/engine/build/<name>`), freezes the binary to
+`work/engine/p4-tests/frozen/<name>` and records it in `engines.json`:
 
 ```bash
-git -C scummvm-src worktree add --detach ../work/engine/release 844b26089
-```
-```bash
-cd work/engine/release && ./configure --disable-all-engines --enable-engine=sherlock --enable-freetype2 --disable-debug --enable-release && make -j8
+uv run python tools/build_engine.py
 ```
 
-Check that `configure` reports FreeType2: without it, text falls back to bitmap glyphs.
+The name defaults to the current engine's, and an existing binary is never overwritten: pass
+`--name` (and `--commit` for another commit) to build a new one, and commit `engines.json`.
 
-## 3. Check and play
-
-Smoke test, every room (give it any Rose Tattoo save; it is copied, not changed):
-
-```bash
-uv run python tools/smoke_rosetattoo_scenes.py --scummvm work/engine/release/scummvm --data-dir scummvm --save /path/to/rosetattoo.000 --pack generated/release --output-dir work/smoke/release --all
-```
-
-Play:
+## 3. Play
 
 ```bash
-mkdir -p work/saves && SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES="$PWD/generated/release" SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge work/engine/release/scummvm --path="$PWD/scummvm" --savepath="$PWD/work/saves" --extrapath="$PWD/work/engine/release/dists/engine-data" --themepath="$PWD/work/engine/release/gui/themes" rosetattoo
+mkdir -p work/saves && SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES="$PWD/generated/release" SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge work/engine/p4-tests/frozen/scummvm-phase5-smooth --path="$PWD/scummvm" --savepath="$PWD/work/saves" --extrapath="$PWD/work/engine/build/scummvm-phase5-smooth/dists/engine-data" --themepath="$PWD/work/engine/build/scummvm-phase5-smooth/gui/themes" rosetattoo
 ```
 
 The same settings exist as game options and `scummvm.ini` keys
 ([`phase4-engine.md`](phase4-engine.md#game-options-lmy-29)).
 
-On the machine that already has the build, replace `work/engine/release/scummvm` and
-`generated/release` with the current engine and pack named at the top.
+On the machine that built the binaries by hand, `work/engine/build/` is missing: point
+`--extrapath` and `--themepath` at the engine worktree there. Replace `generated/release` with
+the current pack to play it.
 
 ## Appendix
 
@@ -148,12 +172,19 @@ The London map (12 tiles on the image server):
 uv run python tools/redraw_rosetattoo_map.py --out-dir work/map/it8-s47 --seed 47
 ```
 
-### Choices that live in `remaster.toml`
+### Where the choices live
 
 By-eye rejections and acceptances (`[assemble]`), repair and restore boxes
 (`[bakeoff.restore.*]`), room prompt notes (`[bakeoff.room_notes]`) and sprite settings
-(`[sprites.*]`). Review items: `uv run remaster review`. Results and reasons:
-[`bakeoff-results.md`](bakeoff-results.md), [`phase3-sprites.md`](phase3-sprites.md).
+(`[sprites.*]`) are in [`remaster.toml`](../remaster.toml). Review items:
+`uv run remaster review`. Results and reasons: [`bakeoff-results.md`](bakeoff-results.md),
+[`phase3-sprites.md`](phase3-sprites.md). After a release changes the pack, rewrite the pins
+and commit them (set `[pack] reference` in `release.toml` first; `work/` must still hold what
+the pack was built from):
+
+```bash
+uv run python tools/release_picks.py export
+```
 
 A TrueType font at `<pack>/fonts/hires_font.ttf` overrides the engine's default
 (Liberation Serif). The repository ships none.
