@@ -170,6 +170,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    the one-run play-test box on r1: the bedroom desk at 2x against the no-pack original. The candlestick moves in
    both, and the foolscap clue is now visible (LMY-127 provisionally fixed, plain white wedge as a cosmetic
    follow-up). Comments on LMY-106 and LMY-127. Not reached: Lord Lawton's house, room 46, Holmes's half.
+   **Run 2026-11-27 (driver, 06:14 PST, item 6, short):** disk 14 GB (floor 15), so step (2) stays blocked. Lawton's is
+   gated by flag 22 (scene 22 map icon; set by `PERU02D.TLK` topic 1, the newspaper in scene 2) and flag 2020 (`PERU44D.TLK`
+   topic 1). Probes from the r1 bedroom save: a right-edge click gives a description box, not the map, and a left-edge click
+   did not walk out. Comment on LMY-106. Not reached: Lawton's, room 46, Holmes's half.
    **Hand-over (next run):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
