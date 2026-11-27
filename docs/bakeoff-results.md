@@ -2,7 +2,9 @@
 
 ## Iteration 15: walk-through redraws, pack it18 (2026-11-27, side session)
 
-Three redraws the user asked for on 2026-11-26 (LMY-129, LMY-47). Each is an `L2-restore` of an existing redraw
+Three redraws the user asked for on 2026-11-26 (LMY-129, LMY-47). **User verdict, 2026-11-27: rooms 43 and 77
+are good; the room 4 redraw is worse than what it replaces.** Room 4 was dropped from the config and from it18
+(commit `3670aca`, which also reverts the `not_gated` option); its notes below are kept for a retry. Each is an `L2-restore` of an existing redraw
 (`[bakeoff.restore.<room>]`: source, seed, boxes, prompt); the pipeline reproduces the picked candidates pixel for pixel.
 
 - **Room 43 reticule:** editing the whole room left the shadowed end panel as it was in every seed. The restore step
@@ -19,8 +21,9 @@ Three redraws the user asked for on 2026-11-26 (LMY-129, LMY-47). Each is an `L2
 - **Room 4, weak spots:** the redraw's wall plaque reads as gibberish (hidden in game under the engine's object)
   and the street sign is a smear. Re-measure the room 4 `[[typeset.signs]]` quads (orchestration item 7) before typesetting
   on it18. The door is dark red (grey in 1996). The scene brief calls the plaque "CELLS"; 1996 reads "NO LOITERING".
-- **Pack:** `generated/playable-overrides-2x-remaster-it18` (APFS clone of it17 with rooms 4, 43 and 77 re-assembled).
-  No sprite layer yet: run `remaster.sprite_pack` on it for the next snapshot.
+- **Packs:** `generated/playable-overrides-2x-remaster-it18` (APFS clone of it17 with rooms 43 and 77 re-assembled;
+  room 4 as in it17) and `generated/playable-overrides-2x-sprites-it18` (`sprite_pack`, same freezes and counts as
+  it17; log `work/it18-sprite-pack.log`; smoke `work/smoke/it18-sprites.log`).
 - **Local comparisons (not in git):** `work/it18/room04.png`, `room43.png`, `room77.png` (1996, it17, it18).
 - **Checks:** smoke 80/80 on it18 (`scummvm-phase5-smooth`, `work/smoke/it18.log`; rooms 4, 43 and 77 again after
   the room 4 wagon fix, `work/smoke/it18-r4`). Occlusion (`work/occlusion/it18run-it17` and `-it18`): no failed
