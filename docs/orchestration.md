@@ -216,6 +216,16 @@ Started 2026-11-26 late, exploratory, after release r1 (the driver leaves these 
   Outcome: adopt for rigid animated props (room 44's fan first). For hero walks the user judged 3D worse than
   video generation (2026-11-27), so heroes stay on the video route.
 
+Route policy for sprites (user, 2026-11-27):
+- Small inanimate objects (props, furniture, mechanisms), animated or not: 3D re-projection first (the 3D
+  session; `docs/3d-reprojection.md`).
+- Animated living figures (heroes, NPCs, animals): video generation first (the gaming-PC session). If video fails
+  the gates even with an upscaled or image-to-image reference, fall back to: build a 3D model, tweak it, render
+  it to an image, and use that render as the reference for another video-generation try.
+- Upscaled 1996 art stays only where both routes fail; record why.
+- This supersedes "drop the NPC redraw until the video route is ready" (LMY-93): NPCs now go the video route,
+  after the heroes.
+
 Before the real release (walk-through decisions, 2026-11-26; not for the driver before 12-05 unless an item says so;
 full list in the side-session note `walkthrough-decisions.md`):
 - Animation through video generation on the gaming PC; flicker is a hard fail; rebuild the pack only once stable.
