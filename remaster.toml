@@ -189,9 +189,7 @@ rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2
 # Provisional (Linear "Needs approval").
 # 7 L2-clean-s47 (it13 room note, LMY-99): dim, lamps dark, painted portraits; the "bench" obstacle is the
 # fallen lattice panel and the "missing" carpet and rack are there (provisional, 2026-11-26 orchestrator).
-# 4 L2-restore (LMY-47): fails "obstacles" on the bench that is in the 1996 art.
-accepted = ["8/remote-flux2-klein-9b/L2-restore", "7/remote-flux2-klein-9b/L2-clean-s47",
-            "4/remote-flux2-klein-9b/L2-restore"]
+accepted = ["8/remote-flux2-klein-9b/L2-restore", "7/remote-flux2-klein-9b/L2-clean-s47"]
 # Rooms whose 1996 art is deliberately tinted: the redraw takes the original's colour cast (Lab a/b).
 # 81: the red twin of card room 71 (LMY-18).
 tint_rooms = [81]
@@ -235,9 +233,6 @@ extra_boxes = { "6" = [[216, 322, 432, 385]] }
 # 7: the cloakroom door and axe vanish when it is opened (LMY-103). 12: Move takes the candlestick off the
 # foolscap (LMY-127).
 state_objects = { "7" = ["Door", "DoorW"], "12" = ["12CANDLE"] }
-# not_gated ("scene" = [names]): flag-gated objects that are there in every state. 4: wagon1 and wagon2 are the
-# Watson and Holmes copies of the wagon already painted into the 1996 background (LMY-47).
-not_gated = { "4" = ["wagon1"] }
 
 [geometry]
 # LMY-113: rooms whose redraw lines up with the 1996 art unwarped; the fitted warp (p95 over 30 px) bent them.
@@ -456,17 +451,6 @@ source = "L2-clean-s47"
 boxes = [[323, 264, 54, 76]]
 paste = false
 prompt = "Only change the surface of the cloth that hangs over the old wooden camera: make it a plain very dark brown heavy velvet with deep soft vertical folds, creases and a gentle sheen where the window light catches it, with no pattern, print or blotches. The cloth keeps exactly its present outline: the same short length, ending at the same bottom edge high above the floor, and the same width. Do not lengthen or enlarge it. Keep the camera body, lens, tripod and everything else exactly as they are."
-
-[bakeoff.restore.4]
-# LMY-47: relight of s41 (whole frame): dull and as dim as 1996, lamp posts cold, no people. `shade` only
-# darkens, to the 1996 plate's local brightness. The archway lamp is allowed (user, 2026-11-26).
-source = "L2-clean-s41"
-seed = 11
-boxes = [[-20, -20, 680, 520]]
-paste = false
-shade = { x0 = -200, ramp = 100 }
-feather = 1
-prompt = "Keep this photograph of the police station exactly as it is: the same stone facade, arch, door, windows, lamp posts, signs, bench, bollard, wagon and cobbles, all in the same places and shapes. Change only these things. The light is dim, soft and dull, as under a heavy overcast sky: warm neutral grey stone, brown cobbles, muted natural colours, no blue cast, not night. The wall around the arch is gently visible; the top of the picture, the street and the corners fall into shadow. The three-headed street lamp posts are cold, with clear unlit glass. All windows are dark. No people anywhere. The gold sign above the arch reads METROPOLITAN POLICE and the small brass plaque on the left wall reads NO LOITERING."
 
 [bakeoff.restore.43]
 # LMY-129: the reticule's front diamond was half drawn. The model only redraws it from a zoomed `crop`;
