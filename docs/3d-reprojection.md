@@ -223,7 +223,7 @@ how visible r1's box is on the redraw. That splits the objects by route:
 | --- | --- | --- |
 | Background-restore or small-change sprites (d96 ≤ 5) | cut the redraw at the warped box; keep only the 1996 pixels that change | `21WALL`, `Stit49a4`, `01FRONT`, leaks in 35: **batch 1, done** |
 | Rigid animated objects that the redraw does not paint | Blender rigid model or planar re-projection, motion fitted to 1996 | `18BOAT` family (68:28-29 always on screen, 18:21-23) and `40DCLOSB`: **batch 2, done** |
-| State objects (open or closed) whose closed state the redraw paints | hinge model on the redraw's own part (as the pedals) | `16STVOPN` stove (clue), `15WARD` wardrobe (clue), `25COALO/M`, `11SAFCL/OP`, `Bust2`, kiosk shutter 1:27, `02RTOPEN`, and `23BALLSH` (its balls are painted into the redraw): batch 3 |
+| State objects (open or closed) whose closed state the redraw paints | hinge on the redraw's own part, or a graded restore cut | `16STVOPN` stove (clue), `15WARD` wardrobe (clue), `25COALO/M`, `11SAFCL/OP`, `Bust2`, kiosk shutter 1:27, `02RTOPEN`: **batch 3, done**; `23BALLSH` waits for a ball-free plate (LMY-134) |
 | Small pickups the redraw leaves out | keep r1 unless a later look pass restyles the 1996 item once | `18Gun`, `Lantern`, `Brandy2`, `Match Box`, ...: batch 4, low priority |
 | Not for this route | see "What 3D can't do" below | flames, fish, signs, figure poses |
 
@@ -327,7 +327,56 @@ art.*
 - **Not taken into this batch.**
   - `57LAMP1A` and `57DOOR2A` (the bomb in the prologue): fire and explosion, not rigid.
   - `23BALLSH` (the cue shot in room 23): the redraw paints the balls at rest on the table, so moving balls would
-    double them. It needs the balls out of the plate first: batch 3, with the other state objects.
+    double them. It needs the balls out of the plate first (batch 3 below, LMY-134).
+
+### Batch 3: state objects (open and closed)
+
+![Batch 3 in the room, animated: before (r1) and after, alternating](../work/3d-pilot/batch3_before_after.gif)
+
+*Animated, as for batch 1: each tile alternates r1 as shipped and the layer, in the room at the object's box.*
+
+These are the hidden sprites that show an object in its other story state: the stove opened, the wardrobe opened,
+the painting swung off the safe. The redraw paints the object in its first state, so r1 shows the 1996 upscale in a
+box over a differently drawn object. Each one got the simplest route that reads right next to the redraw.
+
+| Object | Room | Route | Patch r1 → layer |
+| --- | --- | --- | --- |
+| `16STVOPN` stove, open (clue: the formula paper is inside) | 16 | hinge on the redraw's own door (`batch/build_stove.py`) | 5.0 → 0.7 |
+| `16Paper`, the paper in the open stove | 16 | 1996 paper over the new open stove, raised 4 px | (shown with the stove) |
+| `11SAFCL` / `11SAFOP` safe behind the painting | 11 | hinge on the redraw's own painting (`batch/build_safe.py`) | 26.9 / 28.7 → 17.6 / 18.9 |
+| `Bust2`, the bust moved | 11 | r1's redrawn `Bust1` moved (`batch/build_bust.py`) | 9.8 → 10.3 |
+| `15WARD` wardrobe, open (clue) | 15 | restore cut, graded (`15:27@g`) | 14.3 → 7.4 |
+| `Closed`, kiosk shutter | 1 | every 1996 pixel, graded (`1:27@-1g`) | 33.0 → 33.0 |
+| `25COALO`, `25COALM` coal box | 25 | restore cut, graded | 2.8 → 1.7 |
+| `02RTOPEN` roll-top, open | 2 | restore cut, graded | 3.7 → 3.1 |
+
+*Patch as in batch 1. For a state sprite the change from the redraw is the point (an open door must differ), so
+the number only tracks seams and old-art boxes; the judgement is by eye.*
+
+- **Stove.** The 1996 open stove is a dark hole over an older stove design. The layer opens the redraw's own grille
+  door on its left hinge: the door leaf, mirrored (its back) and in shade, is warped to a narrow quad left of the
+  hinge, and the opening is a dark, cold firebox (the story says the stove is cold). The paper sprite (`16Paper`)
+  was an opaque 1996 box. It is now the new open stove plus the 1996 paper pixels, raised 4 px into the redraw's
+  smaller opening, so the clue is in place and readable.
+- **Safe.** The redraw's painting is larger and in a different place from the 1996 one. The layer removes it,
+  refills the wall from the redraw's own wallpaper (it repeats every 21 px across; each hidden pixel copies the
+  clean strip right of the painting, with a smoothed per-row gain), puts the 1996 safe face back, and warps the
+  redraw's painting to the 1996 open quad (hinged on the right, in shade).
+- **Bust.** `Bust1` and `Bust2` are one silver bust in 1996 that moves 29 px left. r1 redrew `Bust1` as a cream bust,
+  and the redraw also paints that bust into the plate. The layer's `Bust2` is r1's `Bust1` sprite moved by the warped
+  shift, with its own alpha, so the moved bust is the same bust. The plate's painted copy still stays at the old
+  place while `Bust2` is up, as in r1: two busts. That needs the bust out of the plate (LMY-134).
+- **Graded restore (`@g`).** `build_restore.py` can now grade the kept 1996 pixels to the redraw: a per-channel
+  mean/std transfer measured on a 12 px ring around the box (1996 background → redraw), applied by saturation. So
+  the wardrobe's mahogany door becomes the redraw's oak while the grey suit keeps its 1996 greys. `T=-1` keeps every
+  1996 pixel (the kiosk shutter, whose planks match the 1996 kiosk too closely for a threshold).
+- **Not taken.** `23BALLSH`: the plate paints three balls at rest, and the 1996 shot draws them moving, so they are
+  doubled in r1 and in any sprite-only fix. With a ball-free plate it is a plain restore sprite
+  (`build_restore.py 23:27@40` builds it). Recorded in LMY-134.
+- **In-game check.** A partial APFS clone of r1 (scenes 1, 2, 11, 15, 16, 25 and the shared sprite folders), with
+  and without the layer. All 12 runs passed, and the sidecar validator passed. Only room 1's shutter shows at load
+  (`batch/b3_engine1.png`: warmer planks, no box). The other dumps are pixel-identical, because the other sprites
+  wait for a story trigger, so they were checked offline at their warped boxes. The clone was deleted afterwards.
 
 ### What 3D can't do (running list)
 
@@ -341,6 +390,7 @@ art.*
 | `Pebble`, `Formula` (room 1) | 1996 placeholder labels, not art |
 | `50ROLLIN`, `50NOROLL`, `50PIANO` (rooms 50, 61) | the piano front is redrawn differently; with room 61's pedals (LMY-132) |
 | `53LEVER1` | blocked by the redraw's lamp (LMY-132) |
+| `23BALLSH` cue shot (room 23) | the plate paints the balls at rest; needs a ball-free plate (LMY-134) |
 
 ## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
 
