@@ -224,7 +224,7 @@ how visible r1's box is on the redraw. That splits the objects by route:
 | Background-restore or small-change sprites (d96 ≤ 5) | cut the redraw at the warped box; keep only the 1996 pixels that change | `21WALL`, `Stit49a4`, `01FRONT`, leaks in 35: **batch 1, done** |
 | Rigid animated objects that the redraw does not paint | Blender rigid model or planar re-projection, motion fitted to 1996 | `18BOAT` family (68:28-29 always on screen, 18:21-23) and `40DCLOSB`: **batch 2, done** |
 | State objects (open or closed) whose closed state the redraw paints | hinge on the redraw's own part, or a graded restore cut | `16STVOPN` stove (clue), `15WARD` wardrobe (clue), `25COALO/M`, `11SAFCL/OP`, `Bust2`, kiosk shutter 1:27, `02RTOPEN`: **batch 3, done**; `23BALLSH` waits for a ball-free plate (LMY-134) |
-| Small pickups the redraw leaves out | keep r1 unless a later look pass restyles the 1996 item once | `18Gun`, `Lantern`, `Brandy2`, `Match Box`, ...: batch 4, low priority |
+| Small pickups the redraw leaves out | graded restore cut where the 1996 box carries old background; otherwise keep r1 until a look pass | `03WDDOOR`, `16NOTES4`, `24WORDRO`, `02RTOPN2`, `08BDOWN`, `Bank Notes`: **batch 4, done**; `Lantern`, `Match Box`, ...: r1 |
 | Not for this route | see "What 3D can't do" below | flames, fish, signs, figure poses |
 
 ### Batch 1: background-restore and small-change sprites
@@ -377,6 +377,33 @@ the number only tracks seams and old-art boxes; the judgement is by eye.*
   and without the layer. All 12 runs passed, and the sidecar validator passed. Only room 1's shutter shows at load
   (`batch/b3_engine1.png`: warmer planks, no box). The other dumps are pixel-identical, because the other sprites
   wait for a story trigger, so they were checked offline at their warped boxes. The clone was deleted afterwards.
+
+### Batch 4: item and state sprites with old background in the box
+
+![Batch 4 in the room, animated: before (r1) and after, alternating](../work/3d-pilot/batch4_before_after.gif)
+
+The remaining single-frame sprites were ranked by how much of each 1996 frame is just the 1996 background (within
+24 levels). Where that share is high, r1's box shows old background around the item, and the graded restore cut
+(`build_restore.py sc:ri@g`) replaces it with the redraw.
+
+| Object | Room | Old background in the 1996 frame | Patch r1 → layer |
+| --- | --- | ---: | --- |
+| `03WDDOOR` wardrobe door | 3 | 87% | 5.6 → 2.3 |
+| `16NOTES4` notes on the table | 16 | 81% | 21.0 → 7.4 |
+| `24WORDRO` wardrobe | 24 | 78% | 4.9 → 3.1 |
+| `02RTOPN2` roll-top | 2 | 75% | 2.7 → 1.8 |
+| `08BDOWN` board down | 8 | 74% | 5.2 → 2.7 |
+| `Bank Notes` | 61 | 30% | 2.5 → 2.1 |
+
+- **Kept as r1.**
+  - `02GUN`, `18Gun`, `spring`: no visible change (patch under 0.6 either way).
+  - `51safee`: its 1996 frame differs from the 1996 floor across the whole box, so the cut keeps the old box.
+  - The other pickups (`Lantern`, `Match Box`, `05BOOK`, ...): the 1996 frame is the item alone, with no
+    background to replace. They wait for a look pass that restyles the item itself.
+  - Banners, figure sprites and the piano front: see the list below.
+- **In-game check.** A partial clone (scenes 2, 3, 8, 16, 24, 61) with and without the layer: all 12 runs passed,
+  and the sidecar validator passed. The dumps at load are pixel-identical, because all six sprites wait for a story
+  trigger, so they were checked offline. The clone was deleted afterwards.
 
 ### What 3D can't do (running list)
 
