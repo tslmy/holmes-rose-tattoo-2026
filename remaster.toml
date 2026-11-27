@@ -218,8 +218,9 @@ pad = 96            # picture px of context around the footprint in the edit cro
 baseline_dilate = 5 # baseline rooms: 2x px (kernel size)
 extra_boxes = { "6" = [[216, 322, 432, 385]] }
 # state_objects ("scene" = [names]): never-gated objects that a use removes, painted out like the gated ones.
-# 7: the cloakroom door and axe vanish when it is opened (LMY-103).
-state_objects = { "7" = ["Door", "DoorW"] }
+# 7: the cloakroom door and axe vanish when it is opened (LMY-103). 12: Move takes the candlestick off the
+# foolscap (LMY-127).
+state_objects = { "7" = ["Door", "DoorW"], "12" = ["12CANDLE"] }
 
 [geometry]
 # LMY-113: rooms whose redraw lines up with the 1996 art unwarped; the fitted warp (p95 over 30 px) bent them.
