@@ -412,6 +412,14 @@ identity_warp = true
 shade = { x0 = 740, ramp = 130 }
 prompt = "The blurry low-resolution painted patch on the floor in front of the fireplace must become photographic. It shows two things: a small low round dark wooden tea table standing in front of the hearth, and on the floor in front of it the fallen, bent, bare brass frame of a hanging chandelier lying on its side. Keep both exactly where they are, at exactly the same small size and shape. Give them and the floorboards around them the same dim light, materials and detail as the rest of the room. Change nothing else."
 
+[bakeoff.restore.10]
+# LMY-126: the redraw dropped the agapanthus's flowers (a clue) and made its pale urn terracotta.
+source = "L2-clean-s19"
+boxes = [[352, 290, 68, 74]]
+match = true
+match_sigma = 3
+prompt = "Make only the blurry low-resolution patch by the front door sharp and photographic, keeping the rest of the photograph, its light and colours exactly as they are. The patch shows a plant with long dark green strap leaves and clusters of small yellow-orange funnel-shaped flowers, in a pale cream-white stone urn. Same place, same shape, same size."
+
 [bakeoff.restore.14]
 # LMY-121: two modern light switches by the ward door and a modern lever handle; the 1996 art has a plain lock.
 source = "L2-clean-s19"
