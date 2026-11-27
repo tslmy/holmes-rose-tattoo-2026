@@ -246,7 +246,11 @@ full list in the side-session note `walkthrough-decisions.md`):
 - Redraw setup: add a back view and a facing direction to the walk references; the cast sheet shows a peaked cap
   with a red emblem, not a deerstalker.
 - Redraws: room 43 reticule (broken parquetry), room 77 case (one case, red as in 1996), room 4 (the lamp is
-  allowed, no painted-in people, dim as 1996) (LMY-129, LMY-47).
+  allowed, no painted-in people, dim as 1996) (LMY-129, LMY-47). **Done** 2026-11-27, side session:
+  `generated/playable-overrides-2x-remaster-it18` (it17 with rooms 4, 43 and 77) is **ready to fold into the next
+  snapshot**; run `remaster.sprite_pack` on it, `r1` and "Current packs" are unchanged
+  (`docs/bakeoff-results.md`, iteration 15). Room 4 has a new background, so the 3D session must rebuild its room 4
+  sign restore sprite on it18, and item 7 must measure the room 4 typeset quads again.
 - Segmentation matting (queued 2026-11-27 for the gaming PC, right after the hero walks): soft alpha from a
   segmentation or matting model for the 767 cAnims and the room objects, replacing the pixel-difference cut in
   `assemble.canim_sprites` and the rejected object outlines (LMY-91/92). Feeds the video route (clean figures on

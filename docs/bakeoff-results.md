@@ -1,5 +1,33 @@
 # Phase 1 bake-off results
 
+## Iteration 15: walk-through redraws, pack it18 (2026-11-27, side session)
+
+Three redraws the user asked for on 2026-11-26 (LMY-129, LMY-47). Each is an `L2-restore` of an existing redraw
+(`[bakeoff.restore.<room>]`: source, seed, boxes, prompt); the pipeline reproduces the picked candidates pixel for pixel.
+
+- **Room 43 reticule:** editing the whole room left the shadowed end panel as it was in every seed. The restore step
+  now takes a `crop` (the model sees only that part, enlarged) and a per-room `seed`
+  (delegate task `it18-restore-crop`). From `L2-clean-s19`, seed 23: both panels have a complete diamond with a
+  blue-grey star, as in 1996; the end panel is lighter than in it17.
+- **Room 77 case:** from `L2-clean-s31`, seed 5, with the 1996 pixels pasted in first: one red case standing on its
+  edge. It keeps the two dark dots of 1996; a faint reddish mark remains on the floor at its right.
+- **Room 4 (was 1996 art in it17):** from `L2-clean-s41`, seed 11, the whole frame relit and `shade`d: grey and dim,
+  lamp posts cold, windows dark, no people, "METROPOLITAN POLICE" spelled right (mean luma 67, 1996 71).
+  QA fails "obstacles" on the bench that is in 1996, so it is in `[assemble] accepted`. Its change from the original
+  (18.2) is under `bakeoff_min_change`; a by-eye pick now skips that gate. `[clean_plates] not_gated` keeps the
+  wagon: it is painted into the 1996 background, and cleaning it left a pale halo round a second wagon.
+- **Room 4, weak spots:** the redraw's wall plaque reads as gibberish (hidden in game under the engine's object)
+  and the street sign is a smear. Re-measure the room 4 `[[typeset.signs]]` quads (orchestration item 7) before typesetting
+  on it18. The door is dark red (grey in 1996). The scene brief calls the plaque "CELLS"; 1996 reads "NO LOITERING".
+- **Pack:** `generated/playable-overrides-2x-remaster-it18` (APFS clone of it17 with rooms 4, 43 and 77 re-assembled).
+  No sprite layer yet: run `remaster.sprite_pack` on it for the next snapshot.
+- **Local comparisons (not in git):** `work/it18/room04.png`, `room43.png`, `room77.png` (1996, it17, it18).
+- **Checks:** smoke 80/80 on it18 (`scummvm-phase5-smooth`, `work/smoke/it18.log`; rooms 4, 43 and 77 again after
+  the room 4 wagon fix, `work/smoke/it18-r4`). Occlusion (`work/occlusion/it18run-it17` and `-it18`): no failed
+  samples and none judged, the same on it17 and it18, so it says little; room 43 renders one sample in both.
+  Engine frames of the three rooms looked at: the new case and reticule are drawn, and in room 4 the engine's own
+  "No Loitering" object covers the redraw's plaque.
+
 ## Iteration 14: background leftovers, packs it17 (2026-11-26, side session bg-leftovers)
 
 - **Stale clean plate (LMY-109):** `clean-plates` records a hash of the picture it cleaned; `assemble` refuses a
