@@ -170,7 +170,15 @@ rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2
             # 8 L2-repair: no table or fallen chandelier before the fireplace, bright ruin (LMY-100); 46: dither
             # blotches on the camera cloth (LMY-111). Both superseded by their L2-restore redraws.
             "8/remote-flux2-klein-9b/L2-repair",
-            "46/remote-flux2-klein-9b/L2-clean-s47", "46/remote-flux2-klein-9b/L2-fix-s47"]
+            "46/remote-flux2-klein-9b/L2-clean-s47", "46/remote-flux2-klein-9b/L2-fix-s47",
+            # LMY-121 (14 switches, door handle) and LMY-126 (10 plant): superseded by their L2-restore redraws;
+            # LMY-113: room 16 keeps s53, the redraw checked against the identity warp.
+            "10/remote-flux2-klein-9b/L2-clean-s19",
+            "10/remote-flux2-klein-9b/L2-clean-s41",
+            "10/remote-flux2-klein-9b/L2-clean-s47",
+            "14/remote-flux2-klein-9b/L2-clean-s19",
+            "16/remote-flux2-klein-9b/L2-clean-s19",
+            "16/remote-flux2-klein-9b/L2-repair"]
 # Redraws accepted by eye although a QA gate failed them (the user's call): count as passing.
 # 8 L2-restore (iteration 13, from L2-repair): the user accepted L2-repair on 2026-11-22 (LMY-77); the restore keeps
 # its lamps and adds the table. Failed gates are false positives (debris read as benches, the red sofa is there).
@@ -416,10 +424,10 @@ prompt = "The blurry low-resolution painted patch on the floor in front of the f
 [bakeoff.restore.10]
 # LMY-126: the redraw dropped the agapanthus's flowers (a clue) and made its pale urn terracotta.
 source = "L2-clean-s19"
-boxes = [[352, 290, 68, 74]]
-match = true
-match_sigma = 3
-prompt = "Make only the blurry low-resolution patch by the front door sharp and photographic, keeping the rest of the photograph, its light and colours exactly as they are. The patch shows a plant with long dark green strap leaves and clusters of small yellow-orange funnel-shaped flowers, in a pale cream-white stone urn. Same place, same shape, same size."
+# the edit keeps the light, so no match (a per-channel match tinted the dark box edge blue)
+boxes = [[348, 278, 72, 86]]
+feather = 5
+prompt = "Make only the blurry low-resolution patch by the front door sharp and photographic, keeping the rest of the photograph, its light and colours exactly as they are. The patch shows a plant with long dark green strap leaves and clusters of small yellow-orange funnel-shaped flowers, in a pale cream-white stone urn. A modest plant: its leaves and flowers stay well inside the patch and clear of the white pillar. Same place, same shape, same small size."
 
 [bakeoff.restore.14]
 # LMY-121: two modern light switches by the ward door and a modern lever handle; the 1996 art has a plain lock.
