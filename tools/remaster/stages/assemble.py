@@ -34,6 +34,7 @@ import json
 import shutil
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -348,6 +349,18 @@ def _rebuild_frame(fr: np.ndarray, alpha: np.ndarray, ref: np.ndarray, same: np.
     return np.dstack([rgb.clip(0, 255).astype(np.uint8), alpha2])
 
 
+def smooth_overlay(fr: np.ndarray, alpha: np.ndarray, ref: np.ndarray, R: np.ndarray) -> np.ndarray:
+    """A light or shadow overlay as the redraw times the frame's smoothed, bounded brightness change (LMY-125):
+    no 1996 pixel survives, so dithered glow edges cannot show as black or coloured junk. RGBA at 2x."""
+    size = (2 * fr.shape[1], 2 * fr.shape[0])
+    weights = np.array([0.299, 0.587, 0.114])
+    was, now = (cv2.GaussianBlur((v @ weights).astype(np.float32), (0, 0), 2.0) for v in (ref, fr))
+    gain = np.clip((now + 8) / (was + 8), 0.8, 1.25)
+    gain = np.asarray(Image.fromarray(gain.astype(np.float32)).resize(size, Image.BILINEAR))
+    alpha2 = np.asarray(Image.fromarray(alpha).resize(size, Image.NEAREST))
+    return np.dstack([(R * gain[..., None]).clip(0, 255).round().astype(np.uint8), alpha2])
+
+
 def ambience_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path, *,
                      tolerance: int = 8, min_bg_fraction: float = 0.2,
                      shift_tolerance: int = 24) -> list[dict]:
@@ -488,7 +501,10 @@ def ambience_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: 
             R = np.asarray(background.convert("RGB").crop((2 * x0, 2 * y0, 2 * x0 + 2 * w, 2 * y0 + 2 * h)))
             if (w, h) != (sw, sh):  # scaled: resample the drawn box to the frame's 2x size
                 R = np.asarray(Image.fromarray(R).resize((2 * sw, 2 * sh), Image.LANCZOS))
-            out = _rebuild_frame(fr, alpha, ref, same, tint, shift, R)
+            if f"{scene}/{obj.get('name', '')}" in (cfg.section("assemble").get("smooth_overlays") or []):
+                out = smooth_overlay(fr, alpha, ref, R)
+            else:
+                out = _rebuild_frame(fr, alpha, ref, same, tint, shift, R)
             Image.fromarray(out, "RGBA").save(out_dir_room / f"frame_{i:03d}@2x.png")
             count += 1
         if count:

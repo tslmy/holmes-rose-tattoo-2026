@@ -194,6 +194,10 @@ warp_back_rooms = [8]
 # Animated overlays whose unmatched 1996 pixels are dither flecks: they take the redraw ("scene/name").
 # 14: the curtain shadows showed as dark specks (LMY-107).
 despeckle = ["14/14SHDW1", "14/14SHDW2"]
+# Light and shadow overlays drawn as the redraw times a smooth brightness change: their 1996 pixels showed as
+# black junk round the room 11 chandelier and room 12 lamp shades, and specks on the jug (LMY-125).
+smooth_overlays = ["11/11LGT1", "11/11LGT2", "11/11SHDW4", "12/12LIGHT1", "12/12LIGHT2", "12/12LIGHT3",
+                   "12/12SHDW1", "12/12SHDW2", "12/12SHDW3", "12/12SHDW4"]
 # Static objects the redraw lost or replaced (found by eye): their sprite is the upscaled 1996 object,
 # brightness-matched, instead of a cut of the redraw ("scene/name", LMY-124).
 baseline_objects = ["3/Npaper", "12/Case", "22/Box", "34/Gasogene",
