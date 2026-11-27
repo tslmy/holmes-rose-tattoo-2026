@@ -5,6 +5,9 @@ Study, 2026-11-26. A fourth route beside upscaling, image-to-image redraws and i
 render it back to 2D. Exploratory; it does not block release r1. Experiment files are untracked under
 `work/3d-pilot/` (game-derived; not in git).
 
+> Images below are local only: they point into `work/3d-pilot/` (game-derived, untracked), so they show in this
+> checkout and not on GitHub or the docs site.
+
 ## Answer first
 
 - **Temporal stability is solved by construction.** A rigid or skinned mesh with a fixed texture cannot flicker:
@@ -96,6 +99,11 @@ The cases r1 left on the upscaled 1996 art (`docs/phase3-sprites.md`, "Close-out
 
 ## Pilot 1: the room 44 ceiling fan (`44FAN`, 10 frames)
 
+![Fan, animated: 1996 upscale, r1 as shipped, 3D render over a clean plate](../work/3d-pilot/fan/r2_compare.gif)
+
+*Top to bottom: the 1996 frame upscaled; r1 as it ships (wallpaper shows between the blades); the 3D fan rendered
+over a clean plate. Animated.*
+
 - **Fit (Mac, numpy, 8 s).** Blade pixels per frame = difference from the 10-frame median. A projected
   paddle-blade model (blade count, turn per frame, radius, camera elevation and distance, blade pitch, motion blur)
   was fitted by silhouette IoU. Free per-frame angles were noisy; constraining to steady rotation gave the answer:
@@ -115,6 +123,15 @@ The cases r1 left on the upscaled 1996 art (`docs/phase3-sprites.md`, "Close-out
   `work/3d-pilot/fan_fit3.py`, `fan_fit.json`, `fan_plate_s8.png`.
 
 ## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
+
+![Walk-away loop, animated: r1, Seedance, 3D inflated, 3D Hunyuan, 3D Hunyuan with coat damping](../work/3d-pilot/walk/compare.gif)
+
+*Animated. Columns: the 1996 upscale as in r1; Seedance (video); 3D inflated silhouette; 3D Hunyuan mesh; 3D
+Hunyuan with coat damping.*
+
+![Three frames side by side, same columns](../work/3d-pilot/walk/compare_strip.png)
+
+*Three frames of the loop, same columns, for a still comparison.*
 
 Pipeline, each step a script under `work/3d-pilot/walk/`:
 
