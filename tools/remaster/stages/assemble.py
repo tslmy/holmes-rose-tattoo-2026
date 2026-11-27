@@ -189,8 +189,13 @@ def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path
         out_path = out_dir / f"room_{index:03d}" / "frame_000@2x.png"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         record = {"name": layer["name"], "image_index": index, "path": str(out_path)}
-        own = recut_frame(cfg, background, alpha, x, y, flipped=bool(layer.get("flipped")), redrawn=redrawn,
-                          resource=f"scene_{scene:03d}/room_{index:03d}")
+        lost = redrawn and f"{scene}/{layer['name']}" in (cfg.section("assemble").get("baseline_objects") or [])
+        if lost:
+            cut = baseline_object(cfg, scene, background, alpha, x, y, flipped=bool(layer.get("flipped")))
+            own = {"frame": None, "record": {"applied": False, "reason": "baseline_objects: 1996 object"}}
+        else:
+            own = recut_frame(cfg, background, alpha, x, y, flipped=bool(layer.get("flipped")), redrawn=redrawn,
+                              resource=f"scene_{scene:03d}/room_{index:03d}")
         if own["frame"] is not None:
             Image.fromarray(own["frame"], "RGBA").save(out_path)
             common.write_json(out_path.parent / "frames.json", own["frames_json"])
@@ -199,6 +204,28 @@ def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path
         record["recut"] = own["record"]
         written.append(record)
     return written
+
+
+def baseline_object(cfg: Config, scene: int, background: Image.Image, alpha: Image.Image, x: int, y: int, *,
+                    flipped: bool) -> Image.Image:
+    """The 1996 object (from the ESRGAN plate) for a layer whose object the redraw lost (LMY-124), brought to the
+    redraw's local brightness around it. Returns the crop at the frame's 2x size, un-flipped."""
+    base = Image.open(baseline.out_root(cfg) / f"scene_{scene:03d}" / "plate_esrgan.png").convert("RGB")
+    sigma = float(cfg.section("assemble").get("baseline_object_sigma", 12))
+    pad = int(3 * sigma)
+    box = (2 * x - pad, 2 * y - pad, 2 * x + alpha.width + pad, 2 * y + alpha.height + pad)
+    old = np.asarray(base.crop(box), np.float32)
+    new = np.asarray(background.convert("RGB").resize(base.size, Image.LANCZOS).crop(box), np.float32)
+    mask = np.zeros(old.shape[:2], np.float32)
+    own = np.asarray(alpha.transpose(Image.FLIP_LEFT_RIGHT) if flipped else alpha) > 0
+    mask[pad:pad + alpha.height, pad:pad + alpha.width] = own
+    # brightness only: a per-channel match would shift the colours of 1996 art that is much redder than the redraw
+    weights = np.array([0.299, 0.587, 0.114], np.float32)
+    was, now = (np.repeat((v @ weights)[..., None], 3, axis=2) for v in (old, new))
+    gain = (redraw_bg.match_to_surround(was, now, mask, sigma) + 1) / (was + 1)
+    result = (old * np.clip(gain, 0.7, 1.6)).clip(0, 255)
+    cut = Image.fromarray(result.round().astype(np.uint8)).crop((pad, pad, pad + alpha.width, pad + alpha.height))
+    return cut.transpose(Image.FLIP_LEFT_RIGHT) if flipped else cut
 
 
 def recut_frame(cfg: Config, background: Image.Image, alpha: Image.Image, x: int, y: int, *,
