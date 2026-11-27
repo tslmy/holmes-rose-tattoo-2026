@@ -220,7 +220,7 @@ enabled = true
 backend = "remote-flux2-klein-9b"
 steps = 8
 seed = 1
-seeds = { "6" = 2, "7" = 3, "14" = 3, "17" = 3 }
+seeds = { "6" = 2, "7" = 3, "12" = 2, "14" = 3, "17" = 3 }
 dilate = 7          # picture px around the footprint
 pad = 96            # picture px of context around the footprint in the edit crop
 baseline_dilate = 5 # baseline rooms: 2x px (kernel size)
