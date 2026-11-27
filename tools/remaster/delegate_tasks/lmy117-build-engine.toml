@@ -1,0 +1,38 @@
+# Delegated 2026-11-26 (side session repro-pin, LMY-117). Spec and acceptance test by Sonnet.
+files = ["tools/build_engine.py"]
+test = "python -m unittest tests.test_build_engine"
+timeout_s = 1800
+prompt = """
+Write a new script tools/build_engine.py (stdlib only; Python 3.12). Read tools/tests/test_build_engine.py
+first, and profiles/release/release.toml (table [engine]: commit, branch, name, configure). Do not run it
+against the real repository and do not run git yourself.
+
+ROOT = Path(__file__).resolve().parents[1]; SOURCE = ROOT/"scummvm-src" (a git submodule);
+FROZEN = ROOT/"work/engine/p4-tests/frozen"; BUILD = ROOT/"work/engine/build";
+RECORD = ROOT/"profiles/release/engines.json".
+
+build_commands(worktree, flags, jobs) -> [["./configure", *flags], ["make", f"-j{jobs}"]].
+
+add_record(path, entry): the file is JSON {"binaries": [entry, ...], ...}; create it if missing, keep other
+top-level keys, append entry at the end; raise ValueError (writing nothing) if an entry with the same "name"
+exists. Write with indent=2 and a trailing newline.
+
+main(argv=None) -> int. Arguments: --release PATH (default ROOT/"profiles/release/release.toml"), --name
+(default engine.name), --commit (default engine.commit), --jobs (default 8), --remove-worktree, --dry-run,
+--record PATH (default RECORD).
+Steps:
+ 1. Refuse (message, return 2) if FROZEN/name exists, or the record already has that name, or BUILD/name exists.
+ 2. If `git -C SOURCE cat-file -e <commit>^{commit}` fails, run `git -C SOURCE fetch <url> <engine.branch>`, where
+    url is `git config -f ROOT/.gitmodules submodule.scummvm-src.url`; check again, else fail with a clear message.
+    full = `git -C SOURCE rev-parse <commit>^{commit}`.
+ 3. `git -C SOURCE worktree add --detach BUILD/name full`.
+ 4. Run the two build_commands with cwd=BUILD/name. After configure, require that BUILD/name/config.h contains a
+    line "#define USE_FREETYPE2" (without it text falls back to bitmap glyphs), else fail.
+ 5. Create FROZEN, copy BUILD/name/scummvm to FROZEN/name with shutil.copy2.
+ 6. add_record(record, {"name": name, "commit": full, "branch": engine.branch, "configure": engine.configure,
+    "sha256": sha256 of the frozen file, "built": today's date YYYY-MM-DD,
+    "evidence": "built by tools/build_engine.py"}).
+ 7. With --remove-worktree: `git -C SOURCE worktree remove --force BUILD/name`.
+With --dry-run, print the resolved name, commit and commands and change nothing (no git, no files).
+Module docstring: what it does (LMY-117) and an example command. Run the test until it passes.
+"""

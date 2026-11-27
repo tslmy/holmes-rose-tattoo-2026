@@ -1,0 +1,176 @@
+{
+  "note": "Which engine commit and configure flags made which frozen binary (work/engine/p4-tests/frozen/<name>). tools/build_engine.py appends; entries up to scummvm-phase5-smooth were filled in afterwards (LMY-117) from git, docs and file times: their configure flags are those of the engine worktree's config.log, not recorded per build.",
+  "binaries": [
+    {
+      "name": "scummvm-phase4-quy",
+      "commit": "36fa2f7f5aee716cf14bbc46f31a62fa5e55c8a4",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "0e275901b0ca7fbb4036c60c05e366caaebe75cbb8b0b6d91ad4ad6ce4f825b7",
+      "built": "2026-11-22",
+      "evidence": "inferred: built 2 min after this commit; binary named in docs/phase3-sprites.md"
+    },
+    {
+      "name": "scummvm-phase4-haze2",
+      "commit": "966b5d62aa87dbdca35ecacd47fbe3d78cd9f1fe",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "2555364317423304692a65b1a3d6cb9925dfb406d2079b7a6d0f587470d2e022",
+      "built": "2026-11-22",
+      "evidence": "docs/playtest-story.md calls it the phase-4 build 966b5d62a; built the minute of that commit"
+    },
+    {
+      "name": "scummvm-phase4-haze2-downup",
+      "commit": "966b5d62aa87dbdca35ecacd47fbe3d78cd9f1fe",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "28e55708c6de7380f912e0644365466081489c1420f93aa5ca979e1815a4fb6a",
+      "built": "2026-11-25",
+      "evidence": "commit named for this binary in docs/playtest-story.md",
+      "patches": [
+        "tools/playtest_scripts/engine-down-up.patch"
+      ]
+    },
+    {
+      "name": "scummvm-phase4-haze2-downup-invmenu",
+      "commit": "a3d0d03863b5935ec42a9507e8e35b2fbb42cdf5",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "c1dd0f67ff84d607f0dc7546a73ad0ceb464f0600b65f1e7de5e3bb86374f1c7",
+      "built": "2026-11-25",
+      "evidence": "commit named for this binary in docs/playtest-story.md",
+      "patches": [
+        "tools/playtest_scripts/engine-down-up.patch"
+      ]
+    },
+    {
+      "name": "scummvm-phase4-exits-ttfinv",
+      "commit": "1625ce8863662ddfd80b5f11c1f962cc5cbada8c",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "a10f4d33343f2ee544d95a6bf11ba46a07f4cb9160e942dfe2dc23a5534a43f9",
+      "built": "2026-11-26",
+      "evidence": "inferred: built 03:27, the minute of this commit"
+    },
+    {
+      "name": "scummvm-phase4-exits-ttfinv-invclear",
+      "commit": "32d17e1d2a2e458c5b6c00254c4d7958893a510d",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "2df1649f3ac63b27b53d6d4291a78afcb76a67a56cc08e42d2367f53e9ca7d72",
+      "built": "2026-11-26",
+      "evidence": "commit named for this binary in docs/phase4-engine.md (run 1)"
+    },
+    {
+      "name": "scummvm-phase4-exitobj",
+      "commit": "4a93855f8af81f18871b9177cf05995c8f09972e",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "c3a558ec8479928e27e63467011232a80502957bb2be2bbd578424650037873a",
+      "built": "2026-11-26",
+      "evidence": "commit named for this binary in docs/phase4-engine.md (run 2)"
+    },
+    {
+      "name": "scummvm-phase4-subtitles",
+      "commit": "7df22d24b492b4981fd463e8a16b0aa9f06c6081",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "aa1bd710bfc10662d9130c3726ad31f3981f2a2403449c18cfa5c9727a247228",
+      "built": "2026-11-26",
+      "evidence": "commit named for this binary in docs/phase4-engine.md (run 3)"
+    },
+    {
+      "name": "scummvm-phase4-menubg",
+      "commit": "844b260897a720847ed682ff7ab8a663ac8986ed",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "2a6da056abaac676b8e943ca5a10b4e30f3a259db442d7865a542a27eb5c84af",
+      "built": "2026-11-26",
+      "evidence": "commit named for this binary in docs/phase4-engine.md (run 4)"
+    },
+    {
+      "name": "scummvm-phase5-anim",
+      "commit": "390081fc3d184b1c71c18f40fb58f64417b70569",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "4262fa296a607e03bf523617c428406335f3e17dd750dbd97357615734c2997e",
+      "built": "2026-11-26",
+      "evidence": "inferred: docs/phase5-animation.md says it has both options off by default; built 3 min before this commit was recorded"
+    },
+    {
+      "name": "scummvm-phase5-smooth",
+      "commit": "dfc5a9a8f4b78a4814c29f17756e74987a3e1a29",
+      "branch": "claude/sherlock-engine-phase4",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "7beae1d775d724dca9b8599e26187862a1ecff9c90c7a1e9227502542b628b34",
+      "built": "2026-11-26",
+      "evidence": "docs/phase5-animation.md names the commits and this sha256"
+    }
+  ]
+}

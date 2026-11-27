@@ -1,0 +1,51 @@
+# Delegated 2026-11-26 (side session repro-pin, LMY-116). Spec and acceptance test by Sonnet.
+files = ["tools/build_release_pack.py"]
+test = "python -m unittest tests.test_release_pack"
+timeout_s = 1800
+prompt = """
+Write a new script tools/build_release_pack.py (stdlib only; Python 3.12, tomllib). Read
+tools/tests/test_release_pack.py first: it defines the exact interface. Also read tools/build_remaster_pack.py,
+the main()/argparse part of tools/remaster/sprite_pack.py and of tools/smoke_rosetattoo_scenes.py, and
+profiles/release/release.toml. Do not edit those.
+
+ROOT = Path(__file__).resolve().parents[1].
+
+load_release(path=ROOT / "profiles/release/release.toml") -> dict (parsed TOML).
+
+pack_paths(name, out_root) -> (out_root / (name + "-bg"), out_root / name).
+
+commands(release, name, *, out_root, background_dir, assemble, smoke, scummvm, smoke_dir) -> list of
+(label, argv, cwd) tuples, in this order; every path argument is a str, relative config paths are resolved
+against ROOT, absolute ones are kept:
+  1. only if assemble: label "assemble", argv ["uv","run","remaster","--config",str(ROOT/"remaster.pinned.toml"),
+     "clean-plates","assemble","--all"], cwd ROOT.
+  2. "backgrounds": [sys.executable, str(ROOT/"tools/build_remaster_pack.py"), "--background-dir", bg_source,
+     "--sprite-dir", release pack.sprite_dir, "--output-dir", <name>-bg dir, "--map", release pack.map],
+     where bg_source is background_dir or, when it is None, release pack.background_dir. cwd ROOT.
+  3. "sprites": [sys.executable, "-m", "remaster.sprite_pack", <name>-bg dir, <name> dir, "--freeze", *pack.freeze],
+     cwd ROOT/"tools". (Omit "--freeze" when the list is empty.)
+  4. only if smoke: "smoke": [sys.executable, str(ROOT/"tools/smoke_rosetattoo_scenes.py"), "--scummvm", scummvm,
+     "--data-dir", smoke.data_dir, "--save", smoke.save, "--pack", <name> dir, "--output-dir", smoke_dir,
+     "--all", "--sdl-retries", str(smoke.sdl_retries)], cwd ROOT. When scummvm is None use
+     ROOT/"work/engine/p4-tests/frozen"/release engine.name.
+
+compare_packs(a, b) -> dict with keys "only_a", "only_b", "differ", each a sorted list of posix relative
+paths, and "same" (int). Compare every file under the two directories by content (sha256, read in chunks).
+Special case: files named manifest.json are parsed as JSON and compared after removing, at any depth, the keys
+"background_source", "temporal_sprite_source", "animation_redraw_source", "base_pack", "name_iteration" and
+"map_redraw".
+
+main(argv=None) -> int. Arguments: name (optional positional), --release PATH, --out-root (default
+ROOT/"generated"), --background-dir, --assemble, --no-smoke, --scummvm, --smoke-dir (default
+ROOT/"work/smoke"/name), --dry-run, --compare REFERENCE.
+  - With a name: refuse (print a message, return 2) if either output directory already exists, unless --dry-run.
+    --assemble needs ROOT/"remaster.pinned.toml" to exist (message: run `tools/release_picks.py apply` first;
+    return 2). With --dry-run print each command and run nothing. Otherwise run each with subprocess.run(argv,
+    cwd=cwd, check=True), printing "== <label>" before each.
+  - --compare REFERENCE: after building (or without building, if the given name's pack already exists and
+    --compare-only is given), run compare_packs(<name> dir, REFERENCE), print the counts and up to 40 paths of
+    each list, and return 1 if any of the three lists is non-empty, else 0.
+  - Add a --compare-only flag: skip building, only compare.
+Include a short module docstring saying what the script chains and why (LMY-116), with an example command.
+Run the test until it passes.
+"""
