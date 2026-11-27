@@ -192,3 +192,10 @@ backgrounds plus one more layer of sprite handling. The trees they were assemble
 
 The deletion list (each path, size, total) went to the user for an explicit yes before anything was
 deleted. The outcome and the measured free disk are recorded on Linear LMY-56.
+
+## Third prune (2026-11-27)
+
+Deleted with the user's yes: `playable-overrides-2x-sprites-p3f` (the Phase 3 close-out candidate on it16) and
+`playable-overrides-2x-sprites-it16` (it16 backgrounds with the sprite layer). Both were superseded by it17 and r1,
+which use the same sprite recipe (`docs/phase3-sprites.md`, "Close-out run"; `docs/bakeoff-results.md`). Free disk
+went from 14 GB to 16 GB.
