@@ -16,7 +16,8 @@ logic-space boxes the same way (redraw inventions: LMY-95). work/clean-plates/ga
 every flag-gated object of every room (`painted` = baked into the 1996 plate,
 `cleaned` = removing it changes the picture, so this stage paints it out).
 `[clean_plates] state_objects` names objects that are not story-flag-gated but change with story
-state (a door that opens): they are cleaned out like gated ones. `cleaned()` refuses a clean.png
+state (a door that opens): they are cleaned out like gated ones. `[clean_plates] not_gated` names flag-gated
+objects that are in the room in every state, so they stay (room 4's wagon). `cleaned()` refuses a clean.png
 whose inputs changed: a re-drawn source, a record.json that no longer matches room_layers/extra_boxes,
 or a stamp from before this check.
 """
@@ -70,7 +71,9 @@ def room_layers(cfg: Config, scene: int) -> tuple[list, list]:
     layers, _ = plates.plan_layers(metadata, extract.scene_dir(cfg, "room-sprites", scene), static_only=True)
     flagged, _ = gated.split_layers(layers, metadata)
     names = set(state_objects(cfg, scene))
-    candidates = [layer for layer in layers if layer in flagged or layer.name in names]
+    always = set((settings(cfg).get("not_gated") or {}).get(str(scene), []))
+    candidates = [layer for layer in layers
+                  if (layer in flagged or layer.name in names) and layer.name not in always]
     rest = [layer for layer in layers if layer not in candidates]
     if not candidates:
         return [], rest
@@ -155,7 +158,7 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         source = source_path(cfg, scene, pick)
         fp = common.fingerprint(pick["source"], pick["backend"], pick["level"], source,
                                 {k: v for k, v in settings(cfg).items()
-                                 if k not in ("extra_boxes", "seeds", "state_objects")},
+                                 if k not in ("extra_boxes", "seeds", "state_objects", "not_gated")},
                                 [layer.name for layer in room_layers(cfg, scene)[0]],
                                 extra_boxes(cfg, scene), (settings(cfg).get("seeds") or {}).get(str(scene)), *CODE)
         specs.append(JobSpec(NAME, f"room/{scene:03d}", {"scene": scene}, fp,

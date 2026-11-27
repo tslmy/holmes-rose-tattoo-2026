@@ -229,6 +229,9 @@ extra_boxes = { "6" = [[216, 322, 432, 385]] }
 # 7: the cloakroom door and axe vanish when it is opened (LMY-103). 12: Move takes the candlestick off the
 # foolscap (LMY-127).
 state_objects = { "7" = ["Door", "DoorW"], "12" = ["12CANDLE"] }
+# not_gated ("scene" = [names]): flag-gated objects that are there in every state. 4: wagon1 and wagon2 are the
+# Watson and Holmes copies of the wagon already painted into the 1996 background (LMY-47).
+not_gated = { "4" = ["wagon1"] }
 
 [geometry]
 # LMY-113: rooms whose redraw lines up with the 1996 art unwarped; the fitted warp (p95 over 30 px) bent them.
