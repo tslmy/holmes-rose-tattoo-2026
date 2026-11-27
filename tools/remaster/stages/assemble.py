@@ -192,7 +192,9 @@ def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path
         record = {"name": layer["name"], "image_index": index, "path": str(out_path)}
         lost = redrawn and f"{scene}/{layer['name']}" in (cfg.section("assemble").get("baseline_objects") or [])
         if lost:
-            cut = baseline_object(cfg, scene, background, alpha, x, y, flipped=bool(layer.get("flipped")))
+            above = layers[layers.index(layer) + 1:]
+            cut = baseline_object(cfg, scene, background, alpha, x, y, flipped=bool(layer.get("flipped")),
+                                  frame=frame_img, covered=covered_by(cfg, layer, above))
             own = {"frame": None, "record": {"applied": False, "reason": "baseline_objects: 1996 object"}}
         else:
             own = recut_frame(cfg, background, alpha, x, y, flipped=bool(layer.get("flipped")), redrawn=redrawn,
@@ -207,24 +209,50 @@ def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path
     return written
 
 
+def covered_by(cfg: Config, layer: dict, above: list[dict]) -> np.ndarray:
+    """2x mask, over this layer's drawn box, of the pixels the later plate layers paint over."""
+    out = Image.new("L", (2 * int(layer["width"]), 2 * int(layer["height"])))
+    for other in above:
+        src = Path(other["source"])
+        src = src if src.is_absolute() else cfg.root / src
+        if not src.is_file():
+            continue
+        a = Image.open(src).convert("RGBA").getchannel("A").resize(
+            (2 * int(other["width"]), 2 * int(other["height"])), Image.NEAREST)
+        if other.get("flipped"):
+            a = a.transpose(Image.FLIP_LEFT_RIGHT)
+        out.paste(255, (2 * (int(other["x"]) - int(layer["x"])), 2 * (int(other["y"]) - int(layer["y"]))), a)
+    return np.asarray(out) > 127
+
+
 def baseline_object(cfg: Config, scene: int, background: Image.Image, alpha: Image.Image, x: int, y: int, *,
-                    flipped: bool) -> Image.Image:
+                    flipped: bool, frame: Image.Image | None = None,
+                    covered: np.ndarray | None = None) -> Image.Image:
     """The 1996 object (from the ESRGAN plate) for a layer whose object the redraw lost (LMY-124), brought to the
     redraw's local brightness around it. Returns the crop at the frame's 2x size, un-flipped."""
     base = Image.open(baseline.out_root(cfg) / f"scene_{scene:03d}" / "plate_esrgan.png").convert("RGB")
     sigma = float(cfg.section("assemble").get("baseline_object_sigma", 12))
     pad = int(3 * sigma)
     box = (2 * x - pad, 2 * y - pad, 2 * x + alpha.width + pad, 2 * y + alpha.height + pad)
-    old = np.asarray(base.crop(box), np.float32)
+    old = np.array(base.crop(box), np.float32)
+    if frame is not None and covered is not None and covered.any():
+        # where a later layer covers this one the plate shows that layer: take the object's own frame there
+        # (the room 12 foolscap under the candlestick, LMY-127)
+        own_art = frame.convert("RGB").resize(alpha.size, Image.LANCZOS)
+        if flipped:
+            own_art = own_art.transpose(Image.FLIP_LEFT_RIGHT)
+        inner = old[pad:pad + alpha.height, pad:pad + alpha.width]
+        inner[covered] = np.asarray(own_art, np.float32)[covered]
     new = np.asarray(background.convert("RGB").resize(base.size, Image.LANCZOS).crop(box), np.float32)
     mask = np.zeros(old.shape[:2], np.float32)
     own = np.asarray(alpha.transpose(Image.FLIP_LEFT_RIGHT) if flipped else alpha) > 0
     mask[pad:pad + alpha.height, pad:pad + alpha.width] = own
+    # at most 1.3x: pale paper glared at 1.6x
     # brightness only: a per-channel match would shift the colours of 1996 art that is much redder than the redraw
     weights = np.array([0.299, 0.587, 0.114], np.float32)
     was, now = (np.repeat((v @ weights)[..., None], 3, axis=2) for v in (old, new))
     gain = (redraw_bg.match_to_surround(was, now, mask, sigma) + 1) / (was + 1)
-    result = (old * np.clip(gain, 0.7, 1.6)).clip(0, 255)
+    result = (old * np.clip(gain, 0.7, 1.3)).clip(0, 255)
     cut = Image.fromarray(result.round().astype(np.uint8)).crop((pad, pad, pad + alpha.width, pad + alpha.height))
     return cut.transpose(Image.FLIP_LEFT_RIGHT) if flipped else cut
 

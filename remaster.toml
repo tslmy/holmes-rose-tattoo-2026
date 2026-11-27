@@ -200,7 +200,8 @@ smooth_overlays = ["11/11LGT1", "11/11LGT2", "11/11SHDW4", "12/12LIGHT1", "12/12
                    "12/12SHDW1", "12/12SHDW2", "12/12SHDW3", "12/12SHDW4"]
 # Static objects the redraw lost or replaced (found by eye): their sprite is the upscaled 1996 object,
 # brightness-matched, instead of a cut of the redraw ("scene/name", LMY-124).
-baseline_objects = ["3/Npaper", "12/Case", "22/Box", "34/Gasogene",
+# 12/12PAPER: the foolscap under the candlestick, which the redraw never drew (LMY-127).
+baseline_objects = ["3/Npaper", "12/Case", "12/12PAPER", "22/Box", "34/Gasogene",
                     "50/Clock", "50/Roll box", "61/Clock", "61/Rollbox"]
 
 [clean_plates]
