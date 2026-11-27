@@ -49,7 +49,7 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   (`generated/playable-overrides-2x-remaster-it17`: it16 with the 11 rooms of
   `docs/bakeoff-results.md` iteration 14) plus the Phase 3 close-out sprites
   (same recipe and counts as p3f); smoke 80/80.
-  **Release pack:** `generated/playable-overrides-2x-sprites-r1`, an APFS clone of
+  **Interim snapshot (not the final release; user, 2026-11-26):** `generated/playable-overrides-2x-sprites-r1`, an APFS clone of
   it17 with `coat3_vgs` and `opium_vgs` replaced (LMY-119); smoke 80/80.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
@@ -152,6 +152,13 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    - Linear milestones updated;
    - a short final report in this file: what is done, what is left, and the
      open Needs-approval issues.
+   **Decided by the user 2026-11-26 (walk-through):** r1 is an interim snapshot, not the final release. Do
+   not build an r2 now. The real release waits for stable video-generated animation from the gaming-PC pilot;
+   r1's redrawn walks flicker (Holmes 24-59, Watson 12-59), which is unacceptable (LMY-71). 2026-12-05 is a
+   time box, and ending on the interim snapshot is fine. The plan and the final report say "interim snapshot",
+   not "release", and list the open animation work (gaming-PC pilot, 3D study) as what the real release needs.
+   Small follow-ups from the walk-through: mark `review/queue.md` #36 (room81-red-tint) done, since LMY-51
+   settled it; scene 8 animations in `[sprites.hero_poses] canims` (LMY-128) are still undecided.
    — status: **in progress** (driver, 2026-11-26 evening; commit "release pack r1"). Done: LMY-119 fixed;
    release pack r1 and engine `scummvm-phase5-smooth` (`dfc5a9a8f`, still the branch head) named in
    `profiles/release/release.toml`; `picks.json` exported from r1, `release_picks.py check --work` 0
