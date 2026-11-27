@@ -111,7 +111,21 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      before building the final sprite pack; do this before LMY-83/60/67.
    - **LMY-124 and LMY-127 (urgent, play-test pass 11): room objects and a revealed clue are invisible
      with it16** (rejected recuts; room 12 foolscap). Fix before building the final sprite pack.
-   — status: todo
+   — status: **in progress** (driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
+   after them). Done: LMY-120 (fallback), LMY-83 (only TWRIGHT and TWUPRIGH redrawn), LMY-67 (earlier),
+   baseline layer for 801 unredrawn room folders; candidate `generated/playable-overrides-2x-sprites-p3f`
+   (it16, so without the LMY-124/127 fixes): smoke 80/80, occlusion as before. Details:
+   `docs/phase3-sprites.md`, "Close-out run".
+   **Hand-over:** (1) check that LMY-124 and LMY-127 are fixed (commits `3d0e896`, `5da5a08`, `aefc001` are
+   not mine) and that "Current packs" names a background pack with them (it17). Then build the final sprite
+   pack on it: `cd tools && uv run python -m remaster.sprite_pack
+   ../generated/playable-overrides-2x-remaster-it17 ../generated/playable-overrides-2x-sprites-it17
+   --freeze 18:18WTR01 18:18WTR02 18:18FOAM01 18:18FOAM02 18:18FOAM03 53:53HOOKA` (if a sprites-it17 already
+   exists, check its `manifest.json` has `phase3.baseline` and `phase3.kept_1996`, and rebuild under a new
+   name if not); smoke it; update "Current packs". Do not rerun `hero-poses` (risk note in the doc).
+   (2) Optional, one attempt at most: redraw recurring named NPCs with `npcs` (Watson animations first);
+   otherwise they keep the upscaled baseline. Then close LMY-60 and LMY-120 and set this item done.
+   Disk was 16 GB (floor 15).
 5. **Phase 5: animation, renderer interpolation only** (1 day): position lerp
    and cross-fade in the engine, behind a game option. Offline in-betweens are
    deferred; file a Linear issue. — status: **done** (side session

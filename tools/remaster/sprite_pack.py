@@ -133,12 +133,13 @@ def build(base: Path, new: Path, freeze: list[str], baseline_rooms: Path | None 
         original = keep_original(cfg, res)
         for f in sorted((hero_walks.out_root(cfg) / res).glob("frame_*@2x.png")):
             if int(f.name[len("frame_"):-len("@2x.png")]) in original:
-                continue   # the base pack's upscaled 1996 frame stays (LMY-120)
+                continue   # the base pack's upscaled 1996 frame stays (LMY-120); a per-frame
+                           # "alpha: native, graded: false" entry made the engine show dithered art
             _put(f, new / "sprites" / res / f.name)
             n += 1
         (new / "sprites" / res / "frames.json").write_text(json.dumps(
             {"version": 1, "resource": res, "defaults": {"origin": [0, 0], "alpha": "own", "graded": True},
-             "frames": {str(i): {"alpha": "native", "graded": False} for i in sorted(original)}}, indent=2) + "\n")
+             "frames": {}}, indent=2) + "\n")
         if original:
             report.setdefault("kept_1996", {})[res] = len(original)
         report["heroes"][res] = n

@@ -821,3 +821,38 @@ listed in `sprite_pack.REDRAW_MATTES`. The patient stays all in white; the room 
 The it14 sprite pack was updated in place: `room_010`, and the lamp `room_006` (`14LGT3`), whose redraw drew a
 small mismatched patch over the wall lamp (`matte_to_plate` leaves it fully transparent, as a new pack would).
 Checked in room 14 from `p9_ward.000` (dumps `work/playtest/lmy105/`). Rails and weights keep some ragged edges.
+
+## Close-out run: fallbacks and the baseline layer (2026-11-26, orchestration item 4)
+
+**Wrong walk frames (LMY-120).** `[sprites.pack] keep_1996` lists Holmes 0-23 and 60-94 and Watson 0-11 and
+60-94; `sprite_pack` leaves the base pack's upscaled frames there. A per-frame `alpha: native, graded: false`
+sidecar entry made the engine show the dithered 1996 art, so the kept frames use the resource defaults.
+In game, a stopped Watson stands as in 1996 and the walk-away standing frame shows his back. No redraw with a
+back view was tried (provisional).
+
+**Hero poses (LMY-83).** Retry with per-frame stage-2 seeds (`frame_seeds`): TDOWNRG's halo is fixed but crawl
+is 3.07 (limit 3.0); TUPRIGHT crawl 3.25; TRIGHT crawl 3.67 and halo 0.050; TWDOWNRG unchanged (halo 0.146,
+raised leg). They keep the upscaled 1996 frames. TWUPRIGH is as in p3c12. TWRIGHT's two-stage output passes the
+gates but raises a leg, so the route-a frames of p3c11 were copied back from `work/hero-walks/p3c12-keep/`.
+The scene 8 cAnims stay original: the match animations lose the lit match (story content), 08HPKUP draws a
+second figure.
+
+**Risk: do not rerun `hero-poses` before the release pack is built.** It overwrites TWRIGHT with the leg-raising
+output, and `[sprites.hero_poses] canims` still lists the three scene 8 cAnims, so a run in which the match
+animations pass the gates would put them in the next pack.
+
+**Room images with no redraw (LMY-60).** The pack lacked 801 room image folders (27,801 frames, mostly NPC
+animations), so the game drew them from the dithered 1996 art. `sprite_pack` now fills them from
+`enhanced/room-remaster-20261031` (upscaled baseline, 0 size mismatches; `--baseline-rooms none` disables).
+They have no sidecar, so the 1996 outline and occlusion are unchanged. Fallback reason for these figures:
+one-off NPC redraws failed pilots 1-3 and long chains drift in colour.
+
+**Candidate `generated/playable-overrides-2x-sprites-p3f`** (it16 backgrounds, same freezes as it16):
+sidecars checked, smoke 80/80 with the Phase 5 engine (`work/smoke/p3f.log`; it ran before the kept frames'
+sidecar entries were dropped), rooms 13, 26, 28, 52, 53 and 56 compared with it16 by eye. Occlusion gate on
+rooms 8, 1, 2: room 1 fails 1 of 1 judged (0.44; p3c11 also failed it), room 2 passes 4 of 4. Halo audit
+(before the sidecar fix): 0 flagged on `watson_vgs` and both pose resources; 6 flagged in `svgawalk_vgs`, in
+kept 1996 frames.
+
+Pitfall: `tools/playtest_story.py --pack` and `--engine` need absolute paths; a relative pack is silently not
+loaded.
