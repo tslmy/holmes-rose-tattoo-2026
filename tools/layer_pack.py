@@ -71,6 +71,14 @@ def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, type
         for _kind, _walk, pairs in plans:
             for src, target in pairs:
                 shutil.copyfile(src, target)
+        # Layered hero frames are neutral masters with their own alpha. A resource folder without a sidecar
+        # would be clipped to the 1996 silhouette and left ungraded, so give it the walks' defaults.
+        for folder in sorted({target.parent for _kind, _walk, pairs in plans for _src, target in pairs}):
+            side = folder / "frames.json"
+            if not side.is_file():
+                side.write_text(json.dumps({"version": 1, "resource": folder.name,
+                                            "defaults": {"origin": [0, 0], "alpha": "own", "graded": True},
+                                            "frames": {}}, indent=2) + "\n")
 
         three_d_record = None
         if three_d is not None:

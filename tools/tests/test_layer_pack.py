@@ -74,6 +74,11 @@ class LayerPackTest(unittest.TestCase):
         self.assertEqual(self.pixel(s / "svgawalk_vgs" / "frame_000@2x.png"), (8, 8, 8, 255))
         self.assertEqual(report["poses"], [{"dir": str(poses), "frames": 2}])
         self.assertEqual(report["walks"], [{"dir": str(self.walk), "frames": 1}])
+        # layered hero frames are neutral masters with their own alpha: without this sidecar the engine
+        # clips them to the 1996 silhouette and skips the room grade
+        side = json.loads((s / "tright_vgs" / "frames.json").read_text())
+        self.assertEqual(side["defaults"], {"origin": [0, 0], "alpha": "own", "graded": True})
+        self.assertEqual(side["resource"], "tright_vgs")
 
     def test_pose_size_mismatch_refused(self):
         png(self.base / "sprites" / "tright_vgs" / "frame_000@2x.png", size=(3, 5))
