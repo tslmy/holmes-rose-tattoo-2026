@@ -79,6 +79,14 @@ class LayerPackTest(unittest.TestCase):
             lp.build(self.base, self.dest, three_d=self.ship, three_d_ref=self.ref)
         self.assertFalse(self.dest.exists())
 
+    def test_3d_extra_replaces_rebuilt_scene_and_skips_its_check(self):
+        png(self.ref / "scene_044" / "background@2x.png", (8, 8), (11, 20, 30, 255))  # the base changed scene 44
+        extra = Path(self.tmp.name) / "extra"
+        png(extra / "sprites" / "scene_044" / "room_001" / "frame_000@2x.png", color=(9, 9, 9, 255))
+        report = lp.build(self.base, self.dest, three_d=self.ship, three_d_ref=self.ref, three_d_extra=extra)
+        self.assertEqual(self.pixel(self.dest / "sprites" / "scene_044" / "room_001" / "frame_000@2x.png"), (9, 9, 9, 255))
+        self.assertEqual(report["three_d"]["extra"], {"dir": str(extra), "files": 1})
+
     def test_existing_destination_refused(self):
         self.dest.mkdir()
         with self.assertRaises(FileExistsError):

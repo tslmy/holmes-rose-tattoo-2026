@@ -1,0 +1,152 @@
+# r2c: integrated candidate and consistency review (2026-11-27)
+
+`generated/playable-overrides-2x-sprites-r2c` is one candidate that combines everything finished since `r1`.
+It is a candidate only: `r1` stays the interim snapshot. The judgement is against the Goal in
+`docs/orchestration.md`: one style, one Holmes and one Watson, no flicker, and the story truths in
+`docs/story-guide.md`.
+
+## What is in it
+
+Built by `tools/layer_pack.py` (test `tools/tests/test_layer_pack.py`), which writes the layers into
+`manifest.json` under `layers`:
+
+```sh
+P=work/gaming-pc-pilot/sprites_vace
+python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it19 \
+  --dest generated/playable-overrides-2x-sprites-r2c \
+  --walks ${P}_holmes_{000,012,024,036,048,060,067,081,088} ${P}_watson_* \
+  --three-d work/3d-pilot/ship --three-d-ref generated/playable-overrides-2x-sprites-r1 \
+  --three-d-extra work/r2c/ship11 --typeset
+```
+
+| Layer | Source | Count |
+|---|---|---|
+| Base | `...-sprites-it19`: it18 (rooms 43 and 77 redrawn) plus LMY-134 (room 11 with one bust, room 23 without the balls in the plate) | 80 rooms |
+| Hero walks | video generation (VACE, gaming PC), `work/gaming-pc-pilot/sprites_vace_*` | 19 of 20 ranges, 190 frames |
+| Holmes 74-80 (side stop) | the 1996 frames (upscaled), as in it19: video fails the crawl gate | 7 frames |
+| 3D objects | `work/3d-pilot/ship` (`MERGE.md`), checked against r1's backgrounds | 38 objects, 240 files |
+| Room 11 safe | `11SAFCL` and `11SAFOP` rebuilt on it19 (`work/r2c/ship11/build_safe_it19.py`): it19 changed 1,133 pixels inside their box (the bust removal) | 4 files |
+| Signs | `[typeset]` in `remaster.toml`: rooms 4, 13, 42 as before, plus 1, 58, 71, 81, 91 (LMY-44) | 17 signs |
+
+Rooms 49 and 36 are not set (their wording is the user's call). The walk frames replace both r1's flickering
+redraws (LMY-71) and the 1996 frames r1 kept (LMY-120).
+
+Checks: smoke 80/80 on `scummvm-phase5-smooth` (`work/r2c/smoke-r2c.log`); `remaster.sidecars` passes;
+occlusion gate on ten 3D-object rooms (`work/r2c/occ_r2c`, `occ_r1`; run on the first, it18-based build,
+before the rebase on it19): no regression.
+Room 44 improves (1 failed sample instead of 2, the 3D fan). Room 11 has one new failed sample, a cut along
+the music-stand book, which is the book's real edge. Rooms 16, 25 and 61 fail as in r1.
+
+### The new signs
+
+Left it18, right r2c: rooms 71/81 (the police sign, red tint), 91 ("270 / WALTERS & CO"), 1 (the "EXTRA"
+placards), 58 (the rack).
+
+![signs before and after](../work/r2c/review/signs_ba.png)
+
+![rooms 91 and 1 after tuning](../work/r2c/review/signs_ba3.png)
+
+Rooms 1 and 91 also patch the engine objects that carry a copy of the old lettering (`01FRONT`, `01KIOSK2`,
+`91CITY2`). Left as is: a faint grey smudge under "WALTERS & CO" where the old letters ran past the board,
+and the placard face behind "EXTRA" is a little darker than the paper around it.
+
+## How it was judged
+
+Frame dumps with smooth movement on (the default): the hero walks across each room and stops twice, from
+`holmes_street.000` (Holmes playing, Watson following) and `holmes221.000` (221B). Rooms 1-4, 11, 15, 16, 21,
+23-25, 35, 42, 44, 48, 50, 58, 61, 71, 81 and 91. GIFs and stills in `work/r2c/dumps*/`; strips of the moving
+figures in `work/r2c/review/strip_*.png`. Pack frames compared side by side in
+`work/r2c/review/heroes_pack.png`.
+
+## What still breaks consistency, by how often the player sees it
+
+### 1. Watson changes when he talks facing the camera, and a 1996 double stands beside him
+
+Watson's talk/turn pose towards the camera (`TWDOWNRG.VGS`, 20 frames) is still the 1996 upscale. In the walks
+he has the bowler, the moustache and the striped orange and blue scarf. In this pose he has a brown hat,
+another face, a plain beige scarf and the soft 1996 look (pack frames under item 2, Watson's row, fifth).
+How often the engine shows this pose was not counted.
+
+Worse, a 1996 NPC in the same brown hat, brown coat and beige scarf (rooms 11 and 16; probably Lestrade)
+stands next to the video Watson and reads as a second, older Watson. Room 11 on the it19 build: Holmes and
+Watson (video stops) beside the NPC.
+
+![room 11: the heroes and the 1996 man in the beige scarf](../work/r2c/review/room11_heroes.png)
+
+**Fix:** the video route for the talk/turn resources, starting with `TWDOWNRG`; then that NPC first in the NPC
+queue (item 4). Owner: the hero-poses session (`local_d4f6a055`, "GPU matting, then hero poses and NPCs").
+`TWRIGHT` and `TWUPRIGH` are redrawn already and match the walks.
+
+### 2. Holmes's stops and talk poses are 1996 upscales next to video walks
+
+All three Holmes talk/turn poses (`TRIGHT`, `TDOWNRG`, `TUPRIGHT`) and his side stop (walk frames 74-80) are
+1996 upscales. Every time he stops after walking sideways, or talks, he changes from the crisp video figure
+to a flatter, blockier one with a different face. The back view's head is a brown block. Pack frames,
+left to right: video walk, 1996 stop, video stop, then the three 1996 talk poses. Watson's row below:
+
+![hero frames in r2c](../work/r2c/review/heroes_pack.png)
+
+In the engine (Baker Street): Holmes in the 1996 side stop beside Watson in his video stop.
+
+![room 1: Holmes 1996 stop, Watson video stop](../work/r2c/review/room01_stop_pair.png)
+
+**Fix:** same session, same route. Holmes 74-80 failed the crawl gate twice (1.77 against 1.65, also with
+a 3D side reference). Either loosen that gate for stop ranges (they hold still, so crawl matters less), or
+render the side stop from the 3D model. The user decides the gate (provisional default: keep the 1996 frames).
+
+### 3. Holmes's dressing-gown walk in 221B is the 1996 upscale
+
+At home in 221B (prologue and the lab work) Holmes walks in `coatwalk_vgs`: 95 frames, all 1996 upscale,
+grainy, with another face. 221B is the hub of the early game.
+
+![221B: the dressing-gown walk](../work/r2c/review/strip_221b_gown.png)
+
+**Fix:** add `coatwalk_vgs` (and its talk poses, if any) to the video walk queue on the gaming PC
+(`docs/orchestration.md`, "Route policy for sprites").
+
+### 4. NPCs are 1996 upscales among video heroes
+
+Every room with people shows it: the kiosk man (1), the clerk in the window (42), Dewar's white coat (16),
+burnt out to flat white, the man in the beige scarf (11, 16), the coroner (15), the aerodrome crowd (48). They are softer and lower in detail than
+the heroes and the redrawn rooms.
+
+![room 16: Dewar's coat](../work/r2c/review/strip_s16_walkB.png)
+
+**Fix:** the NPC video route, already queued after the heroes (LMY-93 superseded).
+
+### 5. Baker Street: painted-in boots
+
+The room 1 redraw has a pair of boots with their shadow painted into the pavement by the lamp post, where
+nobody stands (left: the background, right: in game). A second pair stands by the railing near Holmes's
+feet in the stop picture above (source not traced). Baker Street is the first room and the hub, so this is
+seen constantly. It breaks "redrawn backgrounds must be people-free plates".
+
+![room 1: boots in the plate](../work/r2c/review/room01_boots.png)
+
+**Fix:** a restore edit on room 1's plate, like LMY-134's room 23 (`[bakeoff.restore]`). Owner: the
+bg-leftovers session or the driver.
+
+### 6. Matte leftovers on the video walks
+
+The walks pass the gates, but the pilot measured halo above 0.04 on Holmes 0-11 (walking away: 11 frames,
+up to 0.156) and on a few frames of 12-23, 36-47 and 60-66: grey patches between the legs and some floor
+shadow. At game size they are hard to see; in the strips the outline is clean against light floors.
+
+**Fix:** the segmentation-matting step (`local_d4f6a055`) re-mattes the walk frames before the next
+candidate.
+
+### 7. Smaller things seen in passing
+
+- Rooms 71 and 81 (the card trick): the red-tinted plate bands heavily on the floor (posterised). As before,
+  not new.
+- The heroes keep the same brightness in every room. Dark rooms (8, the Stranger's Room) were not dumped,
+  so whether they glow there is unchecked.
+
+## Not checked
+
+- Room 13 (St Bart's): the scene jump from this save does not load it, so its signs were not seen in the
+  engine this time (they were for `typeset-c1`).
+- Watson as the player (early game) and the hero cAnims (540 Holmes, 49 Watson; still 1996).
+- Flicker by eye in a window. The walks pass the flicker metric (0.91-1.31), and the strips show one costume per hero
+  within a walk. The visible jumps are the switches between video and 1996 frames (items 1-3).
+- A full play-through.

@@ -11,6 +11,8 @@ layers in manifest.json, and optionally typeset the result into the destination.
 
 Holmes 74-80 is left out on purpose: it fails the video gates and keeps the 1996 frames. The 3D layer refuses
 to merge when a scene's background or geometry.json differs from the pack it was cut from (--three-d-ref).
+r2c on it19 adds --three-d-extra work/r2c/ship11 (room 11's safe, rebuilt on it19 by
+work/r2c/ship11/build_safe_it19.py, a copy of work/3d-pilot/batch/build_safe.py with the base pack changed).
 Typeset reads the [typeset] signs in remaster.toml (docs/typeset-signs.md).
 """
 
@@ -40,7 +42,10 @@ def run_typeset(argv: list[str]) -> int:
     return main(argv)
 
 
-def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, typeset=False) -> dict:
+def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, typeset=False,
+          three_d_extra=None) -> dict:
+    """three_d_extra: objects of the 3D layer rebuilt on this base (sprites/scene_NNN/room_NNN/...), copied
+    after the layer; their scenes skip the --three-d-ref check, since they were cut from the base itself."""
     base, dest = Path(base), Path(dest)
     if dest.exists():
         raise FileExistsError(dest)
@@ -72,7 +77,10 @@ def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, type
             objects = manifest["objects"]
             if three_d_ref is not None:
                 three_d_ref = Path(three_d_ref)
-                for scene in sorted({obj["scene"] for obj in objects}):
+                rebuilt = set()
+                if three_d_extra is not None:
+                    rebuilt = {int(d.name[6:]) for d in Path(three_d_extra).glob("sprites/scene_*") if d.is_dir()}
+                for scene in sorted({obj["scene"] for obj in objects} - rebuilt):
                     for name in ("background@2x.png", "geometry.json"):
                         a, b = stage / f"scene_{scene:03d}" / name, three_d_ref / f"scene_{scene:03d}" / name
                         if (a.is_file() or b.is_file()) and not (
@@ -86,6 +94,16 @@ def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, type
                     shutil.copyfile(src, target)
                     copied += 1
             three_d_record = {"dir": str(three_d), "objects": len(objects), "files": copied}
+            if three_d_extra is not None:
+                extra = 0
+                for src in sorted(Path(three_d_extra).glob("sprites/**/*")):
+                    if src.is_file():
+                        target = stage / "sprites" / src.relative_to(Path(three_d_extra) / "sprites")
+                        if not target.parent.is_dir():
+                            raise ValueError(f"3D extra object not in pack: {target.parent.name}")
+                        shutil.copyfile(src, target)
+                        extra += 1
+                three_d_record["extra"] = {"dir": str(three_d_extra), "files": extra}
 
         layers = {"base": str(base),
                   "walks": [{"dir": str(walk), "frames": len(pairs)} for walk, pairs in plans],
@@ -113,12 +131,14 @@ def main(argv=None) -> int:
     parser.add_argument("--walks", nargs="*", default=[])
     parser.add_argument("--three-d", dest="three_d", default=None)
     parser.add_argument("--three-d-ref", dest="three_d_ref", default=None)
+    parser.add_argument("--three-d-extra", dest="three_d_extra", default=None)
     parser.add_argument("--typeset", action="store_true")
     args = parser.parse_args(argv)
     layers = build(Path(args.base), Path(args.dest), walks=[Path(w) for w in args.walks],
                    three_d=Path(args.three_d) if args.three_d else None,
                    three_d_ref=Path(args.three_d_ref) if args.three_d_ref else None,
-                   typeset=args.typeset)
+                   typeset=args.typeset,
+                   three_d_extra=Path(args.three_d_extra) if args.three_d_extra else None)
     print(json.dumps(layers))
     return 0
 
