@@ -258,6 +258,17 @@ Route policy for sprites (user, 2026-11-27):
   after the heroes.
 
 Waiting for the user to start (2026-11-27 evening; sessions can't start sessions on their own):
+- Integration successor: hand-over in the side-session note `r2c-handover.md` (why r2c2's talk poses don't
+  show in game; inventory of hero copies). Coordinator finding (2026-11-27): the override key is right
+  (`TRIGHT.vgs` -> `tright_vgs`, `ImageFile::getHiresResourceName`), so the conversations checked most likely
+  play room cAnims instead of the shared poses.
+- **Hero cutscenes are the biggest consistency gap.** cAnims named `NNH*` (Holmes) and `NNW*` (Watson): 540
+  and 49 animations, 23,975 and 1,774 frames, all 1996 figures on re-based backgrounds. Most frames by
+  scene: 2 (221B, 37 anims, 1,779), 55 (1,311), 25 (1,005), 1 (Baker Street, 886), 18, 15, 8, 12, 51, 33, 77,
+  61, 54, 22, 32. Route: the matte batch's figure mattes (`work/mattes/scene_NNN/canim_NNN`) -> VACE redraw
+  with the hero references -> composite over the redrawn plate (the `assemble.canim_sprites` change the matte
+  session documents). Queue for the GPU successor, in order: `coatwalk_vgs`; hero cAnims of scenes 2 and 1;
+  re-matte the walk ranges; the rest of the hero cAnims by frame count; then NPCs.
 - GPU queue successor (gaming PC): hand-over in the side-session note `gaming-pc-queue-handover.md`. Next:
   `coatwalk_vgs` (Holmes's dressing-gown walk, 221B), re-matte the 19 video walk ranges, then NPCs (the
   beige-scarf man of rooms 11/16 first). The four hero talk poses already pass (`work/gaming-pc-poses/`). The
