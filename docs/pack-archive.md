@@ -201,3 +201,9 @@ which use the same sprite recipe (`docs/phase3-sprites.md`, "Close-out run"; `do
 went from 14 GB to 16 GB.
 Also deleted with the user's yes (2026-11-27): `playable-overrides-2x-remaster-it16`, the it16 background pack,
 superseded by it17 and it18.
+
+## Pruned 2026-11-28 (user: "delete packs that are already replaced by new ones")
+Deleted: `sprites-r2c2` … `sprites-r2c5` (replaced by r2c6), `sprites-it17/18/19` and `remaster-it17/18/19`
+(replaced by it20/it21). Kept: `remaster-it20/21`, `sprites-it20` (3D rebuild base), `sprites-it21` (r2c6 base),
+`sprites-r1` (interim snapshot), `sprites-r2c6`, `sprites-r2c7trial`, `remaster-it9-haze`, `typeset-c1`.
+Recipes in `docs/r2c-review.md` rebuild any of them from the kept bases and the `work/` layers.
