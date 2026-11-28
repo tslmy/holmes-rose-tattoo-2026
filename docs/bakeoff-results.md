@@ -1,5 +1,22 @@
 # Phase 1 bake-off results
 
+## Iteration 17: painted-in boots in Baker Street, pack it20 (2026-11-27, side session)
+
+r2c review item 5. Room 1's redraw had two painted-in men; the people-removal pass erased them only down to its box
+edge, leaving two pairs of boots and their shadows (by the railing and by the lamp post). Both pairs were in the
+plate, neither a sprite.
+
+- **Fix:** `[bakeoff.restore.1]`, a boxed restore edit of `L2-clean-s19` (pixels change only within logic x 107-483,
+  y 351-393). `L2-restore` passes all nine QA gates; `L2-clean-s19` is in `[assemble] rejected`. The scarf clean plate
+  was re-run for the new pick.
+- **Packs:** `generated/playable-overrides-2x-remaster-it20` (APFS clone of it19 with room 1 re-assembled) and
+  `...-sprites-it20` (`sprite_pack`, same freezes; log `work/it20-sprite-pack.log`). Only room 1 differs. Its warp was
+  re-estimated (up to 1.3 logic px), so all its sprites and cAnim frames were re-cut and the background is resampled.
+- **Checks:** sidecar validator; smoke 80/80 (`work/smoke/it20-sprites.log`); in the engine on a typeset copy, no
+  boots and both "EXTRA" placards read correctly.
+- **Seen, older than it20:** blocky blue-black junk in the room 1 street lamp head (identical on it19).
+- **Worth checking:** other rooms with a people-removal pass may have the same leftover feet below the cleanup box.
+
 ## Iteration 16: objects painted out of two plates, pack it19 (2026-11-27, side session, LMY-134)
 
 Two redraws painted in objects that are sprites and move, so they showed twice.

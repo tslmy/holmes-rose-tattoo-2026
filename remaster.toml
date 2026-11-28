@@ -179,6 +179,8 @@ rejected = ["92/remote-flux2-klein-9b/L2-clean-s41", "2/remote-flux2-klein-9b/L2
             "14/remote-flux2-klein-9b/L2-clean-s19",
             "16/remote-flux2-klein-9b/L2-clean-s19",
             "16/remote-flux2-klein-9b/L2-repair",
+            # r2c review item 5: superseded by room 1's L2-restore (painted-in boots)
+            "1/remote-flux2-klein-9b/L2-clean-s19",
             # LMY-134: superseded by room 23's L2-restore (no balls painted in the plate)
             "23/remote-flux2-klein-9b/L2-clean-s53",
             # LMY-129: superseded by the L2-restore redraws (43 reticule, 77 case)
@@ -425,6 +427,18 @@ characters.watson = { resource = "WATSON.VGS", cast_frame = 88, walk = [24, 25, 
 
 # boxes: [x, y, w, h] in original plate px. paste: put the 1996 plate's pixels in the boxes before the edit.
 # shade: darken the picture right of x0 to the plate's local brightness, sky kept. identity_warp: ship no warp.
+[bakeoff.restore.1]
+# r2c review item 5: the people-removal pass erased two painted-in men only down to its box edge and left their
+# boots and shadows on the pavement (by the railing and by the lamp post). Rooms ship as people-free plates.
+source = "L2-clean-s19"
+boxes = [[146, 352, 86, 28], [108, 362, 40, 18], [398, 361, 84, 31]]
+crop = [90, 150, 420, 315]
+paste = false
+match = true
+match_sigma = 8
+feather = 3
+prompt = "Remove the two pairs of men's black shoes standing on the pavement, together with their trouser ends and the dark shadows they cast. Nobody is in this street. Where they were there is only bare, empty stone paving with the same flagstone joints, colour, lamplight, grit and fallen leaves as the paving around it. Keep the railings, kerb, lamp post, scarf, buildings and everything else exactly as they are. Add nothing."
+
 [bakeoff.restore.8]
 # LMY-100: the table and fallen chandelier before the fireplace, and the dark ruin on the Stranger's Room side.
 # The redraw already lines up with the 1996 art; the fitted warp bent its pillars and fireplace.

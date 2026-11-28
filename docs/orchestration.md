@@ -295,6 +295,10 @@ full list in the side-session note `walkthrough-decisions.md`):
   room 11's bust and room 23's billiard balls painted out of the plates; both are sprites. The 3D layer's `Bust2`
   and `23BALLSH` can ship on it. `r1` and "Current packs" are unchanged. `r2c` was built on an earlier build of
   it19: copy `sprites/scene_023/room_029/` from sprites-it19 into it (or rebuild it).
+- `generated/playable-overrides-2x-sprites-it20` (backgrounds `...-remaster-it20`; 2026-11-27): it19 with the
+  painted-in boots gone from room 1 (r2c review item 5; `docs/bakeoff-results.md`, iteration 17). Room 1's
+  background and geometry differ from r1's, so the 3D layer's `01FRONT` and `Closed` must be rebuilt on it20
+  before r2c is rebased on it. `r1` and "Current packs" are unchanged.
 - Segmentation matting (queued 2026-11-27 for the gaming PC, right after the hero walks): soft alpha from a
   segmentation or matting model for the 767 cAnims and the room objects, replacing the pixel-difference cut in
   `assemble.canim_sprites` and the rejected object outlines (LMY-91/92). Feeds the video route (clean figures on
