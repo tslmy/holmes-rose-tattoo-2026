@@ -199,3 +199,5 @@ Deleted with the user's yes: `playable-overrides-2x-sprites-p3f` (the Phase 3 cl
 `playable-overrides-2x-sprites-it16` (it16 backgrounds with the sprite layer). Both were superseded by it17 and r1,
 which use the same sprite recipe (`docs/phase3-sprites.md`, "Close-out run"; `docs/bakeoff-results.md`). Free disk
 went from 14 GB to 16 GB.
+Also deleted with the user's yes (2026-11-27): `playable-overrides-2x-remaster-it16`, the it16 background pack,
+superseded by it17 and it18.
