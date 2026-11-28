@@ -259,3 +259,8 @@ Trial `generated/playable-overrides-2x-sprites-r2c7trial` = r2c6 + mattes for ro
   table, bench, window). Weaker: room 16 brick pipe and room 47 chair get a soft smear (an actor behind shows
   faintly), room 46 drawing has specks above it, room 45's armchair matte follows the sofa in the redraw.
 - Cost: about 0.12 MB per replaced frame; all 33k matted frames about 3.8 GB. Needs disk before the full build.
+- Added rooms 2, 1, 55, 25 (5364 cAnim frames, 12 room objects; the 3D objects in room 1 kept): 11 rooms matted.
+- Gown sleeve fixed: frames 60-66 of `coatwalk_vgs` had a white shirt sleeve (back view); the white pixels are
+  recoloured to the gown's tan with their shading kept (`work/r2c7/gownfix/fix.py`, local). Shirt front and cuffs
+  in the other frames are untouched.
+- `r2c7trial` smoke 80/80, no rejected frames. r2c6 unchanged. The other matted rooms wait for disk.

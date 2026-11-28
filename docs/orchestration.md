@@ -65,6 +65,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   `tools/layer_pack.py`; smoke 80/80. Review and ranked fix list: `docs/r2c-review.md`.
 - **Integrated candidate:** `generated/playable-overrides-2x-sprites-r2c6` (it21 + video walks, gown walk and talk poses with
   sidecars + 3D objects + signs + light grades + contact shadows; `docs/r2c-review.md`). Not a release; r1 stays the interim snapshot.
+  Next: `...-r2c7trial` = r2c6 + soft mattes for 11 rooms (16 10 45 22 46 47 49 2 1 55 25) + gown sleeve fix, smoke 80/80;
+  the remaining matted rooms (about 3.2 GB) wait for disk (deleting r2c2-r2c5 asked of the user, 2026-11-28).
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
   the play-test `dumpframes` command; smoke 80/80 on it16). For byte-identical
