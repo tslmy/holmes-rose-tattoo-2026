@@ -269,3 +269,6 @@ Trial `generated/playable-overrides-2x-sprites-r2c7trial` = r2c6 + mattes for ro
   head and gaps at the legs; r2c7trial is clean. Dumps: `work/r2c7/ward-*/attempt-01/dumps/` (local).
 - Same run, both packs: room 3's newspaper (`Npaper`) is a broken patch, the gramophone cylinders (`03CIL1-3`)
   are white boxes, the fire (`03FIRPLC`) is 1996 art. LMY-139; 3D route for the next 3D batch.
+- Walk-behind check, room 47 (both packs, `work/r2c7/r47-*/`): Holmes stops behind the round table and the
+  armchair (the chair back with the smeared matte is out of reach); he is hidden the same way on both packs,
+  no visible smear or halo.
