@@ -219,9 +219,10 @@ smooth_overlays = ["11/11LGT1", "11/11LGT2", "11/11SHDW4", "12/12LIGHT1", "12/12
 # brightness-matched, instead of a cut of the redraw ("scene/name", LMY-124).
 # 12/12PAPER: the foolscap under the candlestick, which the redraw never drew (LMY-127).
 baseline_objects = ["3/Npaper", "12/Case", "12/12PAPER", "22/Box", "34/Gasogene",
-                    "50/Clock", "50/Roll box", "61/Clock", "61/Rollbox",
-                    # LMY-134: the balls at rest, in the 1996 art that the cue shot (23BALLSH) is drawn in
-                    "23/23balltp"]
+                    "50/Clock", "50/Roll box", "61/Clock", "61/Rollbox"]
+# Static objects a restore edit painted out of the plate: their sprite is what the edit removed, from the
+# restore's source redraw ("scene/name"). 23/23balltp: the billiard balls at rest (LMY-134).
+restore_source_objects = ["23/23balltp"]
 
 [clean_plates]
 # Paint story-flag-gated objects out of the room backgrounds (LMY-94): `remaster clean-plates`, then

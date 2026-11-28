@@ -21,6 +21,9 @@ Per scene, work/assemble/backgrounds/scene_NNN/:
                     canim_upscaled) or LANCZOS; stored unmirrored. The pack serves them as
                     sprites/scene_NNN/canim_NNN/frame_iii@2x.png
 
+`[assemble] restore_source_objects` ("scene/name"): static objects a restore edit painted out of the plate;
+their sprite is the pixels the edit removed from its source redraw (LMY-134).
+
 A room keeps the baseline unless some backend x level passes every QA gate AND
 actually changes the picture (bakeoff_min_change): a redraw that barely moves the
 picture is not a remaster. The choice follows the QA results, so a failed redraw
@@ -140,7 +143,7 @@ def pick_room(cfg: Config, scene: int) -> dict:
 
 
 def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path, *,
-                 redrawn: bool = False) -> list[dict]:
+                 redrawn: bool = False, source: Image.Image | None = None) -> list[dict]:
     """Cut each static room object out of the room's own 2x background.
 
     The engine draws every room object over the background; for a static object
@@ -192,7 +195,10 @@ def room_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Path
         out_path.parent.mkdir(parents=True, exist_ok=True)
         record = {"name": layer["name"], "image_index": index, "path": str(out_path)}
         lost = redrawn and f"{scene}/{layer['name']}" in (cfg.section("assemble").get("baseline_objects") or [])
-        if lost:
+        if source is not None and f"{scene}/{layer['name']}" in (
+                cfg.section("assemble").get("restore_source_objects") or []):
+            own = source_cut(source, background, alpha, x, y, resource=f"scene_{scene:03d}/room_{index:03d}")
+        elif lost:
             above = layers[layers.index(layer) + 1:]
             cut = baseline_object(cfg, scene, background, alpha, x, y, flipped=bool(layer.get("flipped")),
                                   frame=frame_img, covered=covered_by(cfg, layer, above))
@@ -301,6 +307,32 @@ def recut_frame(cfg: Config, background: Image.Image, alpha: Image.Image, x: int
     if errors:
         return {**off, "record": {"applied": False, "reason": f"frames.json: {errors[0]}", **stats}}
     return {"frame": rgba, "frames_json": doc, "record": {"applied": True, "origin": origin, **stats}}
+
+
+def source_cut(source: Image.Image, edited: Image.Image, alpha: Image.Image, x: int, y: int, *,
+               resource: str) -> dict:
+    """The own-alpha frame of an object a restore edit removed (LMY-134): the `source` pixels that differ from
+    the `edited` room (both 2x, same layout) near the object's 2x frame `alpha` at logic (x, y), plus that frame's
+    own silhouette: where the override leaves it open, the engine shows the 1996 object."""
+    before = np.asarray(source.convert("RGB"))
+    diff = np.abs(before.astype(np.int16) - np.asarray(edited.convert("RGB"), np.int16)).max(axis=-1) > 10
+    H, W = diff.shape
+    a = np.asarray(alpha) > 0
+    near = np.zeros((H, W), np.uint8)
+    y0, x0 = 2 * y, 2 * x
+    sy, sx = max(0, -y0), max(0, -x0)
+    ch, cw = min(a.shape[0] - sy, H - max(0, y0)), min(a.shape[1] - sx, W - max(0, x0))
+    if ch > 0 and cw > 0:
+        near[max(0, y0):max(0, y0) + ch, max(0, x0):max(0, x0) + cw] = a[sy:sy + ch, sx:sx + cw]
+    mask = diff & (cv2.dilate(near, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) > 0)
+    if not mask.any():
+        return {"frame": None, "frames_json": None,
+                "record": {"applied": False, "reason": "source_cut: nothing removed"}}
+    rgba, origin = recut.own_frame(before, mask | (near > 0), x, y)
+    doc = {"version": 1, "resource": resource, "defaults": {"origin": [0, 0], "alpha": "own", "graded": False},
+           "frames": {"0": {"origin": origin, "alpha": "own"}}}
+    return {"frame": rgba, "frames_json": doc,
+            "record": {"applied": True, "origin": origin, "reason": "source_cut"}}
 
 
 def scaled_offset(offset: int, scale: int) -> int:
@@ -743,6 +775,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     # LMY-94: the room without its story-flag-gated objects; `original` keeps them for their sprites.
     clean = clean_plates.cleaned(cfg, scene, pick)
     original = None
+    source_back = None
     if pick["source"] == "redraw":
         out_size = (base_img.width, base_img.height)
         sidecar = _read(geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "geometry.json")
@@ -750,6 +783,15 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
             out_size = (int(sidecar["original_size"][0]) * SCALE, int(sidecar["original_size"][1]) * SCALE)
         warp = GridWarp.from_json(sidecar["warp"])
         picture = Image.open(geometry.job_dir(cfg, scene, pick["backend"], pick["level"]) / "final.png").convert("RGB")
+        spec = redraw_bg.restore_spec(cfg, scene)
+        if (spec and redraw_bg.variant(cfg, pick["level"])["restore"]
+                and any(str(n).startswith(f"{scene}/")
+                        for n in cfg.section("assemble").get("restore_source_objects") or [])):
+            before = redraw_bg.job_dir(cfg, scene, pick["backend"], str(spec["source"])) / "redraw.png"
+            before = Image.open(before).convert("RGB")
+            if before.size != picture.size:
+                before = before.resize(picture.size, Image.LANCZOS)
+            source_back, _ = warp_back(before, warp, out_size, base_img)
         if clean:
             kept = clean.with_name("kept.png")
             original, _ = warp_back(Image.open(kept).convert("RGB") if kept.is_file() else picture, warp,
@@ -760,6 +802,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
         if scene in {int(s) for s in cfg.section("assemble").get("tint_rooms") or []}:
             result = tint_to_original(result, base_img)
             original = tint_to_original(original, base_img) if original else None
+            source_back = tint_to_original(source_back, base_img) if source_back else None
             pick = {**pick, "tinted": True}
         if picture_space(cfg, scene):
             shipped, geometry_doc, fallback = ship_background(scene, picture, warp, result)
@@ -774,7 +817,7 @@ def run_job(cfg: Config, params: dict, fingerprint: str) -> dict:
     (shipped or result).save(tmp / "background@2x.png")
     if geometry_doc is not None:
         common.write_json(tmp / "geometry.json", geometry_doc)
-    sprites = room_sprites(cfg, scene, result, tmp, redrawn=pick["source"] == "redraw")
+    sprites = room_sprites(cfg, scene, result, tmp, redrawn=pick["source"] == "redraw", source=source_back)
     # Animated and cutscene frames take the redraw where they match the 1996 plate, which has the gated
     # objects: those pixels depict them, so they come from the uncleaned picture (LMY-94).
     ambience = ambience_sprites(cfg, scene, original or result, tmp)

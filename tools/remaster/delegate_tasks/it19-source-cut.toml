@@ -1,0 +1,45 @@
+# Delegated 2026-11-27 (LMY-134): sprites cut from a restore edit's source. Spec and acceptance tests by Sonnet.
+files = ["tools/remaster/stages/assemble.py"]
+test = "python -m unittest tests.test_remaster_source_cut tests.test_remaster_assemble"
+timeout_s = 1800
+prompt = """
+Edit tools/remaster/stages/assemble.py only. Do not edit any test. Keep it short and plain; change nothing else.
+A boxed "restore" edit can paint a static object (billiard balls) out of a room's plate. The object's sprite
+must then be the pixels the edit removed. Acceptance tests: tools/tests/test_remaster_source_cut.py.
+
+1. New function, next to recut_frame:
+   source_cut(source: Image.Image, edited: Image.Image, alpha: Image.Image, x: int, y: int, *, resource: str)
+   -> dict with keys "frame", "frames_json", "record" (same shape as recut_frame returns).
+   `source` and `edited` are the whole room at 2x in the same layout (before and after the edit). `alpha` is the
+   object's 2x frame alpha; x, y its top-left in logic px (2x px = 2 * logic).
+   - diff = max over RGB of abs(source - edited) > 10   (use int16 arithmetic)
+   - near = the alpha > 0 pixels placed at (2x, 2y) in a full-room bool array (build it exactly as recut_frame
+     builds `prior`), dilated by an elliptical kernel of radius 12 px (cv2.dilate).
+   - mask = diff & near
+   - If mask has no pixel: return {"frame": None, "frames_json": None,
+     "record": {"applied": False, "reason": "source_cut: nothing removed"}}.
+   - rgba, origin = recut.own_frame(np.asarray(source.convert("RGB")), mask, x, y)
+   - frames_json as in recut_frame (version 1, resource, defaults origin [0,0], alpha "own", graded False,
+     frames {"0": {"origin": origin, "alpha": "own"}}).
+   - record {"applied": True, "origin": origin, "reason": "source_cut"}.
+
+2. room_sprites gets a new keyword argument `source: Image.Image | None = None`. In the loop, when
+   `source is not None` and f"{scene}/{layer['name']}" is in
+   (cfg.section("assemble").get("restore_source_objects") or []), set
+   own = source_cut(source, background, alpha, x, y, resource=f"scene_{scene:03d}/room_{index:03d}")
+   instead of calling baseline_object or recut_frame (this check comes first). The rest of the writing code
+   stays as it is. Flipped layers may be left to the existing code.
+
+3. In run_job, in the `pick["source"] == "redraw"` branch: when
+   redraw_bg.restore_spec(cfg, scene) is not None, pick["level"] is a restore variant
+   (redraw_bg.variant(cfg, pick["level"])["restore"]), and some entry of
+   [assemble] restore_source_objects starts with f"{scene}/", then build
+   source_back, _ = warp_back(Image.open(redraw_bg.job_dir(cfg, scene, pick["backend"],
+       str(redraw_bg.restore_spec(cfg, scene)["source"])) / "redraw.png").convert("RGB").resize(picture.size,
+       Image.LANCZOS) only if its size differs from picture.size, warp, out_size, base_img)
+   and apply tint_to_original to it too when the room is tinted. Pass source=source_back to the first
+   room_sprites(...) call (the one that writes into tmp). Otherwise source is None.
+   Note `picture` there must be the final.png picture, read before any clean-plate replacement.
+
+4. Add one line to the module docstring describing restore_source_objects.
+"""
