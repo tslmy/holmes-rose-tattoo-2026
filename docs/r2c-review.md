@@ -222,3 +222,13 @@ median room: dark rooms take the heroes down to about 0.6 (54, 8, 23, 39), Baker
 under the lamp (1.15, 1.11, 0.90).
 
 Still pasted on: no contact shadow at the feet. Next: a baked soft contact shadow in the hero frames.
+
+## Update: r2c5, contact shadows (coordinator, 2026-11-27 night)
+
+`generated/playable-overrides-2x-sprites-r2c5` = r2c4 plus
+`cd tools && uv run python -m remaster.contact_shadow ../generated/playable-overrides-2x-sprites-r2c5 --resources
+svgawalk_vgs watson_vgs twright_vgs twuprigh_vgs twdownrg_vgs tright_vgs tdownrg_vgs tupright_vgs --bottom 16`
+(`b62eebf` and the fix after it). Each hero frame is padded 8 native px left and right and 8 below, with a soft
+dark ellipse under the feet (opacity 0.45) and a `frames.json` entry per frame. Without the per-frame entries
+the engine rejected the new size and fell back to the 1996 art; caught by eye in Baker Street. Sidecars pass.
+In Baker Street the heroes now stand on the pavement instead of floating on it.
