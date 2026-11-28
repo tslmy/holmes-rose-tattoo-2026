@@ -264,6 +264,10 @@ Route policy for sprites (user, 2026-11-27):
   after the heroes.
 
 Waiting for the user to start (2026-11-27 evening; sessions can't start sessions on their own):
+- **Next GPU successor (2026-11-27 late):** hand-over `gaming-pc-queue-handover-2.md` (side-session notes).
+  The dressing-gown walk was generating; the three hero-cutscene pilots are prepared and ready to run; then the
+  assemble-mattes job (spec in `work/mattes/README.md`, "What `assemble` would need"), then `r2c6`. The matte
+  batch is finished (766/767 cAnims, 430/533 room objects).
 - Integration successor: hand-over in the side-session note `r2c-handover.md` (why r2c2's talk poses don't
   show in game; inventory of hero copies). Coordinator finding (2026-11-27): the override key is right
   (`TRIGHT.vgs` -> `tright_vgs`, `ImageFile::getHiresResourceName`), so the conversations checked most likely
