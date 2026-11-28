@@ -289,3 +289,12 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    pictures invent props (papers, flag, gloves); caught by the user on the reference sheet before any video was
    made. It is now "hands empty unless the 1996 frame clearly shows an object; add nothing".
    Left for later: 01HPBUY/HHILT/HBRAND (over 81 frames: windowed generation untested), 01WIN/WOUT (door).
+5. Room 2 (221B) batch (2026-11-28): 25 new cAnims (Holmes in the gown, Watson indoors) plus 01WLOOK and
+   02HWARM redone with the fixed prompt. All 28 generated pass the gates (crawl 1.01-2.33, flicker 0.87-1.22).
+   Two Watson references were wrong before any video was made (bowler hat indoors on 02WKNOCK, no moustache on
+   02WPOKE) and were redone with seed 43. By eye, 26 go in; two keep r2c6: 02HRUN (the figure turns to face the
+   camera where 1996 runs off with his back to it) and 02HTAKE (the back of the gown renders black). A seed-43
+   redo of their references is still wrong (front views; a prop in 02HTAKE's hand): back-view actions need a
+   back-view reference. Manifest `layers.hero_canims` lists all 39 cAnims in the pack and the two kept.
+   Sidecars pass; smoke rooms 1-2 render. Left: 2:1 2:2 2:10 2:26 2:38 (over 81 frames), stool/sitting 21 28 29
+   36 37.
