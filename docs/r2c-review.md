@@ -283,3 +283,9 @@ Trial `generated/playable-overrides-2x-sprites-r2c7trial` = r2c6 + mattes for ro
    eye matches the video walks. Copied over `sprites/scene_00{1,2}/canim_*`.
 Checks: smoke 80/80 (`work/r2c7/smoke-full.log`), `remaster.sidecars` passes. In the engine, `holmes_street.000`,
 right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes (r2c6 shows the 1996 figure).
+4. Room 1 hero batch (2026-11-28): 01HROCK HTOSS HPLOOK HCGIVE HENTER HCHOC HBUTT HTBUTT HEAT HSHOW HPITCH HPET,
+   all gates pass (crawl 1.03-1.54, flicker 0.91-1.12); by eye each follows the 1996 pose and props. Sidecars
+   pass, rooms 1-2 load. The first reference prompt ("keep whatever the figure holds") made the reference
+   pictures invent props (papers, flag, gloves); caught by the user on the reference sheet before any video was
+   made. It is now "hands empty unless the 1996 frame clearly shows an object; add nothing".
+   Left for later: 01HPBUY/HHILT/HBRAND (over 81 frames: windowed generation untested), 01WIN/WOUT (door).
