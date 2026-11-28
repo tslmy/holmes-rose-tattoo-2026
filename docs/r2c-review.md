@@ -308,3 +308,16 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    turns to face camera and keeps r2c6. Sidecars pass; smoke 2, 25, 55 render. Pack total: 79 hero cAnims.
    Back-view check is now part of the reference review for every batch. Remaining in 55: 55HDESK, 55HULOCK,
    55HDESKD (over 81 frames).
+7. Review-sheet bug and recheck (2026-11-28): the comparison sheets cropped the still into four equal columns, but
+   the still's last column (street walk) is narrower, so the "new" panel I reviewed for rooms 2, 55 and 25 was
+   partly the r2c6 panel. Fixed (panels located by the 6 px gaps) and all 74 rechecked. Changes: 55HBOOK goes in
+   (its navy trousers were in r2c6, not the new video); out again: 55HDOWN (navy trousers), 25HPAPR2/25HPAPR3 (the
+   papers, a clue object, are missing from his hand); those three are back on r2c6 frames (no matte).
+8. Rooms 8 and 15 (first part): 13 generated, 11 in (room 8 all 8, incl. lying/kneeling; room 15 Holmes 3). Out:
+   15WCABIN (white door panel), 15WCABIC (navy suit, gold door). Room 8 figures carry the dark room grade, like the
+   walk. The morgue body in room 15 is a room object, not part of the cAnim, so it stays. Sidecars pass; smoke 8,
+   15, 25, 55 render. Pack total: 88 hero cAnims, 11 kept on r2c6 (manifest `kept_r2c6`).
+   Reference lessons: front three-quarter poses come out as profile or mid-stride; a stance rule that lists
+   "kneels" makes standing figures kneel. Rule now: "if he stands still, he stands with both feet on the ground".
+   Found in passing: in the r2c7 matte version of 15HNOTE the note in his hand comes out dark, not white
+   (the matte leaves held paper out; the video version keeps it).
