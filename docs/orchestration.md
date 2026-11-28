@@ -1,5 +1,13 @@
 # Unattended run to the finish (2026-11-25 to 2026-12-05)
 
+**Goal (user, 2026-11-27):** "keep working on this remastering project till we have a decent, remastered game
+that we can write home about. New arts must be consistent with itself and the story of the game. We don't have
+to have the triple-A level of graphics; just that it should at least look modern." This replaces the 12-05 time
+box as the finish line. Bar for "done": one snapshot where (1) backgrounds, objects and figures read as one
+modern style, (2) heroes and recurring characters look the same everywhere (one Holmes, one hat), (3) nothing
+flickers (LMY-71), (4) story truths in `docs/story-guide.md` hold (darkness puzzles, damage, clues, writing),
+and (5) a natural-entry play-through and the user's eye both pass.
+
 The user asked for the rest of the project to run unattended, aiming to finish
 within 10 days, by **2026-12-05**. Work runs as **one workstream at a time**,
 each in a fresh session (Sonnet unless the item says otherwise) with a short
