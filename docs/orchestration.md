@@ -193,6 +193,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    play-test run: the Lawton's gates were not resolved by the earlier probes, and nothing new was tried. Comment on LMY-106. Linear
    check: 'Needs approval' issues listed (LMY-20, 42-48, 66, 71, 91, 92, 93, 128, 129 still open; 44, 47, 123 and 129 show done or
    started as noted in Linear); milestones unchanged, and Phase 6 is at 70% in Linear.
+   **Run 2026-11-27 (driver, 21:14 PST, item 6, short):** disk 13 GB (floor 15), so step (2) and item 4 stay blocked. Lock written and
+   released; no play-test run this time, since the Lawton's gate is still unresolved and the earlier probes did not move it. Linear
+   check: LMY-106 is still In Progress (comment added). The full 'Needs approval' listing was not re-pulled (too large for one call);
+   the list above is as of the 15:14 run. Time box: item 6 has run since 2026-11-26 evening, so it is close to its 1.5-day limit.
    **Hand-over (next run):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
