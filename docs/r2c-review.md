@@ -264,3 +264,8 @@ Trial `generated/playable-overrides-2x-sprites-r2c7trial` = r2c6 + mattes for ro
   recoloured to the gown's tan with their shading kept (`work/r2c7/gownfix/fix.py`, local). Shirt front and cuffs
   in the other frames are untouched.
 - `r2c7trial` smoke 80/80, no rejected frames. r2c6 unchanged. The other matted rooms wait for disk.
+- Room 3 matted too (881 cAnim frames, 6 objects). **Played in the engine:** the wardrobe cutscene (`03WARD`,
+  `tools/playtest_scripts/room03_open_wardrobe.txt`) on r2c6 and r2c7trial. r2c6 shows a blocky hole at Holmes's
+  head and gaps at the legs; r2c7trial is clean. Dumps: `work/r2c7/ward-*/attempt-01/dumps/` (local).
+- Same run, both packs: room 3's newspaper (`Npaper`) is a broken patch, the gramophone cylinders (`03CIL1-3`)
+  are white boxes, the fire (`03FIRPLC`) is 1996 art. LMY-139; 3D route for the next 3D batch.
