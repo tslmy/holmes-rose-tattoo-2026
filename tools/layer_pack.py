@@ -7,6 +7,7 @@ layers in manifest.json, and optionally typeset the result into the destination.
   python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it18 \
     --dest generated/playable-overrides-2x-sprites-r2c \
     --walks ${P}_holmes_{000,012,024,036,048,060,067,081,088} ${P}_watson_* \
+    --poses work/gaming-pc-poses/sprites \
     --three-d work/3d-pilot/ship --three-d-ref generated/playable-overrides-2x-sprites-r1 --typeset
 
 Holmes 74-80 is left out on purpose: it fails the video gates and keeps the 1996 frames. The 3D layer refuses
@@ -43,8 +44,9 @@ def run_typeset(argv: list[str]) -> int:
 
 
 def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, typeset=False,
-          three_d_extra=None) -> dict:
-    """three_d_extra: objects of the 3D layer rebuilt on this base (sprites/scene_NNN/room_NNN/...), copied
+          three_d_extra=None, poses=()) -> dict:
+    """poses: hero talk/turn pose frames (same layout and checks as walks), layered after the walks.
+    three_d_extra: objects of the 3D layer rebuilt on this base (sprites/scene_NNN/room_NNN/...), copied
     after the layer; their scenes skip the --three-d-ref check, since they were cut from the base itself."""
     base, dest = Path(base), Path(dest)
     if dest.exists():
@@ -55,18 +57,18 @@ def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, type
     clone_tree(base, stage)
     try:
         plans = []
-        for walk in walks:
+        for kind, walk in [("walk", w) for w in walks] + [("pose", p) for p in poses]:
             pairs = [(f, stage / "sprites" / f.parent.name / f.name)
                      for f in sorted(Path(walk).glob("*/frame_*.png"))]
             for src, target in pairs:
                 if not target.is_file():
-                    raise ValueError(f"walk frame not in base pack: {src.name}")
+                    raise ValueError(f"{kind} frame not in base pack: {src.parent.name}/{src.name}")
                 with Image.open(src) as walk_img, Image.open(target) as base_img:
                     if walk_img.size != base_img.size:
-                        raise ValueError(f"walk frame size mismatch: {src.name} "
-                                        f"walk {walk_img.size} base {base_img.size}")
-            plans.append((walk, pairs))
-        for _walk, pairs in plans:
+                        raise ValueError(f"{kind} frame size mismatch: {src.parent.name}/{src.name} "
+                                        f"{kind} {walk_img.size} base {base_img.size}")
+            plans.append((kind, walk, pairs))
+        for _kind, _walk, pairs in plans:
             for src, target in pairs:
                 shutil.copyfile(src, target)
 
@@ -106,7 +108,8 @@ def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, type
                 three_d_record["extra"] = {"dir": str(three_d_extra), "files": extra}
 
         layers = {"base": str(base),
-                  "walks": [{"dir": str(walk), "frames": len(pairs)} for walk, pairs in plans],
+                  "walks": [{"dir": str(walk), "frames": len(pairs)} for kind, walk, pairs in plans if kind == "walk"],
+                  "poses": [{"dir": str(walk), "frames": len(pairs)} for kind, walk, pairs in plans if kind == "pose"],
                   "three_d": three_d_record, "typeset": bool(typeset)}
         manifest = json.loads((stage / "manifest.json").read_text())
         manifest["layers"] = layers
@@ -129,12 +132,14 @@ def main(argv=None) -> int:
     parser.add_argument("--base", required=True)
     parser.add_argument("--dest", required=True)
     parser.add_argument("--walks", nargs="*", default=[])
+    parser.add_argument("--poses", nargs="*", default=[])
     parser.add_argument("--three-d", dest="three_d", default=None)
     parser.add_argument("--three-d-ref", dest="three_d_ref", default=None)
     parser.add_argument("--three-d-extra", dest="three_d_extra", default=None)
     parser.add_argument("--typeset", action="store_true")
     args = parser.parse_args(argv)
     layers = build(Path(args.base), Path(args.dest), walks=[Path(w) for w in args.walks],
+                   poses=[Path(p) for p in args.poses],
                    three_d=Path(args.three_d) if args.three_d else None,
                    three_d_ref=Path(args.three_d_ref) if args.three_d_ref else None,
                    typeset=args.typeset,

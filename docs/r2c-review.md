@@ -1,6 +1,6 @@
 # r2c: integrated candidate and consistency review (2026-11-27)
 
-`generated/playable-overrides-2x-sprites-r2c` is one candidate that combines everything finished since `r1`.
+`generated/playable-overrides-2x-sprites-r2c2` (r2c with the talk poses, below) is one candidate that combines everything finished since `r1`.
 It is a candidate only: `r1` stays the interim snapshot. The judgement is against the Goal in
 `docs/orchestration.md`: one style, one Holmes and one Watson, no flicker, and the story truths in
 `docs/story-guide.md`.
@@ -13,8 +13,9 @@ Built by `tools/layer_pack.py` (test `tools/tests/test_layer_pack.py`), which wr
 ```sh
 P=work/gaming-pc-pilot/sprites_vace
 python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it19 \
-  --dest generated/playable-overrides-2x-sprites-r2c \
+  --dest generated/playable-overrides-2x-sprites-r2c2 \
   --walks ${P}_holmes_{000,012,024,036,048,060,067,081,088} ${P}_watson_* \
+  --poses work/gaming-pc-poses/sprites \
   --three-d work/3d-pilot/ship --three-d-ref generated/playable-overrides-2x-sprites-r1 \
   --three-d-extra work/r2c/ship11 --typeset
 ```
@@ -58,6 +59,43 @@ Frame dumps with smooth movement on (the default): the hero walks across each ro
 figures in `work/r2c/review/strip_*.png`. Pack frames compared side by side in
 `work/r2c/review/heroes_pack.png`.
 
+## Update: video talk/turn poses (r2c2, 2026-11-27 evening)
+
+The gaming-PC session's four talk/turn poses (`TRIGHT`, `TDOWNRG`, `TUPRIGHT`, `TWDOWNRG`; 80 frames,
+`work/gaming-pc-poses/`, all passing the gates) are layered with `--poses`. r2c2: smoke 80/80, sidecars pass.
+
+In the pack they close the gap: one hat, coat and scarf per hero, steady across each pose's 20 frames
+(`work/r2c/review/poses_r2c2_frames.png`). Top row r2c, bottom r2c2; yellow labels changed:
+
+![talk poses, r2c and r2c2](../work/r2c/review/heroes_poses_before_after.png)
+
+**In the engine they did not show up.** Two conversations were dumped in both builds:
+- **Baker Street:** Holmes talks to Watson.
+- **Room 11:** Holmes talks to Watson's room sprite `WATS11a`.
+
+In both, Holmes is drawn the same in r2c and r2c2, as a blocky 1996 figure.
+- In room 11 that figure is a scripted animation (checked deerstalker, another cape).
+- On Baker Street it was not traced; only Watson's side changes slightly.
+
+The engine switches heroes to these poses through the talk scripts' speaker and listener sequences
+(`TattooPeople::setListenSequence`, `WALK_LIB_NAMES` in `people.cpp`). So either these talks never call them,
+or the override is looked up under another key (WALK.LIB versus VGS.LIB, or a palette-qualified key).
+Baker Street, r2c above and r2c2 below:
+
+![Baker Street talk, r2c and r2c2](../work/r2c/review/room01_talk_before_after.png)
+
+Room 11 while Holmes speaks:
+
+![room 11, Holmes talking](../work/r2c/review/room11_holmes_talking.png)
+
+**Verdict.** Items 1 and 2 are closed in the pack but **not confirmed in game**. Next steps:
+1. Log which resource and frame the engine draws for Holmes during a talk.
+2. Find a conversation that calls the T*.VGS sequences.
+
+Room 11's beige-scarf man is Watson's own room sprite `WATS11a` (1996), not an NPC. With Holmes playing,
+the following video Watson stands beside him, so the room shows two Watsons. That may be an artefact of
+jumping into the scene; check in a natural play-through. Holmes 74-80 stays open (LMY-136).
+
 ## What still breaks consistency, by how often the player sees it
 
 ### 1. Watson changes when he talks facing the camera, and a 1996 double stands beside him
@@ -67,8 +105,8 @@ he has the bowler, the moustache and the striped orange and blue scarf. In this 
 another face, a plain beige scarf and the soft 1996 look (pack frames under item 2, Watson's row, fifth).
 How often the engine shows this pose was not counted.
 
-Worse, a 1996 NPC in the same brown hat, brown coat and beige scarf (rooms 11 and 16; probably Lestrade)
-stands next to the video Watson and reads as a second, older Watson. Room 11 on the it19 build: Holmes and
+Worse, a 1996 Watson in a brown hat and beige scarf (room 11's room sprite `WATS11a`, see the update above;
+room 16 likely the same) stands next to the video Watson and reads as a second, older Watson. Room 11 on the it19 build: Holmes and
 Watson (video stops) beside the NPC.
 
 ![room 11: the heroes and the 1996 man in the beige scarf](../work/r2c/review/room11_heroes.png)

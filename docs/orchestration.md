@@ -59,8 +59,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   (same recipe and counts as p3f); smoke 80/80.
   **Interim snapshot (not the final release; user, 2026-11-26):** `generated/playable-overrides-2x-sprites-r1`, an APFS clone of
   it17 with `coat3_vgs` and `opium_vgs` replaced (LMY-119); smoke 80/80.
-  **r2c (candidate, 2026-11-27):** `generated/playable-overrides-2x-sprites-r2c`: it19 plus the video hero walks
-  (19 of 20 ranges), the 3D object layer (room 11's safe rebuilt on it19) and 17 typeset signs, built by
+  **r2c (candidate, 2026-11-27):** `generated/playable-overrides-2x-sprites-r2c2`: it19 plus the video hero walks
+  (19 of 20 ranges), the four video talk/turn poses, the 3D object layer (room 11's safe rebuilt on it19) and
+  17 typeset signs (the first build without the poses, `...-r2c`, was deleted), built by
   `tools/layer_pack.py`; smoke 80/80. Review and ranked fix list: `docs/r2c-review.md`.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and

@@ -61,6 +61,28 @@ class LayerPackTest(unittest.TestCase):
         self.assertEqual(layers["three_d"], {"dir": str(self.ship), "objects": 1, "files": 2})
         self.assertEqual(report, layers)
 
+    def test_poses_layer_after_walks(self):
+        png(self.base / "sprites" / "tright_vgs" / "frame_000@2x.png", size=(3, 5))
+        poses = Path(self.tmp.name) / "poses"
+        png(poses / "tright_vgs" / "frame_000@2x.png", size=(3, 5), color=(7, 7, 7, 255))
+        (poses / "tright_vgs.score.json").write_text("{}")  # beside the resource folders: ignored
+        # a pose frame for the same file as a walk frame wins, since poses come second
+        png(poses / "svgawalk_vgs" / "frame_000@2x.png", color=(8, 8, 8, 255))
+        report = lp.build(self.base, self.dest, walks=[self.walk], poses=[poses])
+        s = self.dest / "sprites"
+        self.assertEqual(self.pixel(s / "tright_vgs" / "frame_000@2x.png"), (7, 7, 7, 255))
+        self.assertEqual(self.pixel(s / "svgawalk_vgs" / "frame_000@2x.png"), (8, 8, 8, 255))
+        self.assertEqual(report["poses"], [{"dir": str(poses), "frames": 2}])
+        self.assertEqual(report["walks"], [{"dir": str(self.walk), "frames": 1}])
+
+    def test_pose_size_mismatch_refused(self):
+        png(self.base / "sprites" / "tright_vgs" / "frame_000@2x.png", size=(3, 5))
+        poses = Path(self.tmp.name) / "poses"
+        png(poses / "tright_vgs" / "frame_000@2x.png", size=(4, 5))
+        with self.assertRaisesRegex(ValueError, "pose frame size mismatch: tright_vgs/frame_000@2x.png"):
+            lp.build(self.base, self.dest, poses=[poses])
+        self.assertFalse(self.dest.exists())
+
     def test_walk_size_mismatch_refused_and_nothing_left(self):
         png(self.walk / "svgawalk_vgs" / "frame_000@2x.png", size=(5, 6))
         with self.assertRaisesRegex(ValueError, "frame_000@2x.png"):
