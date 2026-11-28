@@ -244,3 +244,18 @@ VACE; all ten ranges pass: flicker 0.84-1.10, outline IoU at least 0.898, halo a
 and contact shadows over the nine hero resources including `coatwalk_vgs`. Smoke 80/80, no rejected frames,
 sidecars pass. In 221B Holmes walks in the new gown; the seated Watson is still a 1996 cutscene figure (the hero
 cAnim gap). Glitch to fix later: gown frames 60-64 show one white shirt sleeve instead of the gown sleeve.
+
+## r2c7 trial: soft mattes in the pack (2026-11-28)
+`assemble` now builds cAnim frames and static room objects from the segmentation mattes (`work/mattes/`,
+commit 77d5392; on with `[assemble] mattes`). `tools/matte_layer.py BASE DEST [scenes]` layers them onto a
+cloned pack: only frames that have a matte are replaced; 3D-layer objects and restore/baseline objects are left.
+
+Trial `generated/playable-overrides-2x-sprites-r2c7trial` = r2c6 + mattes for rooms 16, 10, 45, 22, 46, 47, 49:
+2816 cAnim frames, 31 room objects; smoke 7/7, no rejected frames. Before/after sheet (local):
+`work/r2c7/matte-trial-sheet.jpg`.
+- cAnims: better everywhere checked (no blocky leg holes, no old-door flecks, solid dark clothes).
+- Room objects: the backgrounds under all 31 equal the redraw the mattes were cut from, so the still picture is
+  unchanged; only what hides an actor walking behind changes. Mostly better (stool, camera tripod, piano legs,
+  table, bench, window). Weaker: room 16 brick pipe and room 47 chair get a soft smear (an actor behind shows
+  faintly), room 46 drawing has specks above it, room 45's armchair matte follows the sofa in the redraw.
+- Cost: about 0.12 MB per replaced frame; all 33k matted frames about 3.8 GB. Needs disk before the full build.
