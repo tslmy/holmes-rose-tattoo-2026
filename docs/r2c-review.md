@@ -272,3 +272,14 @@ Trial `generated/playable-overrides-2x-sprites-r2c7trial` = r2c6 + mattes for ro
 - Walk-behind check, room 47 (both packs, `work/r2c7/r47-*/`): Holmes stops behind the round table and the
   armchair (the chair back with the smeared matte is out of reach); he is hidden the same way on both packs,
   no visible smear or halo.
+
+## r2c7 (2026-11-28)
+`generated/playable-overrides-2x-sprites-r2c7` (the trial renamed after the full build):
+1. Base r2c6 (cloned), then `uv run python tools/matte_layer.py ...-r2c6 ...-r2c7 [scenes]` for every matted
+   scene: 33094 cAnim frames, 430 room objects (logs `work/r2c7/matte-layer-*.json`).
+2. Gown fix: `work/r2c7/gownfix/fix.py` on `coatwalk_vgs` frames 60-66.
+3. Hero cAnim pilot from the gaming PC (`work/gaming-pc-canims/canim.py prepare|refs|gen|post`): 01HSCARF (cape),
+   02HWARM (gown), 01WLOOK (Watson). Gates: crawl 1.26/1.23/1.10, flicker 0.95/1.11/0.86, all pass; identity by
+   eye matches the video walks. Copied over `sprites/scene_00{1,2}/canim_*`.
+Checks: smoke 80/80 (`work/r2c7/smoke-full.log`), `remaster.sidecars` passes. In the engine, `holmes_street.000`,
+right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes (r2c6 shows the 1996 figure).
