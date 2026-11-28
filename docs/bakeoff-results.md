@@ -1,5 +1,18 @@
 # Phase 1 bake-off results
 
+## Iteration 18: Baker Street lamp head, pack it21 (2026-11-27, side session, LMY-84)
+
+- **Trace:** the plate has a clean lit lantern; the junk was the animated sprite `01LIGHT` (room image 44, three
+  frames). `assemble.ambience_sprites` re-bases the 1996 frames pixel by pixel, which broke into blocks on the
+  near-white glass. `smooth_overlays` removed the blocks but left a grey smudge where the 1996 flame sat.
+- **Fix:** new `[assemble] redraw_overlays`: every frame of `1/01LIGHT` is the redraw itself. The lamp no longer
+  flickers (the redraw has no separate flame).
+- **Packs:** `...-remaster-it21` and `...-sprites-it21` are APFS clones of it20 with the three frames replaced (what
+  `sprite_pack` would carry over unchanged). Plate and geometry are those of it20.
+- **Checks:** in the engine, 24 consecutive frames of the lamp are identical and clean; smoke 80/80
+  (`work/smoke/it21-sprites.log`). Disk was under the runner's 15 GB floor, so the room 1 assemble job was run
+  directly, outside the queue.
+
 ## Iteration 17: painted-in boots in Baker Street, pack it20 (2026-11-27, side session)
 
 r2c review item 5. Room 1's redraw had two painted-in men; the people-removal pass erased them only down to its box

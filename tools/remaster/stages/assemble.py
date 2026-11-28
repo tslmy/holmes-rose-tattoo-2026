@@ -23,6 +23,7 @@ Per scene, work/assemble/backgrounds/scene_NNN/:
 
 `[assemble] restore_source_objects` ("scene/name"): static objects a restore edit painted out of the plate;
 their sprite is the pixels the edit removed from its source redraw (LMY-134).
+`[assemble] redraw_overlays` ("scene/name"): animated overlays whose every frame is the redraw itself.
 
 A room keeps the baseline unless some backend x level passes every QA gate AND
 actually changes the picture (bakeoff_min_change): a redraw that barely moves the
@@ -562,7 +563,9 @@ def ambience_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: 
             R = np.asarray(background.convert("RGB").crop((2 * x0, 2 * y0, 2 * x0 + 2 * w, 2 * y0 + 2 * h)))
             if (w, h) != (sw, sh):  # scaled: resample the drawn box to the frame's 2x size
                 R = np.asarray(Image.fromarray(R).resize((2 * sw, 2 * sh), Image.LANCZOS))
-            if f"{scene}/{obj.get('name', '')}" in (cfg.section("assemble").get("smooth_overlays") or []):
+            if f"{scene}/{obj.get('name', '')}" in (cfg.section("assemble").get("redraw_overlays") or []):
+                out = smooth_overlay(fr, alpha, fr, R)  # no brightness change: the redraw as it is
+            elif f"{scene}/{obj.get('name', '')}" in (cfg.section("assemble").get("smooth_overlays") or []):
                 out = smooth_overlay(fr, alpha, ref, R)
             else:
                 out = _rebuild_frame(fr, alpha, ref, same, tint, shift, R)

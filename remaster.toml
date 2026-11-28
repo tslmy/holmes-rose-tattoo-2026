@@ -217,6 +217,9 @@ despeckle = ["14/14SHDW1", "14/14SHDW2"]
 # black junk round the room 11 chandelier and room 12 lamp shades, and specks on the jug (LMY-125).
 smooth_overlays = ["11/11LGT1", "11/11LGT2", "11/11SHDW4", "12/12LIGHT1", "12/12LIGHT2", "12/12LIGHT3",
                    "12/12SHDW1", "12/12SHDW2", "12/12SHDW3", "12/12SHDW4"]
+# Animated overlays drawn as the redraw itself. 1/01LIGHT: the Baker Street lamp flame; its 1996 frames broke
+# into blocks on the lit glass, and a smoothed brightness change left a grey smudge (LMY-84).
+redraw_overlays = ["1/01LIGHT"]
 # Static objects the redraw lost or replaced (found by eye): their sprite is the upscaled 1996 object,
 # brightness-matched, instead of a cut of the redraw ("scene/name", LMY-124).
 # 12/12PAPER: the foolscap under the candlestick, which the redraw never drew (LMY-127).

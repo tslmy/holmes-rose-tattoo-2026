@@ -305,6 +305,9 @@ full list in the side-session note `walkthrough-decisions.md`):
   painted-in boots gone from room 1 (r2c review item 5; `docs/bakeoff-results.md`, iteration 17). Room 1's
   background and geometry differ from r1's, so the 3D layer's `01FRONT` and `Closed` must be rebuilt on it20
   before r2c is rebased on it. `r1` and "Current packs" are unchanged.
+- `generated/playable-overrides-2x-sprites-it21` (backgrounds `...-remaster-it21`; 2026-11-27): it20 with the Baker
+  Street lamp head fixed (LMY-84; `docs/bakeoff-results.md`, iteration 18). Only three `01LIGHT` frames differ: no
+  plate or geometry change, so room 1 objects built for it20 stay valid.
 - Segmentation matting (queued 2026-11-27 for the gaming PC, right after the hero walks): soft alpha from a
   segmentation or matting model for the 767 cAnims and the room objects, replacing the pixel-difference cut in
   `assemble.canim_sprites` and the rejected object outlines (LMY-91/92). Feeds the video route (clean figures on
