@@ -212,7 +212,8 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      and leave a short 🤖 comment on LMY-44 in words only.
    - r1 and "Current packs" stay unchanged. If room 4 has a new redraw by then (`it18`), measure its quads again.
      Disk is tight: delete `typeset-c1` only if `typeset-c2` replaces it and the user agreed.
-   — status: todo.
+   — status: **taken by side session `integrate-r2c`** (2026-11-27 evening), which sets these signs on its
+   integration candidate; the driver skips this item.
 
 Side sessions started 2026-11-26 ~15:35 (the driver leaves these alone):
 - `bg-leftovers`: Phase 2 leftovers LMY-109, LMY-103, LMY-121, LMY-113, LMY-107, plus play-test
