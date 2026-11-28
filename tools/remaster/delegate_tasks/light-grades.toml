@@ -1,0 +1,36 @@
+# Delegated 2026-11-27 (goal: heroes take each redrawn room's light; docs/r2c-review.md). Spec and acceptance
+# test by Opus (coordinator); implementation by OpenCode.
+files = ["tools/remaster/light_grades.py"]
+test = "python -m unittest tests.test_remaster_light_grades"
+timeout_s = 2400
+prompt = """
+Create tools/remaster/light_grades.py (Python, numpy + Pillow). Read the acceptance test
+tools/tests/test_remaster_light_grades.py first: its docstring explains the purpose and the file layout, and it
+defines every name and behaviour; do not edit it. Change no other file.
+
+1. band_stats(path, band=(0.45, 0.95)) -> np.ndarray of 3 floats: open the image as RGB, take the rows from
+   int(h * band[0]) to int(h * band[1]), and return the mean colour in sRGB 0..1. Before averaging, drop pixels
+   whose luminance (0.2126 R + 0.7152 G + 0.0722 B) is below the 2nd or above the 98th percentile of the band,
+   unless that would drop every pixel (then use all).
+
+2. light_matrix(stats, reference, strength=0.6, lo=0.45, hi=1.15) -> 3x4 list of floats: per channel
+   gain = clip((stats[c] / reference[c]) ** strength, lo, hi) (guard a zero reference with a tiny epsilon);
+   the matrix is diag(gains) with a zero offset column. Return plain Python floats.
+
+3. compose(palette, light) -> 3x4 list: the affine map that applies `palette` first, then `light`:
+   M[:, :3] = L[:, :3] @ P[:, :3]; M[:, 3] = L[:, :3] @ P[:, 3] + L[:, 3]. Round to 6 places.
+
+4. write_light_grades(pack, resources, strength=0.6, lo=0.45, hi=1.15, skip=()) -> report dict.
+   For every pack/scene_NNN/background@2x.png (NNN from the directory name; skip scene numbers in `skip`):
+   compute band_stats. The reference is the per-channel median of the stats over all those scenes. For each
+   scene: read scene_NNN/grade.json if it exists (else start {"version": 1, "scene": N, "grades": {}}); for each
+   name in `resources`, take its existing matrix (or the identity) as the palette grade, compose it with the
+   scene's light_matrix, and store {"matrix": composed, "strength": 1.0}. Keep every other resource entry as it
+   was. Write the file back (indent 2). Report: {"reference": [3 floats], "strength": strength,
+   "scenes": {N: {"stats": [3 floats], "gains": [3 floats]}}} with int scene keys in the returned dict.
+
+5. main(argv=None) -> int: argparse: pack (positional), --resources (nargs="+", required), --strength (float,
+   default 0.6), --lo (0.45), --hi (1.15), --skip (int, nargs="*", default []), --report (path, optional; write
+   the report as JSON with string keys). Print one line per scene: scene number and the three gains rounded to
+   3 places. Return 0. Add `if __name__ == "__main__": raise SystemExit(main())`.
+"""
