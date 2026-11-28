@@ -132,8 +132,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
      before building the final sprite pack; do this before LMY-83/60/67.
    - **LMY-124 and LMY-127 (urgent, play-test pass 11): room objects and a revealed clue are invisible
      with it16** (rejected recuts; room 12 foolscap). Fix before building the final sprite pack.
-   — status: **close-out only**: the NPC redraw is dropped (LMY-93), so close LMY-60 and LMY-120 with the
-  upscaled baseline and set the item done; no disk needed. Earlier: driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
+   — status: **done** (driver, 2026-11-28 09:14 PST). LMY-60 and LMY-120 closed with their recorded fallbacks;
+  NPC redraw work moved to LMY-33 (video route, after the hero cutscenes); Holmes side stop 74-80 is LMY-136.
+  The close-out needed no disk or image server, so the earlier "item 4 stays blocked" run notes below were wrong.
+  No pack was built or smoked in this run: step (1) was already done by `bg-leftovers` (it17, later it20/it21, r1
+  and r2c7 all carry `phase3.baseline` and `phase3.kept_1996`). Earlier: driver, 2026-11-26; commits `6388497`, `109e248` and the "close-out" commit
    after them). Done: LMY-120 (fallback), LMY-83 (only TWRIGHT and TWUPRIGH redrawn), LMY-67 (earlier),
    baseline layer for 801 unredrawn room folders; candidate `generated/playable-overrides-2x-sprites-p3f`
    (it16, so without the LMY-124/127 fixes): smoke 80/80, occlusion as before. Details:
@@ -204,7 +207,20 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    **Run 2026-11-28 (driver, 00:14 PST, item 6, short):** disk 12 GB (floor 15), so step (2) and item 4 stay blocked; no play-test run (disk below the floor, and the Lawton's gate is still unresolved after the earlier probes). Linear check: 'Needs approval' issues still unstarted: LMY-20, 42, 43, 45, 46, 47, 48, 92 (the unstarted filter excludes In Progress ones, so the earlier list's 66, 71, 91, 93, 128, 129 are not in this pull). Milestones unchanged (Phase 2 76.8%, Phase 6 70.3%). Time box: item 6 is at about 1.5 days since 2026-11-26 evening, so the next run should close it (file what is left as Linear issues, set done) unless the play-test finishes first.
    **Run 2026-11-28 (driver, 03:14 PST, item 6, closing):** lock written and released. Disk 13 GB (floor 15), so steps (2) and item 4 stay blocked. Item 6's time box has run out, so it is closed without a play-test run. Remainder filed as LMY-138 (Backlog, Phase 6): Lord Lawton's, room 46 and Holmes's half. LMY-106 is Done (comment added). Not verified this run: the Needs-approval list was not re-pulled. Its last list is in the 00:14 run note above.
    **Run 2026-11-28 (driver, 06:14 PST, short):** lock written and released. Disk 14 GB (floor 15), so items 2 and 4 stay blocked. Image server 10.0.0.26:8000 did not answer (curl timed out), so that is a second blocker. Item 7 is held by side session `integrate-r2c`; item 6 is closed. Nothing else in the queue needs no image generation, so no work was done this run. Next run: retry items 2 and 4 if disk is 15 GB or more and the image server answers.
-   **Final report (item 6, provisional, as of 2026-11-28):** the interim snapshot is r1 (`profiles/release/release.toml`, engine `scummvm-phase5-smooth`, smoke 80/80). Not final: the real release waits for stable video-generated animation (LMY-71), and the room 44 fan and room 50 piano pedals (3D layer) are not in r1. Open for the report: LMY-138 (play-test remainder), LMY-130, LMY-115, LMY-118, LMY-88 (needs a windowed run with real audio) and LMY-110. Open Needs-approval issues: LMY-20, 42-48, 66, 71, 91, 92, 93, 128, 129 (recheck in Linear). Items 2 and 4 stay blocked on disk, and item 7 belongs to a side session.
+   **Final report (2026-11-28 09:14 PST; every driver item is done, item 7 belongs to side session `integrate-r2c`).**
+   The goal's bar for "done" (top of this file) is **not met**.
+   - Done: Phase 2 room fixes, engine fixes, sprite close-out with recorded fallbacks, smooth movement, and the
+     interim snapshot r1 (`profiles/release/release.toml`, engine `scummvm-phase5-smooth`, smoke 80/80). The newer
+     candidate is r2c7 (video hero walks, mattes, 3D props, signs, three hero cutscenes; smoke 80/80); not a release.
+   - Left, art: the remaining hero cutscenes and then NPCs (LMY-33), flicker-free walks everywhere (LMY-71, LMY-136),
+     room 3 leftovers (LMY-139), LMY-137, LMY-132.
+   - Left, validation: LMY-138 (Lord Lawton's, room 46, Holmes's half), LMY-34 (natural-entry play-through), the
+     user's eye, LMY-88 (needs a windowed run with real audio).
+   - Left, reproducibility and tooling: LMY-115, LMY-118, LMY-110; also LMY-130.
+   - Open Needs-approval issues (pulled 2026-11-28 09:14): LMY-20, 42, 43, 45, 46, 47, 48, 71, 91, 92, 93, 128,
+     135, 136.
+   - Blockers for more generation work: free disk 14 GB (floor 15 GB; LMY-93) and the image server
+     `10.0.0.26:8000` did not answer.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
