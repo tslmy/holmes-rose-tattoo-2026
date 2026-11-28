@@ -263,8 +263,7 @@ Waiting for the user to start (2026-11-27 evening; sessions can't start sessions
   old session keeps running the matte batch until `work/mattes/batch.log` reaches 1290/1290; don't archive it.
 - 3D inventory-item pilot (84 `itemNN_vgs`): hand-over in the side-session note `3d-props-batches.md`, "Hand-over".
   Image-to-3D only for items with depth (bottle, weapon, box); flat papers stay.
-- LMY-134: ball-free (room 23) and single-bust (room 11) plates need a background edit and a pack build; the
-  user decides.
+- LMY-134: **done** 2026-11-27 (side session): candidate `it19` (`docs/bakeoff-results.md`, iteration 16).
 - Disk: 14 GB, under the floor; the 15:14 driver run skipped its play-test for it. Freeing space needs a pack
   deletion (for example `typeset-c1` once `typeset-c2` exists), which needs the user's yes.
 
@@ -280,6 +279,10 @@ full list in the side-session note `walkthrough-decisions.md`):
   sprite layer; backgrounds `...-remaster-it18`) is **ready to fold into the next snapshot**; `r1` and "Current
   packs" are unchanged (`docs/bakeoff-results.md`, iteration 15). Room 4's background is as in it17, so the 3D
   room 4 sprite and the room 4 typeset quads need no rework.
+- `generated/playable-overrides-2x-sprites-it19` (backgrounds `...-remaster-it19`; LMY-134, 2026-11-27): it18 with
+  room 11's bust and room 23's billiard balls painted out of the plates; both are sprites. The 3D layer's `Bust2`
+  and `23BALLSH` can ship on it. `r1` and "Current packs" are unchanged. `r2c` was built on an earlier build of
+  it19: copy `sprites/scene_023/room_029/` from sprites-it19 into it (or rebuild it).
 - Segmentation matting (queued 2026-11-27 for the gaming PC, right after the hero walks): soft alpha from a
   segmentation or matting model for the 767 cAnims and the room objects, replacing the pixel-difference cut in
   `assemble.canim_sprites` and the rejected object outlines (LMY-91/92). Feeds the video route (clean figures on

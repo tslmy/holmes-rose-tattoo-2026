@@ -373,6 +373,11 @@ the number only tracks seams and old-art boxes; the judgement is by eye.*
 - **Not taken.** `23BALLSH`: the plate paints three balls at rest, and the 1996 shot draws them moving, so they are
   doubled in r1 and in any sprite-only fix. With a ball-free plate it is a plain restore sprite
   (`build_restore.py 23:27@40` builds it). Recorded in LMY-134.
+- **Update, it19 (LMY-134):** pack `it19` has the ball-free plate (room 23) and no painted bust (room 11), so
+  `23BALLSH` and `Bust2` can ship on it. Build the shot with
+  `SHCRT_BASE_PACK=generated/playable-overrides-2x-sprites-it19 python work/3d-pilot/batch/build_restore.py 23:27@40`
+  and merge it on it19 only (on r1 it would still double the painted balls). Not yet seen in the engine; see
+  `docs/bakeoff-results.md`, iteration 16.
 - **In-game check.** A partial APFS clone of r1 (scenes 1, 2, 11, 15, 16, 25 and the shared sprite folders), with
   and without the layer. All 12 runs passed, and the sidecar validator passed. Only room 1's shutter shows at load
   (`batch/b3_engine1.png`: warmer planks, no box). The other dumps are pixel-identical, because the other sprites

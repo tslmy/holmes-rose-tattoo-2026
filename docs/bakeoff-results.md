@@ -1,5 +1,30 @@
 # Phase 1 bake-off results
 
+## Iteration 16: objects painted out of two plates, pack it19 (2026-11-27, side session, LMY-134)
+
+Two redraws painted in objects that are sprites and move, so they showed twice.
+
+- **Room 11, the bust:** `[clean_plates] state_objects` now includes `Bust1` (seed 5; seed 1 blurred the bookcase
+  behind the music stand, which shares the edit crop). `Bust1`'s sprite is byte-identical to it18's.
+- **Room 23, the balls:** `clean-plates` fails here (the dark 1996 felt it pastes in reads as three balls and comes
+  back as balls, four seeds). A boxed restore edit of `L2-clean-s53` removes them (`[bakeoff.restore.23]`);
+  `L2-restore` is in `[assemble] accepted` (QA's "missing Whist Table" and "fire in the fireplace" are outside the
+  edited boxes).
+- **Balls at rest:** new `[assemble] restore_source_objects`: the `23balltp` sprite is what the edit removed, taken
+  from the source redraw, plus the 1996 silhouette (where an override leaves it open, the engine shows the 1996
+  object). At rest the room looks as it did on it18. The 1996 ball sprite was tried first and brought dark shadows.
+- **Packs:** `generated/playable-overrides-2x-remaster-it19` (APFS clone of it18; rooms 11 and 23 re-assembled) and
+  `...-sprites-it19` (`sprite_pack`, same freezes; log `work/it19-sprite-pack.log`). Room 23's warp was re-estimated
+  (differs by at most 0.31 logic px), so all its sprites and cAnim frames were re-cut.
+- **Checks:** sidecar validator and smoke on `scummvm-phase5-smooth` (`work/smoke/it19-sprites.log`). Room 11 in the
+  engine with the 3D layer's `Bust2`: Bust1 > Move leaves one bust, at the new place. Room 23 in the engine: bare felt
+  under the balls, balls drawn once.
+- **Not checked:** the cue shot (`23BALLSH`) could not be reached in the engine: jumping into room 23 from
+  `baker.000` segfaults after a few seconds, on it18 too. Offline composites on the it19 plate show no doubled ball.
+  That `23balltp` is hidden while the shot plays is inferred from the 1996 background having no balls.
+- **Seen, older than it19:** small green squares flicker over the table in room 23 (it18 too). The moving balls of the
+  shot are 1996 art, about 3 px above the balls at rest.
+
 ## Iteration 15: walk-through redraws, pack it18 (2026-11-27, side session)
 
 Three redraws the user asked for on 2026-11-26 (LMY-129, LMY-47). **User verdict, 2026-11-27: rooms 43 and 77
