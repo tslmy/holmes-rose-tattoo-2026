@@ -298,3 +298,13 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    back-view reference. Manifest `layers.hero_canims` lists all 39 cAnims in the pack and the two kept.
    Sidecars pass; smoke rooms 1-2 render. Left: 2:1 2:2 2:10 2:26 2:38 (over 81 frames), stool/sitting 21 28 29
    36 37.
+6. Rooms 55 and 25 (2026-11-28): 45 cAnims of 81 frames or fewer (Holmes in the cape; 25WBEADS/25WSMELL Watson
+   in the street suit). The first references turned 26 back views (1996 frame 0: back three-quarters to camera)
+   into side or front views, which would make him turn round in the video. Fix in `canim.py`: `NOTES`/`BACK_KEYS`,
+   a per-cAnim "seen from behind" sentence chosen by eye from the 1996 frame; redone references all show the back.
+   All 45 pass the gates; by eye 40 go in (18 + 22), 6 keep r2c6 (manifest `kept_r2c6`): 55HBITE (garbled sign),
+   55HBOOK and 25HMATCH (navy trousers), 25HCOALA/25HMATCH/25HMATCA (the brown box turns gold), 25WBEADS (red
+   suit, grey slab at the bead curtain). 02HTAKE now goes in (back-view note fixed the gown back); 02HRUN still
+   turns to face camera and keeps r2c6. Sidecars pass; smoke 2, 25, 55 render. Pack total: 79 hero cAnims.
+   Back-view check is now part of the reference review for every batch. Remaining in 55: 55HDESK, 55HULOCK,
+   55HDESKD (over 81 frames).

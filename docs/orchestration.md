@@ -65,10 +65,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   `tools/layer_pack.py`; smoke 80/80. Review and ranked fix list: `docs/r2c-review.md`.
 - **Integrated candidate:** `generated/playable-overrides-2x-sprites-r2c7` (2026-11-28) = r2c6 + soft mattes in every
   matted room (33094 cAnim frames, 430 room objects; `tools/matte_layer.py`) + gown sleeve fix (frames 60-66) + the
-  first three video hero cutscenes (01HSCARF, 02HWARM, 01WLOOK; `work/gaming-pc-canims/`). Smoke 80/80, sidecars
+  video hero cutscenes (79 so far: rooms 1, 2, 25, 55; `work/gaming-pc-canims/`, manifest `layers.hero_canims`). Smoke 80/80, sidecars
   pass. Checked in the engine: room 3 wardrobe cutscene, room 47 walk-behind, the scarf cutscene (01HSCARF). Not a
   release; r1 stays the interim snapshot. Details: `docs/r2c-review.md` ("r2c7"). Next 3D batch: LMY-139.
-  Next GPU work: the remaining hero cAnims of rooms 1 and 2, then by frame count (hand-over 2, "After").
+  Next GPU work: the other cape rooms (18, 15, 8, 12, 51, ...) by frame count; rooms 56/57
+  (evening dress) need a costume; cAnims over 81 frames need windowed generation (untested).
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
   the play-test `dumpframes` command; smoke 80/80 on it16). For byte-identical
