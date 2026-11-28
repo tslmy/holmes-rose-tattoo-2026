@@ -257,6 +257,10 @@ Route policy for sprites (user, 2026-11-27):
   after the heroes.
 
 Waiting for the user to start (2026-11-27 evening; sessions can't start sessions on their own):
+- GPU queue successor (gaming PC): hand-over in the side-session note `gaming-pc-queue-handover.md`. Next:
+  `coatwalk_vgs` (Holmes's dressing-gown walk, 221B), re-matte the 19 video walk ranges, then NPCs (the
+  beige-scarf man of rooms 11/16 first). The four hero talk poses already pass (`work/gaming-pc-poses/`). The
+  old session keeps running the matte batch until `work/mattes/batch.log` reaches 1290/1290; don't archive it.
 - 3D inventory-item pilot (84 `itemNN_vgs`): hand-over in the side-session note `3d-props-batches.md`, "Hand-over".
   Image-to-3D only for items with depth (bottle, weapon, box); flat papers stay.
 - LMY-134: ball-free (room 23) and single-bust (room 11) plates need a background edit and a pack build; the
