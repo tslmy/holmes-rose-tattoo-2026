@@ -172,7 +172,7 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    not "release", and list the open animation work (gaming-PC pilot, 3D study) as what the real release needs.
    Small follow-ups from the walk-through: mark `review/queue.md` #36 (room81-red-tint) done, since LMY-51
    settled it; scene 8 animations in `[sprites.hero_poses] canims` (LMY-128) are still undecided.
-   — status: **in progress** (driver, 2026-11-26 evening; commit "release pack r1"). Done: LMY-119 fixed;
+   — status: **done** (driver, 2026-11-28 03:14 PST: time box closed; see the run note below). Earlier: in progress (driver, 2026-11-26 evening; commit "release pack r1"). Done: LMY-119 fixed;
    release pack r1 and engine `scummvm-phase5-smooth` (`dfc5a9a8f`, still the branch head) named in
    `profiles/release/release.toml`; `picks.json` exported from r1, `release_picks.py check --work` 0
    mismatches; smoke 80/80 (`work/lmy119/smoke-r1.log`); `docs/reproducing.md` updated.
@@ -198,7 +198,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    check: LMY-106 is still In Progress (comment added). The full 'Needs approval' listing was not re-pulled (too large for one call);
    the list above is as of the 15:14 run. Time box: item 6 has run since 2026-11-26 evening, so it is close to its 1.5-day limit.
    **Run 2026-11-28 (driver, 00:14 PST, item 6, short):** disk 12 GB (floor 15), so step (2) and item 4 stay blocked; no play-test run (disk below the floor, and the Lawton's gate is still unresolved after the earlier probes). Linear check: 'Needs approval' issues still unstarted: LMY-20, 42, 43, 45, 46, 47, 48, 92 (the unstarted filter excludes In Progress ones, so the earlier list's 66, 71, 91, 93, 128, 129 are not in this pull). Milestones unchanged (Phase 2 76.8%, Phase 6 70.3%). Time box: item 6 is at about 1.5 days since 2026-11-26 evening, so the next run should close it (file what is left as Linear issues, set done) unless the play-test finishes first.
-   **Hand-over (next run):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
+   **Run 2026-11-28 (driver, 03:14 PST, item 6, closing):** lock written and released. Disk 13 GB (floor 15), so steps (2) and item 4 stay blocked. Item 6's time box has run out, so it is closed without a play-test run. Remainder filed as LMY-138 (Backlog, Phase 6): Lord Lawton's, room 46 and Holmes's half. LMY-106 is Done (comment added). Not verified this run: the Needs-approval list was not re-pulled. Its last list is in the 00:14 run note above.
+   **Final report (item 6, provisional, as of 2026-11-28):** the interim snapshot is r1 (`profiles/release/release.toml`, engine `scummvm-phase5-smooth`, smoke 80/80). Not final: the real release waits for stable video-generated animation (LMY-71), and the room 44 fan and room 50 piano pedals (3D layer) are not in r1. Open for the report: LMY-138 (play-test remainder), LMY-130, LMY-115, LMY-118, LMY-88 (needs a windowed run with real audio) and LMY-110. Open Needs-approval issues: LMY-20, 42-48, 66, 71, 91, 92, 93, 128, 129 (recheck in Linear). Items 2 and 4 stay blocked on disk, and item 7 belongs to a side session.
+   **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
    `SIZE=1280` is what shows detail. (2) Retry item 4 if disk is 15 GB or more. (3) Linear milestones, then the
