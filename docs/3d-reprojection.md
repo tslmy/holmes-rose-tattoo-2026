@@ -405,6 +405,47 @@ The remaining single-frame sprites were ranked by how much of each 1996 frame is
   and the sidecar validator passed. The dumps at load are pixel-identical, because all six sprites wait for a story
   trigger, so they were checked offline. The clone was deleted afterwards.
 
+### Inventory items (`item01_vgs`..`item84_vgs`): pilot of six, 3D loses (2026-11-27)
+
+**Verdict: keep r1 for all 84 items. No batches.** Nothing was added to the layer.
+
+Where items are seen: in the engine code the override is drawn only in the inventory widget (70x70 cells, so the
+`@2x` sprite is shown 1:1 in the 1280x960 frame). There is no separate close-up of an item, and the item carried on the
+cursor is the native 1996 frame. The 3x sheet below stands in for a large display.
+
+Pilot: key (74), bottle (57), revolver (29), casket (15), chocolate bar with lettering (47), lantern (10). Papers,
+cards and photographs are flat and were not tried. Pipeline: r1 sprite on white → Hunyuan3D-2.1 shape (PC GPU) → view
+pose fitted to the silhouette (the generator returns a canonical pose) → r1 colours projected onto the vertices →
+orthographic Blender CPU render with a gentle form shade, back down to the sprite's own canvas.
+
+![Six inventory items at the size the game shows them: 1996, r1 upscale, 3D](../work/3d-pilot/items/pilot_1x.png)
+
+*Game size. Columns: 1996 (doubled), r1 upscale, 3D.*
+
+![The same six items enlarged three times](../work/3d-pilot/items/pilot_3x.png)
+
+*3x.*
+
+| Item | Silhouette IoU, 3D vs r1 | What the 3D render shows |
+| --- | --- | --- |
+| 74 key | 0.85 | closest to r1; ward and bow slightly softer, pale spots along the shaft |
+| 57 bottle | 0.78 | grey smears at both shoulders |
+| 29 revolver | 0.37 | mesh broken: grip gone, 41% of r1's area |
+| 15 casket | 0.80 | shape misfits the painted perspective; grey striped wedge under it |
+| 47 chocolate bar | 0.76 | lettering readable, but the same striped wedge; end of the bar wrong |
+| 10 lantern | 0.85 | ragged rim on the lamp glass and cap; needed a third seed (two gave a flat card) |
+
+- **No case where 3D is better.** The only colour source is the one view the game shows, so a good render is at best
+  r1's pixels on a mesh outline. Where the outline disagrees with the painting, there is nothing to put there.
+- Clipping the render to r1's alpha would hide the wedges and give back r1.
+- Hunyuan shape also failed outright on thin or boxy inputs: a flat card for the lantern (seeds 7, 11), a partial
+  revolver. Its input must be flattened onto white; transparent pixels otherwise arrive black.
+- Seen on the way, not a 3D matter: r1's item upscales have light specks along the silhouette on the dark inventory
+  background (revolver, casket, chocolate bar); the 1996 frames do not.
+
+Files (untracked): `work/3d-pilot/items/` (`prep.py`, `pc/`, `compare.py`, `judge.py`, renders, candidate sprites in
+`out/`). Meshes stay on the PC under `E:\shcrt-3d\out\comfy\items`.
+
 ### What 3D can't do (running list)
 
 | Objects | Why |
@@ -418,6 +459,7 @@ The remaining single-frame sprites were ranked by how much of each 1996 frame is
 | `50ROLLIN`, `50NOROLL`, `50PIANO` (rooms 50, 61) | the piano front is redrawn differently; with room 61's pedals (LMY-132) |
 | `53LEVER1` | blocked by the redraw's lamp (LMY-132) |
 | `23BALLSH` cue shot (room 23) | the plate paints the balls at rest; needs a ball-free plate (LMY-134) |
+| `item01_vgs`..`item84_vgs` inventory items | one painted view to colour from; image-to-3D adds mesh errors and no detail (pilot above) |
 
 ## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
 
