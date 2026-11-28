@@ -407,7 +407,8 @@ The remaining single-frame sprites were ranked by how much of each 1996 frame is
 
 ### Inventory items (`item01_vgs`..`item84_vgs`): pilot of six, 3D loses (2026-11-27)
 
-**Verdict: keep r1 for all 84 items. No batches.** Nothing was added to the layer.
+**Verdict for 3D: it loses. No batches, nothing added to the layer.** An image-to-image redraw, tried next on the
+same six, wins: see "Inventory items: image-to-image redraw" below.
 
 Where items are seen: in the engine code the override is drawn only in the inventory widget (70x70 cells, so the
 `@2x` sprite is shown 1:1 in the 1280x960 frame). There is no separate close-up of an item, and the item carried on the
@@ -446,6 +447,36 @@ orthographic Blender CPU render with a gentle form shade, back down to the sprit
 Files (untracked): `work/3d-pilot/items/` (`prep.py`, `pc/`, `compare.py`, `judge.py`, renders, candidate sprites in
 `out/`). Meshes stay on the PC under `E:\shcrt-3d\out\comfy\items`.
 
+### Inventory items: image-to-image redraw wins (2026-11-27)
+
+**Candidates for 45 of the 84 icons in `work/3d-pilot/ship-items/`; awaiting the user's approval, in no pack.**
+
+Route (`work/3d-pilot/items/redraw.py`): the r1 icon on the inventory's dark brown at 512x512 → FLUX.2 klein 4B on the
+image server, reference edit with the `props` prompt plus a per-item material note (about 5 s each) → broad Lab colour
+taken back from r1 → r1's silhouette, anti-aliased, back on the sprite's own canvas.
+
+![Six pilot items, 3x: 1996, r1, free edit, img2img keeping 0.6](../work/3d-pilot/items/redraw/redraw_3x.png)
+
+*The six pilot items at 3x: 1996, r1, reference edit, img2img keeping 0.6 of the input.*
+
+![All 48 redrawn items at game size, r1 on the left of each pair](../work/3d-pilot/items/redraw/batch_1x.png)
+
+*Game size, in pairs: r1 left, redraw right.*
+
+- **Wins at game size** on the solid objects: real materials (the pistols, camera, apple, bread, sacks, jar, hat,
+  iron spike), and r1's light edge specks are gone. Some icons look about the same as r1; none of the 45 was judged worse.
+- **Colour has to be locked.** Without it the lantern came out blue, the key pale and the casket white.
+- **Reference edit over img2img 0.6:** img2img reshaped the key's bow.
+- **It invents writing and patterns.** A made-up name on the feed sack, lettering on the peppermint tin and stripes on
+  the candy sack were redone with a plainer note. The bank bundle (76) still has small made-up figures, unreadable at
+  game size, and the marmalade jar (46) a redrawn label pattern.
+- **Lettering is not improved.** The chocolate wrapper reads garbled in 1996, r1 and the redraw; img2img wrote
+  "Choccelate". Real lettering is a typeset job (LMY-44).
+- **Kept as r1 (39):** the chocolate bar (47, lettering), toothpick and pencil (59, 64: stair-stepped at this
+  thinness), and 36 flat or written items and pictures, not tried (papers, cards, photographs, drawings, money, clock face).
+- Judged on composited sheets, not in the running game. The batch was one command, so it was run directly rather than
+  as a delegate task.
+
 ### What 3D can't do (running list)
 
 | Objects | Why |
@@ -459,7 +490,7 @@ Files (untracked): `work/3d-pilot/items/` (`prep.py`, `pc/`, `compare.py`, `judg
 | `50ROLLIN`, `50NOROLL`, `50PIANO` (rooms 50, 61) | the piano front is redrawn differently; with room 61's pedals (LMY-132) |
 | `53LEVER1` | blocked by the redraw's lamp (LMY-132) |
 | `23BALLSH` cue shot (room 23) | the plate paints the balls at rest; needs a ball-free plate (LMY-134) |
-| `item01_vgs`..`item84_vgs` inventory items | one painted view to colour from; image-to-3D adds mesh errors and no detail (pilot above) |
+| `item01_vgs`..`item84_vgs` inventory items | one painted view to colour from; image-to-3D adds mesh errors and no detail; the image-to-image redraw is the route (above) |
 
 ## Pilot 2: Holmes walking away (`SVGAWALK` 0-11)
 
