@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Build a candidate pack from a base pack plus finished layers (r2c):
+clone the base, layer walk frames and 3D scene sprites on top, record the
+layers in manifest.json, and optionally typeset the result into the destination.
+
+  P=work/gaming-pc-pilot/sprites_vace
+  python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it18 \
+    --dest generated/playable-overrides-2x-sprites-r2c \
+    --walks ${P}_holmes_{000,012,024,036,048,060,067,081,088} ${P}_watson_* \
+    --three-d work/3d-pilot/ship --three-d-ref generated/playable-overrides-2x-sprites-r1 --typeset
+
+Holmes 74-80 is left out on purpose: it fails the video gates and keeps the 1996 frames. The 3D layer refuses
+to merge when a scene's background or geometry.json differs from the pack it was cut from (--three-d-ref).
+Typeset reads the [typeset] signs in remaster.toml (docs/typeset-signs.md).
+"""
+
+from __future__ import annotations
+
+import argparse
+import filecmp
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from PIL import Image
+
+
+def clone_tree(src: Path, dst: Path) -> None:
+    """Copy a directory tree with an APFS clone, falling back to a plain copy."""
+    if subprocess.run(["cp", "-cR", str(src), str(dst)], capture_output=True).returncode:
+        shutil.copytree(src, dst)
+
+
+def run_typeset(argv: list[str]) -> int:
+    from remaster.typeset import main
+    return main(argv)
+
+
+def build(base: Path, dest: Path, walks=(), three_d=None, three_d_ref=None, typeset=False) -> dict:
+    base, dest = Path(base), Path(dest)
+    if dest.exists():
+        raise FileExistsError(dest)
+    stage = dest if not typeset else dest.with_name(dest.name + ".stage")
+    if typeset and stage.exists():
+        raise FileExistsError(stage)
+    clone_tree(base, stage)
+    try:
+        plans = []
+        for walk in walks:
+            pairs = [(f, stage / "sprites" / f.parent.name / f.name)
+                     for f in sorted(Path(walk).glob("*/frame_*.png"))]
+            for src, target in pairs:
+                if not target.is_file():
+                    raise ValueError(f"walk frame not in base pack: {src.name}")
+                with Image.open(src) as walk_img, Image.open(target) as base_img:
+                    if walk_img.size != base_img.size:
+                        raise ValueError(f"walk frame size mismatch: {src.name} "
+                                        f"walk {walk_img.size} base {base_img.size}")
+            plans.append((walk, pairs))
+        for _walk, pairs in plans:
+            for src, target in pairs:
+                shutil.copyfile(src, target)
+
+        three_d_record = None
+        if three_d is not None:
+            three_d = Path(three_d)
+            manifest = json.loads((three_d / "manifest-3d.json").read_text())
+            objects = manifest["objects"]
+            if three_d_ref is not None:
+                three_d_ref = Path(three_d_ref)
+                for scene in sorted({obj["scene"] for obj in objects}):
+                    for name in ("background@2x.png", "geometry.json"):
+                        a, b = stage / f"scene_{scene:03d}" / name, three_d_ref / f"scene_{scene:03d}" / name
+                        if (a.is_file() or b.is_file()) and not (
+                                a.is_file() and b.is_file() and filecmp.cmp(a, b, shallow=False)):
+                            raise ValueError(f"scene_{scene:03d} differs in {name}")
+            copied = 0
+            for src in sorted(three_d.glob("sprites/**/*")):
+                if src.is_file():
+                    target = stage / "sprites" / src.relative_to(three_d / "sprites")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src, target)
+                    copied += 1
+            three_d_record = {"dir": str(three_d), "objects": len(objects), "files": copied}
+
+        layers = {"base": str(base),
+                  "walks": [{"dir": str(walk), "frames": len(pairs)} for walk, pairs in plans],
+                  "three_d": three_d_record, "typeset": bool(typeset)}
+        manifest = json.loads((stage / "manifest.json").read_text())
+        manifest["layers"] = layers
+        (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+        if typeset:
+            if run_typeset([str(stage), str(dest)]) != 0:
+                raise RuntimeError("typeset failed")
+            shutil.rmtree(stage)
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        if dest.exists():
+            shutil.rmtree(dest)
+        raise
+    return layers
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--dest", required=True)
+    parser.add_argument("--walks", nargs="*", default=[])
+    parser.add_argument("--three-d", dest="three_d", default=None)
+    parser.add_argument("--three-d-ref", dest="three_d_ref", default=None)
+    parser.add_argument("--typeset", action="store_true")
+    args = parser.parse_args(argv)
+    layers = build(Path(args.base), Path(args.dest), walks=[Path(w) for w in args.walks],
+                   three_d=Path(args.three_d) if args.three_d else None,
+                   three_d_ref=Path(args.three_d_ref) if args.three_d_ref else None,
+                   typeset=args.typeset)
+    print(json.dumps(layers))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,53 @@
+# Delegated 2026-11-27 (integration candidate r2c): pack layering script. Spec and acceptance tests by Opus.
+files = ["tools/layer_pack.py"]
+test = "python -m unittest tests.test_layer_pack"
+timeout_s = 1800
+prompt = """
+Create tools/layer_pack.py, a small script that builds a candidate pack from a base pack plus finished layers.
+The acceptance tests are tools/tests/test_layer_pack.py (run from tools/: `python -m unittest tests.test_layer_pack`).
+Do not edit the test. Use only the standard library, Pillow and the repo's remaster package. Keep it short and plain.
+
+A pack is a folder with scene_NNN/ folders, sprites/<resource>/frame_NNN@2x.png files and manifest.json.
+
+Functions:
+
+- clone_tree(src: Path, dst: Path): run `cp -cR src dst` (APFS clone); if that fails, shutil.copytree(src, dst).
+
+- run_typeset(argv: list[str]) -> int: `from remaster.typeset import main; return main(argv)`. Import inside the
+  function. (Tests replace it with a mock.)
+
+- build(base, dest, walks=(), three_d=None, three_d_ref=None, typeset=False) -> dict:
+  1. base, dest are Paths. If dest exists, raise FileExistsError.
+  2. stage = dest if not typeset else dest.with_name(dest.name + ".stage"). If typeset and stage exists, raise
+     FileExistsError. clone_tree(base, stage).
+  3. Everything after the clone runs inside try/except BaseException: on any error remove stage (and dest if
+     it was created) with shutil.rmtree, then re-raise.
+  4. Walk layers, in order. For each walk dir: for every file matching <walk>/*/frame_*.png (one resource
+     folder level; ignore other files such as score.json), the target is stage/"sprites"/<resource>/<name>.
+     If the target does not exist, raise ValueError with the file name in the message. If Image.open(...).size
+     of the two differ, raise ValueError with the file name and both sizes in the message. Check all files of
+     ALL walk dirs before copying any. Then copy each file over its target (shutil.copyfile). Record
+     {"dir": str(walk), "frames": <count>} per walk dir.
+  5. 3D layer (if three_d): read three_d/"manifest-3d.json"; scenes = sorted set of obj["scene"] for its
+     "objects". If three_d_ref is given, for each scene compare stage/f"scene_{s:03d}"/"background@2x.png"
+     and, if it exists in either pack, "geometry.json", byte for byte (filecmp.cmp shallow=False) with the same
+     files in three_d_ref; on any difference raise ValueError naming f"scene_{s:03d}" and the file. Then copy
+     every file under three_d/"sprites" to the same relative path under stage/"sprites" (create folders,
+     overwrite). Record {"dir": str(three_d), "objects": len(objects), "files": <count of files copied>}.
+  6. layers = {"base": str(base), "walks": [...], "three_d": <record or None>, "typeset": bool(typeset)}.
+     Load stage/"manifest.json", set manifest["layers"] = layers, write it back (indent=2, trailing newline).
+  7. If typeset: rc = run_typeset([str(stage), str(dest)]); if rc != 0 raise RuntimeError; then
+     shutil.rmtree(stage). (The typeset step clones stage into dest itself and refuses an existing dest.)
+  8. Return layers.
+
+- main(argv=None): argparse with --base, --dest (required), --walks (nargs="*", default []), --three-d,
+  --three-d-ref, --typeset (store_true). Call build with Paths, print the returned dict as JSON, return 0.
+  `if __name__ == "__main__": sys.exit(main())`.
+
+Module docstring (2-4 lines): what it does, and the r2c command:
+  python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it18 \\
+    --dest generated/playable-overrides-2x-sprites-r2c --walks work/gaming-pc-pilot/sprites_vace_*_0[0-6]* ... \\
+    --three-d work/3d-pilot/ship --three-d-ref generated/playable-overrides-2x-sprites-r1 --typeset
+Note in the docstring that typeset must run from tools/ because remaster is a package there, or put tools/ on
+sys.path: add `sys.path.insert(0, str(Path(__file__).resolve().parent))` at the top so `remaster` imports.
+"""

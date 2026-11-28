@@ -588,3 +588,97 @@ color = [212, 178, 108]
 shadow = { color = [14, 12, 14], offset = [1, 1] }
 padding = [0.01, 0.02]
 tracking = 0.03
+
+# Rooms 71 and 81 (the card-trick rooms) show room 4's police sign in a red tint, at the same place.
+[[typeset.signs]]
+scene = 71
+id = "police"
+quad = [[670, 112], [920, 112], [921, 166], [670, 165]]
+lines = ["METROPOLITAN", "POLICE"]
+color = [40, 14, 10]
+weight = 0.018
+
+[[typeset.signs]]
+scene = 81
+id = "police"
+quad = [[670, 112], [920, 112], [921, 166], [670, 165]]
+lines = ["METROPOLITAN", "POLICE"]
+color = [40, 14, 10]
+weight = 0.018
+
+# Room 91: the rooftop advertisement. The second line runs past the white board on the left, so both lines
+# lift only their own ink (inpaint) instead of refilling the face.
+[[typeset.signs]]
+scene = 91
+id = "270"
+overlays = ["91CITY2"]
+quad = [[1073, 43], [1131, 43], [1131, 64], [1073, 64]]
+lines = ["270"]
+color = [150, 28, 22]
+weight = 0.05
+padding = [0.08, 0.04]
+grain = 0.4
+
+[[typeset.signs]]
+scene = 91
+id = "walters"
+overlays = ["91CITY2"]
+quad = [[1034, 66], [1137, 66], [1137, 85], [1034, 85]]
+erase = "inpaint"
+ink_from = [30, 34, 60]
+ink_tol = 80
+lines = ["WALTERS & CO"]
+color = [18, 22, 48]
+weight = 0.05
+padding = [0.01, 0.1]
+grain = 0.4
+
+# Room 1: the "EXTRA" mastheads of the two newspaper placards by the stand (the right one hangs askew).
+[[typeset.signs]]
+scene = 1
+id = "extra-left"
+overlays = ["01FRONT", "01KIOSK2"]
+quad = [[20, 598], [58, 598], [58, 614], [20, 614]]
+lines = ["EXTRA"]
+color = [22, 18, 16]
+weight = 0.04
+padding = [0.02, 0.06]
+grain = 0.5
+
+[[typeset.signs]]
+scene = 1
+id = "extra-right"
+overlays = ["01FRONT", "01KIOSK2"]
+quad = [[129, 594], [171, 598.5], [170, 617], [128, 612.5]]
+lines = ["EXTRA"]
+color = [22, 18, 16]
+weight = 0.04
+padding = [0.02, 0.06]
+grain = 0.5
+
+# Room 58: the "EXTRA" mastheads on the newspaper rack (top and third shelf).
+[[typeset.signs]]
+scene = 58
+id = "extra-rack-top"
+quad = [[729, 599], [770, 599], [770, 607], [729, 607]]
+erase = "inpaint"
+ink_from = [56, 56, 96]
+ink_tol = 70
+lines = ["EXTRA"]
+color = [44, 44, 84]
+weight = 0.04
+padding = [0.02, 0.02]
+grain = 0.4
+
+[[typeset.signs]]
+scene = 58
+id = "extra-rack-low"
+quad = [[729, 670], [766, 670], [766, 679], [729, 679]]
+erase = "inpaint"
+ink_from = [56, 56, 96]
+ink_tol = 70
+lines = ["EXTRA"]
+color = [44, 44, 84]
+weight = 0.04
+padding = [0.02, 0.02]
+grain = 0.4
