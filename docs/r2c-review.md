@@ -209,3 +209,16 @@ python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it20 \
 Smoke 80/80 (`work/r2c3/smoke.log`), sidecars pass. Not yet looked at in the engine by eye. Open: the talk
 poses in game (hand-over `r2c-handover.md`), the hero cutscenes (`docs/orchestration.md`), the inventory
 icon candidates (`work/3d-pilot/ship-items/`, awaiting the user).
+
+## Update: r2c4, pose sidecars and light grades (coordinator, 2026-11-27 night)
+
+`generated/playable-overrides-2x-sprites-r2c4` = the r2c3 build command (now with `79e72cd`: layered pose
+folders get `frames.json` with own alpha and graded, so the engine no longer clips the video poses to the 1996
+silhouette or skips the room grade), then
+`cd tools && uv run python -m remaster.light_grades ../generated/playable-overrides-2x-sprites-r2c4 --resources
+svgawalk_vgs watson_vgs twright_vgs twuprigh_vgs twdownrg_vgs tright_vgs tdownrg_vgs tupright_vgs`
+(`1cd0628`; report `work/r2c3/light-grades-r2c4.json`). The light grade compares each room's lower band with the
+median room: dark rooms take the heroes down to about 0.6 (54, 8, 23, 39), Baker Street warms them slightly
+under the lamp (1.15, 1.11, 0.90).
+
+Still pasted on: no contact shadow at the feet. Next: a baked soft contact shadow in the hero frames.
