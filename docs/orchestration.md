@@ -69,6 +69,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   the remaining matted rooms (about 3.1 GB) wait for disk (deleting r2c2-r2c5 asked of the user, 2026-11-28).
   Room 3 also matted, its wardrobe cutscene checked in the engine. Next 3D batch: LMY-139 (room 3 newspaper,
   gramophone cylinders, fire).
+  Hero cAnim pilot (01HSCARF cape, 02HWARM gown, 01WLOOK Watson) run by the coordinator over SSH, 2026-11-28:
+  prepare and refs done (gown prompt said "bare head" and gave a bald man; now "short dark brown hair and no hat"),
+  gen running; then post, gates (flicker < 1.5, crawl <= 3.0, identity by eye) and a `--canims` layer.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and
   the play-test `dumpframes` command; smoke 80/80 on it16). For byte-identical
