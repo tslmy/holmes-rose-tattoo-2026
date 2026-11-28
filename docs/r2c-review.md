@@ -232,3 +232,6 @@ svgawalk_vgs watson_vgs twright_vgs twuprigh_vgs twdownrg_vgs tright_vgs tdownrg
 dark ellipse under the feet (opacity 0.45) and a `frames.json` entry per frame. Without the per-frame entries
 the engine rejected the new size and fell back to the 1996 art; caught by eye in Baker Street. Sidecars pass.
 In Baker Street the heroes now stand on the pavement instead of floating on it.
+- `r2c5` also carries it21's three Baker Street lamp frames (`sprites/scene_001/room_044`, LMY-84, `3d9f84a`),
+  copied in place and noted in its `manifest.json` under `layers.patched_from_it21`; it20 and r2c5 had the same
+  files there, and nothing else differs between it20 and it21 but the manifest. Sidecars pass.
