@@ -264,6 +264,7 @@ Route policy for sprites (user, 2026-11-27):
   after the heroes.
 
 Waiting for the user to start (2026-11-27 evening; sessions can't start sessions on their own):
+- **Fresh coordinator** (this one's context is past ~200K): hand-over `coordinator-handover.md` (side-session notes).
 - **Next GPU successor (2026-11-27 late):** hand-over `gaming-pc-queue-handover-2.md` (side-session notes).
   The dressing-gown walk was generating; the three hero-cutscene pilots are prepared and ready to run; then the
   assemble-mattes job (spec in `work/mattes/README.md`, "What `assemble` would need"), then `r2c6`. The matte
