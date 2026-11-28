@@ -1,0 +1,47 @@
+# Delegated 2026-11-28 (mattes into packs; work/mattes/README.md, "What assemble would need"; LMY-91/92).
+# Spec and acceptance test by Opus (coordinator); implementation by OpenCode.
+files = ["tools/remaster/stages/assemble.py"]
+test = "python -m unittest tests.test_remaster_assemble_mattes tests.test_remaster_assemble"
+timeout_s = 3000
+prompt = """
+Edit tools/remaster/stages/assemble.py only. Read the acceptance test tools/tests/test_remaster_assemble_mattes.py
+first: its docstring explains the matte files, and it defines every new name and behaviour. Do not edit any test.
+The existing tests in tools/tests/test_remaster_assemble.py must keep passing.
+
+Add these module-level functions:
+
+1. mattes_root(cfg) -> Path | None: cfg.section("assemble").get("mattes"); None if empty/missing; otherwise the
+   path, made absolute against cfg.root when relative.
+
+2. matte_stamp(cfg, scene) -> str: "" when mattes_root(cfg) is None or root/scene_NNN does not exist; otherwise a
+   stable string listing every file under root/scene_NNN (sorted relative path, size in bytes and int mtime_ns),
+   e.g. joined by newlines. Include it in the fingerprint in plan(): add matte_stamp(cfg, scene) to the
+   common.fingerprint(...) arguments.
+
+3. matte_compose(old, plate, R, a) -> uint8 (h, w, 3): old, plate, R are (h, w, 3) arrays (any numeric dtype),
+   a a float array (h, w) in 0..1. k = clip(a, 0.35, 1); fg = where(0.02 < a < 0.98, clip((old - (1 - k) * plate)
+   / k, 0, 255), old); out = fg * a + R * (1 - a); return np.clip(np.round(out), 0, 255).astype(np.uint8).
+
+4. matte_frame(fr, alpha, ref, R, old2x, matte) -> uint8 RGBA (2*sh, 2*sw, 4): fr, ref (sh, sw, 3) ints, alpha
+   (sh, sw) uint8, R (2*sh, 2*sw, 3), old2x (2*sh, 2*sw, 3) or None, matte (2*sh, 2*sw) uint8.
+   old = old2x if given, else fr upscaled LANCZOS to (2*sw, 2*sh); plate = ref upscaled LANCZOS likewise;
+   rgb = matte_compose(old, plate, R, matte / 255); alpha2 = alpha upscaled NEAREST; return dstack(rgb, alpha2).
+
+Wire them in:
+
+5. canim_sprites: compute root = mattes_root(cfg) once. Inside the frame loop, after R and old2x are computed, if
+   root is not None and root/f"scene_{scene:03d}"/cdir.name/f"frame_{i:03d}@2x.png" exists and its size is
+   (2 * sw, 2 * sh): out = matte_frame(fr, alpha, ref, R, old2x, np.asarray(Image.open(that).convert("L")));
+   otherwise keep today's out = _rebuild_frame(...). Count matted frames per cAnim and add "matted": <count> to
+   each written record.
+
+6. recut_frame: before the existing `if not section.get("recut") or not redrawn` check, add the matte path:
+   if redrawn and not flipped and mattes_root(cfg) is not None and root/resource/"frame_000@2x.png" and
+   root/resource/"frames.json" exist: read the matte (RGBA) and its origin = frames["0"]["origin"] (falling back to
+   defaults["origin"], then [0, 0]); crop the current background (RGB) at left 2 * (x + ox), top 2 * (y + oy) with
+   the matte's size, filling pixels outside the background with 0; frame = dstack(crop, matte alpha) as uint8;
+   frames_json = {"version": 1, "resource": resource, "defaults": {"origin": [0, 0], "alpha": "own",
+   "graded": False}, "frames": {"0": {"origin": [ox, oy], "alpha": "own"}}}; return {"frame": frame,
+   "frames_json": frames_json, "record": {"applied": True, "source": "matte", "origin": [ox, oy]}}.
+   Otherwise continue with the existing code unchanged.
+"""

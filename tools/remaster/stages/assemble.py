@@ -265,6 +265,83 @@ def baseline_object(cfg: Config, scene: int, background: Image.Image, alpha: Ima
     return cut.transpose(Image.FLIP_LEFT_RIGHT) if flipped else cut
 
 
+def mattes_root(cfg: Config) -> Path | None:
+    """[assemble] mattes: the soft-matte tree from the segmentation batch (work/mattes/README.md), or None."""
+    value = cfg.section("assemble").get("mattes")
+    if not value:
+        return None
+    path = Path(value)
+    return path if path.is_absolute() else Path(cfg.root) / path
+
+
+def matte_stamp(cfg: Config, scene: int) -> str:
+    """Fingerprint input: every matte file of the scene (path, size, mtime), "" when mattes are off or absent."""
+    root = mattes_root(cfg)
+    if root is None or not (root / f"scene_{scene:03d}").is_dir():
+        return ""
+    base = root / f"scene_{scene:03d}"
+    lines = []
+    for p in sorted(base.rglob("*")):
+        if p.is_file():
+            st = p.stat()
+            lines.append(f"{p.relative_to(base).as_posix()} {st.st_size} {int(st.st_mtime_ns)}")
+    return "\n".join(lines)
+
+
+def matte_compose(old: np.ndarray, plate: np.ndarray, R: np.ndarray, a: np.ndarray) -> np.ndarray:
+    """Composite the 1996 figure over the redraw with a soft matte; edge pixels lose the 1996 room's colour."""
+    old = old.astype(float)
+    plate = plate.astype(float)
+    R = R.astype(float)
+    a = np.asarray(a, dtype=float)[..., None]
+    k = np.clip(a, 0.35, 1.0)
+    edge = (a > 0.02) & (a < 0.98)
+    fg = np.where(edge, np.clip((old - (1 - k) * plate) / k, 0, 255), old)
+    out = fg * a + R * (1 - a)
+    return np.clip(np.round(out), 0, 255).astype(np.uint8)
+
+
+def matte_frame(fr: np.ndarray, alpha: np.ndarray, ref: np.ndarray, R: np.ndarray, old2x: np.ndarray | None,
+                matte: np.ndarray) -> np.ndarray:
+    """A cAnim frame rebuilt from its soft matte instead of _rebuild_frame's pixel masks."""
+    sh, sw = alpha.shape
+    size = (2 * sw, 2 * sh)
+    if old2x is None:
+        old2x = np.asarray(Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8), "RGB").resize(size, Image.LANCZOS))
+    plate2x = np.asarray(Image.fromarray(np.clip(ref, 0, 255).astype(np.uint8), "RGB").resize(size, Image.LANCZOS))
+    rgb = matte_compose(old2x, plate2x, R, matte.astype(float) / 255.0)
+    alpha2 = np.asarray(Image.fromarray(alpha.astype(np.uint8), "L").resize(size, Image.NEAREST))
+    return np.dstack([rgb, alpha2]).astype(np.uint8)
+
+
+def room_matte(cfg: Config, background: Image.Image, x: int, y: int, resource: str) -> dict | None:
+    """A static room object cut by its soft matte, coloured from the current background; None without one."""
+    root = mattes_root(cfg)
+    if root is None:
+        return None
+    folder = root / resource
+    if not (folder / "frame_000@2x.png").is_file() or not (folder / "frames.json").is_file():
+        return None
+    side = _read(folder / "frames.json")
+    origin = ((side.get("frames") or {}).get("0") or {}).get("origin") or \
+        (side.get("defaults") or {}).get("origin") or [0, 0]
+    ox, oy = int(origin[0]), int(origin[1])
+    matte = np.asarray(Image.open(folder / "frame_000@2x.png").convert("RGBA"))
+    mh, mw = matte.shape[:2]
+    bg = np.asarray(background.convert("RGB"))
+    crop = np.zeros((mh, mw, 3), np.uint8)
+    left, top = 2 * (x + ox), 2 * (y + oy)
+    y0, x0 = max(top, 0), max(left, 0)
+    y1, x1 = min(top + mh, bg.shape[0]), min(left + mw, bg.shape[1])
+    if y1 > y0 and x1 > x0:
+        crop[y0 - top:y1 - top, x0 - left:x1 - left] = bg[y0:y1, x0:x1]
+    frames_json = {"version": 1, "resource": resource,
+                   "defaults": {"origin": [0, 0], "alpha": "own", "graded": False},
+                   "frames": {"0": {"origin": [ox, oy], "alpha": "own"}}}
+    return {"frame": np.dstack([crop, matte[..., 3]]).astype(np.uint8), "frames_json": frames_json,
+            "record": {"applied": True, "source": "matte", "origin": [ox, oy]}}
+
+
 def recut_frame(cfg: Config, background: Image.Image, alpha: Image.Image, x: int, y: int, *,
                 flipped: bool, redrawn: bool = True, resource: str = "room") -> dict:
     """Re-cut a static room object's alpha against the redraw (LMY-89, [assemble] recut = true).
@@ -276,6 +353,9 @@ def recut_frame(cfg: Config, background: Image.Image, alpha: Image.Image, x: int
     """
     off = {"frame": None, "frames_json": None}
     section = cfg.section("assemble")
+    matted = room_matte(cfg, background, x, y, resource) if redrawn and not flipped else None
+    if matted is not None:
+        return matted
     if not section.get("recut") or not redrawn:
         return {**off, "record": None}  # off, or the 1996 picture: its objects already match their frames
     if flipped:
@@ -614,6 +694,7 @@ def canim_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Pat
     if upscaled:
         up_root = Path(upscaled) if Path(upscaled).is_absolute() else cfg.root / upscaled
         up_root = up_root / f"scene_{scene:03d}"
+    m_root = mattes_root(cfg)
     written: list[dict] = []
     for cdir in sorted(canim_root.glob("canim_*")):
         try:
@@ -626,7 +707,7 @@ def canim_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Pat
         scale = int(anim.get("scale_val", plates.SCALE_THRESHOLD) or plates.SCALE_THRESHOLD)
         flipped = bool(int(anim.get("flags", 0) or 0) & 4)
         out_sub = out_dir / f"canim_{number:03d}"
-        count = total_bg = total_opaque = 0
+        count = total_bg = total_opaque = matted = 0
         for i, f in enumerate(meta.get("frames") or []):
             if f.get("invalid_placeholder"):
                 continue
@@ -665,7 +746,14 @@ def canim_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Pat
                     up = Image.open(up_path)
                     if up.size == (2 * sw, 2 * sh):
                         old2x = np.asarray(up.convert("RGB"))
-            out = _rebuild_frame(fr, alpha, ref, same, tint, shift, R, old2x)
+            matte_path = (m_root / f"scene_{scene:03d}" / cdir.name / f"frame_{i:03d}@2x.png"
+                          if m_root is not None else None)
+            matte_img = Image.open(matte_path) if matte_path is not None and matte_path.is_file() else None
+            if matte_img is not None and matte_img.size == (2 * sw, 2 * sh):
+                out = matte_frame(fr, alpha, ref, R, old2x, np.asarray(matte_img.convert("L")))
+                matted += 1
+            else:
+                out = _rebuild_frame(fr, alpha, ref, same, tint, shift, R, old2x)
             out_sub.mkdir(parents=True, exist_ok=True)
             Image.fromarray(out, "RGBA").save(out_sub / f"frame_{i:03d}@2x.png")
             count += 1
@@ -673,7 +761,7 @@ def canim_sprites(cfg: Config, scene: int, background: Image.Image, out_dir: Pat
             total_opaque += int((alpha > 0).sum())
         if count:
             written.append({"name": anim.get("name", ""), "canim": number, "frames": count, "flipped": flipped,
-                            "scale": scale,
+                            "scale": scale, "matted": matted,
                             "bg_fraction": round(total_bg / total_opaque, 3) if total_opaque else 0.0})
     return written
 
@@ -732,7 +820,7 @@ def plan(cfg: Config, args: argparse.Namespace) -> list[JobSpec]:
         base = baseline.out_root(cfg) / f"scene_{scene:03d}"
         fp = common.fingerprint(*_qa_texts(cfg, scene), cfg.section("assemble"), cfg.section("clean_plates"),
                                 cfg.work / "clean-plates" / f"scene_{scene:03d}" / "clean.png",
-                                common.read_stamp(base).get("fingerprint"), *CODE)
+                                common.read_stamp(base).get("fingerprint"), matte_stamp(cfg, scene), *CODE)
         specs.append(JobSpec(NAME, f"room/{scene:03d}", {"scene": scene}, fp,
                              after=[f"baseline:scene/{scene:03d}"]))
     return specs
