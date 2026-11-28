@@ -1,0 +1,36 @@
+# Delegated 2026-11-27 (goal: heroes stop looking pasted on; docs/r2c-review.md). Spec and acceptance test by
+# Opus (coordinator); implementation by OpenCode.
+files = ["tools/remaster/contact_shadow.py"]
+test = "python -m unittest tests.test_remaster_contact_shadow"
+timeout_s = 2400
+prompt = """
+Create tools/remaster/contact_shadow.py (Python, numpy + Pillow; scipy is NOT available, write the Gaussian blur
+with numpy as a separable 1-D convolution). Read the acceptance test tools/tests/test_remaster_contact_shadow.py
+first: its docstring explains the purpose and the pack layout, and it defines every name and behaviour; do not
+edit it. Change no other file.
+
+1. feet(rgba) -> (y, x0, x1) or None. Opaque = alpha > 128. y = the lowest row with an opaque pixel. Over the
+   rows from max(0, y - k) to y inclusive, where k = max(2, round(0.08 * figure height)) and figure height =
+   y - (top opaque row) + 1, x0 and x1 = the first and last column with an opaque pixel. None if no pixel is
+   opaque.
+
+2. add_shadow(rgba, pad=16, bottom=12, opacity=0.45, width=1.15, height=0.22) -> new uint8 RGBA array of shape
+   (h + bottom, w + 2 * pad, 4). Place the source at (row 0, column pad). If feet() is None, return the padded
+   copy. Otherwise build a shadow alpha mask on the new canvas: a filled ellipse centred at
+   (cx = pad + (x0 + x1) / 2, cy = y + 1) with horizontal radius rx = max(3, width * (x1 - x0 + 1) / 2) and
+   vertical radius ry = max(2, height * rx); blur it with a Gaussian of sigma = max(1, 0.5 * ry); scale it so its
+   maximum is `opacity`. The shadow colour is black. Composite: result = figure OVER shadow, using standard
+   straight-alpha "over" (out_a = fa + sa * (1 - fa); out_rgb = (f_rgb * fa + s_rgb * sa * (1 - fa)) / out_a,
+   0 where out_a is 0), rounded to uint8.
+
+3. apply_to_pack(pack, resources, pad=16, bottom=12, opacity=0.45, scale=2) -> {resource: frames changed}.
+   Raise ValueError if pad % scale != 0, or if manifest.json already has a "contact_shadow" key. For each
+   resource: every frame_*@2x.png in PACK/sprites/<resource>/ is replaced by add_shadow(...) saved as RGBA PNG;
+   in frames.json subtract pad / scale (an int) from the x of defaults["origin"] and of every
+   frames[*]["origin"] that exists; write it back (indent 2). Finally set manifest["contact_shadow"] =
+   {"resources": list(resources), "pad": pad, "bottom": bottom, "opacity": opacity} and write manifest.json.
+
+4. main(argv=None) -> int: argparse: pack, --resources (nargs="+", required), --pad (int, 16), --bottom (int, 12),
+   --opacity (float, 0.45), --scale (int, 2). Print one line per resource with its frame count. Return 0.
+   Add `if __name__ == "__main__": raise SystemExit(main())`.
+"""
