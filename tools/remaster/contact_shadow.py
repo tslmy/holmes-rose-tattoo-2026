@@ -152,7 +152,7 @@ def apply_to_pack(pack: Path,
 
         frames = sorted(res_dir.glob("frame_*@2x.png"))
         for frame in frames:
-            rgba = np.array(Image.open(frame))
+            rgba = np.array(Image.open(frame).convert("RGBA"))
             Image.fromarray(add_shadow(rgba, pad=pad, bottom=bottom, opacity=opacity), "RGBA").save(frame)
         report[resource] = len(frames)
 
@@ -161,9 +161,18 @@ def apply_to_pack(pack: Path,
         defaults = sidecar.get("defaults")
         if isinstance(defaults, dict) and "origin" in defaults:
             defaults["origin"] = [defaults["origin"][0] - shift, defaults["origin"][1]]
-        for entry in sidecar.get("frames", {}).values():
+        entries = sidecar.setdefault("frames", {})
+        for entry in entries.values():
             if isinstance(entry, dict) and "origin" in entry:
                 entry["origin"] = [entry["origin"][0] - shift, entry["origin"][1]]
+        # The engine accepts a frame of another size only when frames.json has an entry for it (defaults alone
+        # are not enough; docs/sidecar-format.md), so every padded frame gets one.
+        base_origin = (defaults or {}).get("origin", [-shift, 0])
+        for frame in frames:
+            key = str(int(frame.name[len("frame_"):].split("@")[0]))
+            entry = entries.setdefault(key, {})
+            if "origin" not in entry:
+                entry["origin"] = list(base_origin)
         frames_json.write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8")
 
     manifest["contact_shadow"] = {

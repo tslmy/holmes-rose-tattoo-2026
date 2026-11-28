@@ -90,6 +90,8 @@ class ContactShadow(unittest.TestCase):
             # left padding of 8 asset px = 4 native px at scale 2
             self.assertEqual(side["defaults"]["origin"], [-4, 0])
             self.assertEqual(side["frames"]["1"]["origin"], [-1, 2])
+            # every padded frame needs its own entry, or the engine rejects the new size
+            self.assertEqual(side["frames"]["0"]["origin"], [-4, 0])
             self.assertEqual(side["defaults"]["alpha"], "own")
             self.assertEqual(report["svgawalk_vgs"], 2)
             manifest = json.loads((pack / "manifest.json").read_text())
