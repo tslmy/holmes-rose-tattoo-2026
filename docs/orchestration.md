@@ -63,7 +63,7 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   (19 of 20 ranges), the four video talk/turn poses, the 3D object layer (room 11's safe rebuilt on it19) and
   17 typeset signs (the first build without the poses, `...-r2c`, was deleted), built by
   `tools/layer_pack.py`; smoke 80/80. Review and ranked fix list: `docs/r2c-review.md`.
-- **Integrated candidate:** `generated/playable-overrides-2x-sprites-r2c5` (it20 + video walks and talk poses with
+- **Integrated candidate:** `generated/playable-overrides-2x-sprites-r2c6` (it21 + video walks, gown walk and talk poses with
   sidecars + 3D objects + signs + light grades + contact shadows; `docs/r2c-review.md`). Not a release; r1 stays the interim snapshot.
 - Current engine: `work/engine/p4-tests/frozen/scummvm-phase5-smooth` (item 5:
   `-menubg` plus smooth movement (on by default, LMY-123), cross-fade (off) and

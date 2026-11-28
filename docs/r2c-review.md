@@ -235,3 +235,12 @@ In Baker Street the heroes now stand on the pavement instead of floating on it.
 - `r2c5` also carries it21's three Baker Street lamp frames (`sprites/scene_001/room_044`, LMY-84, `3d9f84a`),
   copied in place and noted in its `manifest.json` under `layers.patched_from_it21`; it20 and r2c5 had the same
   files there, and nothing else differs between it20 and it21 but the manifest. Sidecars pass.
+
+## Update: r2c6, the dressing-gown walk (coordinator, 2026-11-27 night)
+
+`generated/playable-overrides-2x-sprites-r2c6`: the r2c5 recipe on `it21` (lamp fix included, so no patch), with
+`work/gaming-pc-coatwalk/sprites` added to `--walks` (Holmes's 221B dressing-gown walk, `coatwalk_vgs`, 95 frames by
+VACE; all ten ranges pass: flicker 0.84-1.10, outline IoU at least 0.898, halo at most 0.03), then light grades
+and contact shadows over the nine hero resources including `coatwalk_vgs`. Smoke 80/80, no rejected frames,
+sidecars pass. In 221B Holmes walks in the new gown; the seated Watson is still a 1996 cutscene figure (the hero
+cAnim gap). Glitch to fix later: gown frames 60-64 show one white shirt sleeve instead of the gown sleeve.
