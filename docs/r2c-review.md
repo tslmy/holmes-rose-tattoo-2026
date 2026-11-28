@@ -188,3 +188,24 @@ candidate.
 - Flicker by eye in a window. The walks pass the flicker metric (0.91-1.31), and the strips show one costume per hero
   within a walk. The visible jumps are the switches between video and 1996 frames (items 1-3).
 - A full play-through.
+
+## Update: r2c3 on it20 (coordinator, 2026-11-27 night)
+
+`generated/playable-overrides-2x-sprites-r2c3` = r2c2's layers on `it20` (Baker Street without the painted-in
+boots, `f528aec`). Room 1's two 3D objects (`01FRONT`, `Closed`) were rebuilt on it20 with the options in
+`work/3d-pilot/batch/build_log.json` (`SHCRT_BASE_PACK=...-it20`, a copy of `build_restore.py` writing to
+`work/r2c3/extra/`, log `work/r2c3/build_log.json`), and passed as `--three-d-extra` together with room 11's safe:
+
+```sh
+P=work/gaming-pc-pilot/sprites_vace
+python tools/layer_pack.py --base generated/playable-overrides-2x-sprites-it20 \
+  --dest generated/playable-overrides-2x-sprites-r2c3 \
+  --walks ${P}_holmes_{000,012,024,036,048,060,067,081,088} ${P}_watson_* \
+  --poses work/gaming-pc-poses/sprites \
+  --three-d work/3d-pilot/ship --three-d-ref generated/playable-overrides-2x-sprites-r1 \
+  --three-d-extra work/r2c3/extra --typeset
+```
+
+Smoke 80/80 (`work/r2c3/smoke.log`), sidecars pass. Not yet looked at in the engine by eye. Open: the talk
+poses in game (hand-over `r2c-handover.md`), the hero cutscenes (`docs/orchestration.md`), the inventory
+icon candidates (`work/3d-pilot/ship-items/`, awaiting the user).
