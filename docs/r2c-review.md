@@ -328,3 +328,9 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    (garbled plaque on the morgue drawer; 2 and 3 also misplaced, IoU 0.36), 15HHAT and 15HCABIN (turn to face the
    camera at the end), 18HABRT1/2 (the pole he holds is missing). Sidecars pass; smoke 8, 15, 18 render. Pack:
    99 hero cAnims, 18 kept on r2c6.
+10. Front-facing poses (2026-11-28): neither prompt notes nor a second identity picture (`holmes_cape_front`,
+   standing, facing the camera; `refs/front_id_s43` on the PC) make the reference face the camera; it stays in
+   profile. But the video follows the 1996 motion: 5 standing cutscenes made from profile references (08HLITE1/2,
+   18HCHECK, 18HPOCK, 18HFLIP) come out facing the camera like 1996. All 5 in. Also: the pole in room 18 is a room
+   object, not part of the cAnim, so 18HABRT1/2 were wrongly rejected; both in. Pack: 106 hero cAnims, 16 kept.
+   Queued: the other front-facing and crouching cAnims of rooms 8, 15, 18 straight to video.
