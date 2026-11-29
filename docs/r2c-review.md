@@ -339,3 +339,10 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    08HCLCK3 (turns to face the camera at the end of a back view). Sidecars pass; smoke 8, 15, 18 render. Pack: 120
    hero cAnims, 18 kept on r2c6. Rule from here: references are checked for back views and invented props only;
    front/side mismatch is no longer a reason to redo.
+12. Rooms 12, 51, 54, 22 (2026-11-28): 63 cAnims of 81 frames or fewer. 23 back views got the back-view note
+   before any video; the other 40 went to video: 31 in, 9 out, all for the same reason: an object Holmes handles
+   is part of the cAnim and the video redraws it in the wrong colour or with a fake logo (12HLCASE/12HOCASE red
+   case white or yellow, 51HCAM camera yellow, 51HLOOK/51HEXAM/51HTAKE/51HNUMB grey box tan, 54HBOX logo, 54HBOX2
+   box white). Pack: 151 hero cAnims, 27 kept on r2c6. Smoke 12, 22, 51, 54 render; sidecars pass.
+   Pattern to fix next: handled objects. Idea: name the object colour in the prompt from the 1996 frame, or paste
+   the 1996 object (cAnim alpha outside the figure) back over the video frame.
