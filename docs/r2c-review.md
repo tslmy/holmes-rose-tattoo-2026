@@ -348,3 +348,9 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    the 1996 object (cAnim alpha outside the figure) back over the video frame.
    Back views of rooms 12, 51, 54, 22 (23, references redone with the back-view note first): all 23 in. Pack: 174
    hero cAnims, 27 kept on r2c6.
+13. Handled objects: the figure matte includes objects he handles (the 51HTAKE box is inside it), so the video
+   redraws them. Objects often enter after frame 0, so the reference can't carry them. Fix: `OBJECTS` in `canim.py`,
+   a per-cAnim phrase naming the object and its 1996 colour, added to the video prompt. Retry of the 7: 5 in
+   (12HOCASE red case; 51HLOOK/EXAM/TAKE/NUMB dark wooden box with brass and white papers). Still out: 12HLCASE
+   (blue trouser hems), 51HCAM (tripod came out light wood; the note said "wooden"; now "black tripod").
+   Pack: 179 hero cAnims, 22 kept on r2c6.
