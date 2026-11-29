@@ -65,7 +65,7 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   `tools/layer_pack.py`; smoke 80/80. Review and ranked fix list: `docs/r2c-review.md`.
 - **Integrated candidate:** `generated/playable-overrides-2x-sprites-r2c7` (2026-11-28) = r2c6 + soft mattes in every
   matted room (33094 cAnim frames, 430 room objects; `tools/matte_layer.py`) + gown sleeve fix (frames 60-66) + the
-  video hero cutscenes (106 so far: rooms 1, 2, 8, 15, 18, 25, 55; `work/gaming-pc-canims/`, manifest `layers.hero_canims`). Smoke 80/80, sidecars
+  video hero cutscenes (120 so far: rooms 1, 2, 8, 15, 18, 25, 55; `work/gaming-pc-canims/`, manifest `layers.hero_canims`). Smoke 80/80, sidecars
   pass. Checked in the engine: room 3 wardrobe cutscene, room 47 walk-behind, the scarf cutscene (01HSCARF). Not a
   release; r1 stays the interim snapshot. Details: `docs/r2c-review.md` ("r2c7"). Next 3D batch: LMY-139.
   Next GPU work: the other cape rooms (18, 15, 8, 12, 51, ...) by frame count; rooms 56/57

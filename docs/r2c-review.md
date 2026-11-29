@@ -334,3 +334,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    18HCHECK, 18HPOCK, 18HFLIP) come out facing the camera like 1996. All 5 in. Also: the pole in room 18 is a room
    object, not part of the cAnim, so 18HABRT1/2 were wrongly rejected; both in. Pack: 106 hero cAnims, 16 kept.
    Queued: the other front-facing and crouching cAnims of rooms 8, 15, 18 straight to video.
+11. Front-facing and crouching cAnims of rooms 8, 15, 18 straight to video (16): 14 in; the video follows the 1996
+   pose even where the reference is in profile or stands. Out: 18HGAFF (the wooden boat hook turns pale teal) and
+   08HCLCK3 (turns to face the camera at the end of a back view). Sidecars pass; smoke 8, 15, 18 render. Pack: 120
+   hero cAnims, 18 kept on r2c6. Rule from here: references are checked for back views and invented props only;
+   front/side mismatch is no longer a reason to redo.
