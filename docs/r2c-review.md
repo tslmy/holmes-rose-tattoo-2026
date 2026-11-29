@@ -346,3 +346,5 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    box white). Pack: 151 hero cAnims, 27 kept on r2c6. Smoke 12, 22, 51, 54 render; sidecars pass.
    Pattern to fix next: handled objects. Idea: name the object colour in the prompt from the 1996 frame, or paste
    the 1996 object (cAnim alpha outside the figure) back over the video frame.
+   Back views of rooms 12, 51, 54, 22 (23, references redone with the back-view note first): all 23 in. Pack: 174
+   hero cAnims, 27 kept on r2c6.
