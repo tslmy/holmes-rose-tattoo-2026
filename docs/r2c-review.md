@@ -364,3 +364,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    the camera), 11HPORTO/11HSAFEO/11HSAFER/11HSAFEC (dark wall safe and portrait turn white), 24HCLOTH (figure lost),
    46HSNIFF/46HLOAD/27HCGLOB/27HOGLOB (garbled text labels), 51HCAM (tripod white this time). The video prompt now
    ends "No text, letters, labels or signs anywhere." Pack: 254 hero cAnims, 36 kept on r2c6.
+15. Rooms 32, 29, 7, 40, 49, 34, 42, 45, 37, 31, 17, 41, 14, 6, 13, 36 (2026-11-29): 129 cAnims. 43 back views got
+   the note first (all right on the redo; 07WCLOAK reference showed two people, redone with seed 43). 5 not
+   generated: 41HSLOT1/2, 45HLSPIK, 45HREAD (figure partly hidden or head only), 14WDOORC (door in the drive).
+   Of the other 80: 75 in. Out: 32HDOPEN (a flag appears), 32HTAKE (logo box), 34HSWEAT (garbled sign); these
+   prompts predate the no-text rule. 14WDOORO and 14WREAD fail the crawl gate. Sidecars pass; smoke on all 16 rooms
+   renders. Pack: 329 hero cAnims, 46 kept or not generated. The 44 back-view videos are generating.
+   Scheduling: `gen` of the next set now overlaps `post` of the last (post only reads from the PC), so the GPU
+   doesn't idle while the Mac post-processes.
