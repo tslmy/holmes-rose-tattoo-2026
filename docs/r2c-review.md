@@ -354,3 +354,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    (12HOCASE red case; 51HLOOK/EXAM/TAKE/NUMB dark wooden box with brass and white papers). Still out: 12HLCASE
    (blue trouser hems), 51HCAM (tripod came out light wood; the note said "wooden"; now "black tripod").
    Pack: 179 hero cAnims, 22 kept on r2c6.
+14. Rooms 44, 11, 24, 20, 46, 43, 16, 27 (2026-11-29): 89 cAnims (81 frames or fewer). 31 back views got the note
+   first (all right on the redo); 20WRUN not generated (1996 Watson bareheaded in a dark suit, no costume for it).
+   The 57 others: 54 in. Out: 24HSHAKE (framed pictures turn into a gold sheet), 16HNOTE (note gets a red logo),
+   27HDESK (garbled text label on the desk). Sidecars pass; smoke on all 8 rooms renders. Pack: 233 hero cAnims,
+   26 kept on r2c6. The 31 back-view videos and the 51HCAM retry are generating.
