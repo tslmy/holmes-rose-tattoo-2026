@@ -226,6 +226,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    `e4558b8`, `c5169de` and `7f4b599` took r2c7 from three hero cutscenes to 88 (their figures; not re-checked by the
    driver). Free disk is now 11 GB (floor 15 GB) and the image server still does not answer. The Needs-approval list
    was not re-pulled.
+   **Report update (driver, 2026-11-28 18:14 PST):** no driver item is open. Side-session commits `847b6ed` and
+   `87284d8` took r2c7 to 106 hero cutscenes (their figures; not re-checked). Free disk fell to 9.4 GB (floor
+   15 GB) and the image server did not answer. Linear was not re-checked.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
