@@ -321,3 +321,10 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    "kneels" makes standing figures kneel. Rule now: "if he stands still, he stands with both feet on the ground".
    Found in passing: in the r2c7 matte version of 15HNOTE the note in his hand comes out dark, not white
    (the matte leaves held paper out; the video version keeps it).
+9. Rooms 8, 15, 18 (second part): references redone with the back-view note and the stance rule. Back views now
+   come out right; front three-quarter views still turn to profile, mid-stride, and crouching or lying figures
+   stand up, so those stay on r2c6 (next try: a second identity picture, standing and facing the camera). 18
+   generated, 11 in (room 8: 6; room 15: 15HSERCH, 15HCABIC, 15HEXAM; room 18: both 18HBUTT). Out: 15HOPEN1-3
+   (garbled plaque on the morgue drawer; 2 and 3 also misplaced, IoU 0.36), 15HHAT and 15HCABIN (turn to face the
+   camera at the end), 18HABRT1/2 (the pole he holds is missing). Sidecars pass; smoke 8, 15, 18 render. Pack:
+   99 hero cAnims, 18 kept on r2c6.
