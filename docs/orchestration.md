@@ -243,6 +243,9 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    r2c7 at 254 hero cutscenes (its figure; not re-checked). Free disk is 5.6 GB (floor 15 GB) and the image server
    did not answer (8 s timeout). In the Linear project, only LMY-93 changed in the last 6 hours (status Backlog;
    comments not re-read). No comment was added and nothing was deleted.
+   **Report update (driver, 2026-11-29 12:14 PST):** no driver item is open. No commits since `89aefc7` (09:14).
+   Free disk is 5.9 GB (floor 15 GB) and the image server did not answer (8 s timeout). Linear was not re-checked;
+   nothing was deleted.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
