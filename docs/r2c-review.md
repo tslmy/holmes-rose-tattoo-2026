@@ -372,3 +372,7 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    renders. Pack: 329 hero cAnims, 46 kept or not generated. The 44 back-view videos are generating.
    Scheduling: `gen` of the next set now overlaps `post` of the last (post only reads from the PC), so the GPU
    doesn't idle while the Mac post-processes.
+   Back views of those 16 rooms (44 incl. 07WCLOAK): 38 in. Out: 40HART (a camera appears; the 1996 figure is half
+   hidden), 34HSWEAT and 31HSTILT (turn to face the camera), 31HHOOP (dark hoop becomes a grey disc), 14HDOORO (white
+   blob on the door), 06HTORCH (a flag appears). Pack: 367 hero cAnims, 52 kept or not generated. Full smoke 80/80,
+   sidecars pass.
