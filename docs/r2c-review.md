@@ -359,3 +359,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    The 57 others: 54 in. Out: 24HSHAKE (framed pictures turn into a gold sheet), 16HNOTE (note gets a red logo),
    27HDESK (garbled text label on the desk). Sidecars pass; smoke on all 8 rooms renders. Pack: 233 hero cAnims,
    26 kept on r2c6. The 31 back-view videos and the 51HCAM retry are generating.
+   Back views of those 8 rooms (32 incl. a 51HCAM retry; the first run died on an SSH drop after 21, and `gen`
+   clears each key's output, so all were redone; SSH/SCP now send keep-alives): 21 in. Out: 11HCHAIR (turns to face
+   the camera), 11HPORTO/11HSAFEO/11HSAFER/11HSAFEC (dark wall safe and portrait turn white), 24HCLOTH (figure lost),
+   46HSNIFF/46HLOAD/27HCGLOB/27HOGLOB (garbled text labels), 51HCAM (tripod white this time). The video prompt now
+   ends "No text, letters, labels or signs anywhere." Pack: 254 hero cAnims, 36 kept on r2c6.
