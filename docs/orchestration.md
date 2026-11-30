@@ -382,3 +382,28 @@ full list in the side-session note `walkthrough-decisions.md`):
 
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
 issues (answered in the walk-through on 2026-11-26; see Linear), and free disk when it is under the floor.
+
+## Hand-over: hero cutscenes (2026-11-29, coordinator)
+
+State: `generated/playable-overrides-2x-sprites-r2c7` holds 402 video hero cAnims across 52 rooms; manifest
+`layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 60). Full smoke
+80/80, sidecars pass. Review log: `docs/r2c-review.md` (r2c7 section, items 4-16).
+
+Pipeline (`work/gaming-pc-canims/canim.py`, run from the repo root with
+`SCRATCH=<scratchpad>/canims PYTHONPATH=tools:work/gaming-pc-canims .venv/bin/python work/gaming-pc-canims/canim.py`):
+`prepare S:N:costume` (Mac) -> `refs` (PC, ~40 s each) -> check the reference sheet by eye for back views and
+invented props only (front/side mismatch is fine: the video follows the 1996 motion) -> add back views to
+`BACK_KEYS` and redo their refs -> `gen` (PC, ~2 min each) -> `post` (Mac; can overlap the next `gen`) -> check
+`gifs/<key>_still.png` by eye (panel width from the 6 px gap; `work/gaming-pc-canims/stillsheet.py OUT KEYS...` does it, writing to $SHEETS) -> copy
+`sprites/scene_NNN/canim_NNN/*` into the pack, update the manifest, `remaster.sidecars`, smoke.
+Prompt levers: `NOTES`/`BACK_KEYS` (view), `STILL` (no stride), `OBJECTS` (name a handled object and its 1996
+colour; fixed 5 of 7), the no-text clause. SSH/SCP use keep-alives; a dropped `gen` must be rerun whole.
+
+Next, in order:
+1. The 36 back-view videos of the last batch (started 17:05): review and copy.
+2. Retry the `kept_r2c6` handled-object failures with `OBJECTS` notes (cases, chests, safes, boxes, bags, coat,
+   camera with "black tripod", hoop), and the label failures now that prompts forbid text.
+3. cAnims over 81 frames (about 80; windowed generation untested in `pc_gen.py`).
+4. Gown rooms 3 and 82 (`holmes_gown`), evening suit rooms 56/57 (needs a costume), 20WRUN (bareheaded Watson).
+5. Then NPCs; LMY-139 (room 3 objects), LMY-140 (held notes dark in the matte layer); a natural play-through and
+   the user's eye on r2c7.
