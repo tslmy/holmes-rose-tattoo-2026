@@ -376,3 +376,10 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    hidden), 34HSWEAT and 31HSTILT (turn to face the camera), 31HHOOP (dark hoop becomes a grey disc), 14HDOORO (white
    blob on the door), 06HTORCH (a flag appears). Pack: 367 hero cAnims, 52 kept or not generated. Full smoke 80/80,
    sidecars pass.
+16. Last cape rooms 4, 5, 10, 19, 21, 23, 26, 28, 30, 33, 35, 38, 47, 48, 50, 52, 61, 73, 74 (2026-11-29): 79 cAnims.
+   36 back views (incl. Watson's 04WWIN/04WLOSE) got the note first; 48HSERCH (a body lies in the cAnim) and
+   74WSCARF (Watson half hidden) not generated. Of the other 41: 35 in. Out, all handled objects: 19HCLOSE/
+   19HTOPEN/19HTCLOS (the wooden chest's lid or tray turns silver, white or yellow), 26HCOAT (the tan coat he lifts
+   turns pale), 48HGUN (bag turns black), 48HBLANK (orange bag appears). Sidecars pass; smoke on the 14 rooms
+   renders. Pack: 402 hero cAnims, 60 kept or not generated. The 36 back-view videos are generating.
+   Room grades tint the coat (green in rooms 10, 23, 50; warm in 20) like the walk there, so it reads as light.
