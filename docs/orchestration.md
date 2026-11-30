@@ -65,7 +65,7 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
   `tools/layer_pack.py`; smoke 80/80. Review and ranked fix list: `docs/r2c-review.md`.
 - **Integrated candidate:** `generated/playable-overrides-2x-sprites-r2c7` (2026-11-28) = r2c6 + soft mattes in every
   matted room (33094 cAnim frames, 430 room objects; `tools/matte_layer.py`) + gown sleeve fix (frames 60-66) + the
-  video hero cutscenes (402 so far, 52 rooms; `work/gaming-pc-canims/`, manifest `layers.hero_canims`). Smoke 80/80, sidecars
+  video hero cutscenes (435 so far, 52 rooms; `work/gaming-pc-canims/`, manifest `layers.hero_canims`). Smoke 80/80, sidecars
   pass. Checked in the engine: room 3 wardrobe cutscene, room 47 walk-behind, the scarf cutscene (01HSCARF). Not a
   release; r1 stays the interim snapshot. Details: `docs/r2c-review.md` ("r2c7"). Next 3D batch: LMY-139.
   Next GPU work: the other cape rooms (18, 15, 8, 12, 51, ...) by frame count; rooms 56/57
@@ -389,8 +389,8 @@ issues (answered in the walk-through on 2026-11-26; see Linear), and free disk w
 
 ## Hand-over: hero cutscenes (2026-11-29, coordinator)
 
-State: `generated/playable-overrides-2x-sprites-r2c7` holds 402 video hero cAnims across 52 rooms; manifest
-`layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 60). Full smoke
+State: `generated/playable-overrides-2x-sprites-r2c7` holds 435 video hero cAnims across 52 rooms; manifest
+`layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 63). Full smoke
 80/80, sidecars pass. Review log: `docs/r2c-review.md` (r2c7 section, items 4-16).
 
 Pipeline (`work/gaming-pc-canims/canim.py`, run from the repo root with
@@ -404,7 +404,7 @@ Prompt levers: `NOTES`/`BACK_KEYS` (view), `STILL` (no stride), `OBJECTS` (name 
 colour; fixed 5 of 7), the no-text clause. SSH/SCP use keep-alives; a dropped `gen` must be rerun whole.
 
 Next, in order:
-1. The 36 back-view videos of the last batch (started 17:05): review and copy.
+1. (done) The 36 back-view videos of the last batch: 33 in.
 2. Retry the `kept_r2c6` handled-object failures with `OBJECTS` notes (cases, chests, safes, boxes, bags, coat,
    camera with "black tripod", hoop), and the label failures now that prompts forbid text.
 3. cAnims over 81 frames (about 80; windowed generation untested in `pc_gen.py`).

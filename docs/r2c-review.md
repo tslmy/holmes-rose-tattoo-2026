@@ -383,3 +383,6 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    turns pale), 48HGUN (bag turns black), 48HBLANK (orange bag appears). Sidecars pass; smoke on the 14 rooms
    renders. Pack: 402 hero cAnims, 60 kept or not generated. The 36 back-view videos are generating.
    Room grades tint the coat (green in rooms 10, 23, 50; warm in 20) like the walk there, so it reads as light.
+   Back views of the last cape rooms (36): 33 in. Out: 19HOPEN (chest turns yellow; gates fail), 33HBOX (small text
+   label), 74HSCARF (turns to face the camera). Pack: 435 hero cAnims, 63 kept or not generated. Full smoke 80/80,
+   sidecars pass. All cape rooms are now done for cAnims of 81 frames or fewer.
