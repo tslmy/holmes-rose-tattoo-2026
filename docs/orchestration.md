@@ -249,6 +249,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    **Report update (driver, 2026-11-29 15:14 PST):** no driver item is open. Side-session commits `f4cb962` and
    `a2f3a49` record r2c7 at 367 hero cutscenes, full smoke 80/80 (their figures; not re-checked). Free disk fell to
    3.4 GB (floor 15 GB), noted on LMY-93; nothing was deleted. The image server did not answer (8 s timeout).
+   **Report update (driver, 2026-11-29 18:14 PST):** no driver item is open. Side-session commits `e0e502f` and
+   `c69c28b` record r2c7 at 402 hero cutscenes and a hand-over for the cutscene work (their figures; not re-checked).
+   Free disk fell to 2.9 GB (floor 15 GB), noted on LMY-93; nothing was deleted. The image server did not answer
+   (8 s timeout).
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
