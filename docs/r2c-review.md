@@ -460,3 +460,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - 02WCLOCK and 02WLAB now have hair. They and 02WMATCH turn the dark stool pale, so they are retried in batch 14
      with a stool note (seed 23).
    - Pack: 541 video, 45 kept, of 587 hero cAnims; 3 in batch 14. Sidecars pass.
+22. Batch 14, stool retry (2026-12-01, seed 23):
+   - In: 02WCLOCK and 02WLAB (dark stool, Watson with hair, back views as 1996).
+   - Kept: 02WMATCH fails the crawl gate again (3.31) and faces the camera.
+   - Every hero cAnim in `plan.json` (587) is now either video or kept with a reason: 543 video, 46 kept. Sidecars
+     pass.
