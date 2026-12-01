@@ -427,3 +427,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      - 82WPIPEC: no figure;
      - 57WINDC: fire.
    - LMY-141 and LMY-142 are done. Pack: 489 video hero cAnims, 40 kept. Sidecars pass.
+   - Full smoke on r2c7 at 489 video hero cAnims (2026-12-01): 80/80 scenes render (`work/r2c7/smoke-1201/`).
