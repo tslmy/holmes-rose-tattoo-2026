@@ -428,3 +428,24 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      - 57WINDC: fire.
    - LMY-141 and LMY-142 are done. Pack: 489 video hero cAnims, 40 kept. Sidecars pass.
    - Full smoke on r2c7 at 489 video hero cAnims (2026-12-01): 80/80 scenes render (`work/r2c7/smoke-1201/`).
+20. Batch 12, long cAnims and leftovers (2026-12-01):
+   - 57 cAnims: every hero cAnim over 81 frames (windowed generation) plus the short leftovers from rooms 1, 2, 8 and
+     15 and scene 77. The first run died after 26 windows (the PC's GPU driver reset and ComfyUI went down); rerun
+     after a restart.
+   - 56 pass the gates; 48 are in after a by-eye check against 1996. The seam at frame 81 is smooth (frames 77-85
+     checked on 33HVIO, 74HRESC, 48HDOC, 55HDESK).
+   - Room 50/61 cAnims have an olive cast on the grey cape. This is the room grade: the room-50 cAnims accepted
+     earlier have the same cast, so the room stays consistent.
+   - Out, retried in batch 13 with prompt notes (seed 11):
+     - 01WIN/01WOUT: the 221B door turns white as it opens;
+     - 02HGASO: turns to face the camera in the first frame;
+     - 02WFAN: faces the camera (1996: back view), and the stool turns white;
+     - 11HBOOKT: a white bookcase appears behind him;
+     - 15WLOOK: Watson's face is pale white;
+     - 18HGGUN: the gun becomes a glowing tube;
+     - 24HTRASH: the grey bin becomes a cardboard box;
+     - 02WMATCH: fails the crawl gate (3.27).
+   - Also in batch 13: 02WCLOCK and 02WLAB (new refs with hair; the first refs made Watson bald) and
+     57HBOMB2.
+   - Pack: 537 video hero cAnims and 40 kept, of 587 hero cAnims (`plan.json`). The 12 above are not yet in either
+     list. Sidecars pass.

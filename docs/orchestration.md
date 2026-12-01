@@ -419,7 +419,7 @@ r2c6: `docs/playtest-story.md`, twelfth pass. **Applied 2026-11-30:** all 49 are
 
 ## Hand-over: hero cutscenes (2026-11-29, coordinator)
 
-State (2026-11-30): `generated/playable-overrides-2x-sprites-r2c7` holds 489 video hero cAnims; manifest
+State (2026-12-01): `generated/playable-overrides-2x-sprites-r2c7` holds 537 video hero cAnims of 587 (12 in retry batch 13); manifest
 `layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 40 with reasons; earlier 76, incl. 49
 pass-12 faults being regenerated). Earlier: 435 in, 63 kept. Full smoke
 80/80, sidecars pass. Review log: `docs/r2c-review.md` (r2c7 section, items 4-16).
