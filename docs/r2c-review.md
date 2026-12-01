@@ -449,3 +449,14 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      57HBOMB2.
    - Pack: 537 video hero cAnims and 40 kept, of 587 hero cAnims (`plan.json`). The 12 above are not yet in either
      list. Sidecars pass.
+21. Batch 13, retries of the batch-12 faults (2026-12-01, seed 11, prompt notes per fault):
+   - All 12 pass the gates.
+   - In (4): 02WFAN (back view, dark stool), 18HGGUN (wooden gun), 24HTRASH (grey metal bin), 57HBOMB2 (back view).
+   - Kept on r2c6 after two tries (5), with the reason in the manifest:
+     - 01WIN/01WOUT: grey patches beside the opening door;
+     - 02HGASO: the gas fitting becomes a grey blob;
+     - 11HBOOKT: the opened bookcase becomes a white cabinet;
+     - 15WLOOK: pale face.
+   - 02WCLOCK and 02WLAB now have hair. They and 02WMATCH turn the dark stool pale, so they are retried in batch 14
+     with a stool note (seed 23).
+   - Pack: 541 video, 45 kept, of 587 hero cAnims; 3 in batch 14. Sidecars pass.
