@@ -415,3 +415,15 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      threshold where the 1996 frame has something.
    - Scene 77 is room 12 ransacked. Its cAnims with frames identical to room 12 reuse room 12's video, graded for
      room 77.
+19. Pass-12 regenerations and scene 77 (2026-12-01):
+   - Of the 51 regenerated cAnims (seed 11, per-fault prompt notes, new held-object matte), 45 are in after a by-eye
+     check against 1996 (paper, photo, pages, hat, case; zoom crops on the paper).
+   - Out, kept on r2c6 with a reason: 02HREAD (the newspaper becomes a navy book), 02HPHOT1 (the photo stays dark),
+     20HPUP (brimmed hat), 11HBUSTM/11HBUSTP (the bust becomes a white blob), 25HPAPER (turns to the camera).
+   - Scene 77: 11 cAnims reuse room 12's video.
+   - Kept with a reason, not generated:
+     - 02HCOFF/02HCON: coat change inside the cAnim;
+     - 15HHUBEX/15HHUBLA/15HXPRAB/15HXPRAR/15HSHEET: the covered body is part of the cAnim;
+     - 82WPIPEC: no figure;
+     - 57WINDC: fire.
+   - LMY-141 and LMY-142 are done. Pack: 489 video hero cAnims, 40 kept. Sidecars pass.
