@@ -266,6 +266,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    (their figures; not re-checked). Free disk is 23 GB (floor 15 GB). The image server answered for the first time
    since 2026-11-28 (HTTP 404 on `/`, so the server is up). Linear was not re-checked; nothing was deleted. New work
    needs a new queue item.
+   **Report update (driver, 2026-12-01 06:14 PST):** no driver item is open. Side-session commits `275c0c7`, `36b909f`
+   and `6b1356d` record r2c7 at 489 video hero cutscenes, the first windowed cAnims, pass-12 faults fixed (LMY-141,
+   LMY-142) and full smoke 80/80 (their figures; not re-checked). Free disk is 19 GB (floor 15 GB). The image server
+   answered (HTTP 404 on `/`, up). Linear was not re-checked; nothing was deleted. New work needs a new queue item.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
