@@ -395,12 +395,14 @@ issues (answered in the walk-through on 2026-11-26; see Linear), and free disk w
 
 LMY-141 (urgent) and LMY-142: 49 of r2c7's 435 video hero cutscenes have faults, most of them losing or
 changing a held clue object or the deerstalker. Keys and the proposed revert to
-r2c6: `docs/playtest-story.md`, twelfth pass.
+r2c6: `docs/playtest-story.md`, twelfth pass. **Applied 2026-11-30:** all 49 are back on r2c6 in the pack
+(`kept_r2c6`, reason "play-test pass 12 F.."), and are queued again with per-fault prompt sentences (batch 11).
 
 ## Hand-over: hero cutscenes (2026-11-29, coordinator)
 
-State: `generated/playable-overrides-2x-sprites-r2c7` holds 435 video hero cAnims across 52 rooms; manifest
-`layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 63). Full smoke
+State (2026-11-30): `generated/playable-overrides-2x-sprites-r2c7` holds 406 video hero cAnims; manifest
+`layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 92: 49 of them
+pass-12 faults being regenerated). Earlier: 435 in, 63 kept. Full smoke
 80/80, sidecars pass. Review log: `docs/r2c-review.md` (r2c7 section, items 4-16).
 
 Pipeline (`work/gaming-pc-canims/canim.py`, run from the repo root with
@@ -415,7 +417,7 @@ colour; fixed 5 of 7), the no-text clause. SSH/SCP use keep-alives; a dropped `g
 
 Next, in order:
 1. (done) The 36 back-view videos of the last batch: 33 in.
-2. Retry the `kept_r2c6` handled-object failures with `OBJECTS` notes (cases, chests, safes, boxes, bags, coat,
+2. (first half done, 20 of 22 in; LMY-139 and LMY-140 done) Retry the `kept_r2c6` handled-object failures with `OBJECTS` notes (cases, chests, safes, boxes, bags, coat,
    camera with "black tripod", hoop), and the label failures now that prompts forbid text.
 3. cAnims over 81 frames (about 80; windowed generation untested in `pc_gen.py`).
 4. Gown rooms 3 and 82 (`holmes_gown`), evening suit rooms 56/57 (needs a costume), 20WRUN (bareheaded Watson).

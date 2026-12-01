@@ -386,3 +386,16 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    Back views of the last cape rooms (36): 33 in. Out: 19HOPEN (chest turns yellow; gates fail), 33HBOX (small text
    label), 74HSCARF (turns to face the camera). Pack: 435 hero cAnims, 63 kept or not generated. Full smoke 80/80,
    sidecars pass. All cape rooms are now done for cAnims of 81 frames or fewer.
+17. Retries, play-test pass 12, LMY-139 and LMY-140 (2026-11-30):
+   - Handled-object and label retries: 43 of the kept cAnims got an object note (the 1996 colour of the box, chest,
+     safe, camera, hoop or paper) or a trouser-colour sentence. First half (22): 20 in. Out: 25HBOX2 (the dark box
+     turns cream) and 12HLCASE (the red case turns blue); both are queued again with seed 11.
+   - Play-test pass 12 found 49 video cAnims that lose a clue paper or photo, blank a printed page, erase Mycroft's
+     bust or swap the deerstalker (F33-F40). Those are back on r2c6 in the pack, listed in `kept_r2c6` with the
+     fault, and the video files are kept in `work/r2c7/pass12-video/`. They are queued again with per-fault prompt
+     sentences (`EXTRA` in `work/gaming-pc-canims/canim.py`). Pack after both: 406 video hero cAnims, 92 kept.
+   - LMY-140 (held objects the matte dropped) is fixed in `tools/remaster/stages/assemble.py` (commit dd395aa).
+   - LMY-139: room 3's newspaper, wax cylinders and fire are repainted over the redraw (one Qwen edit each, native
+     alpha; for the fire, only the flame pixels inside the dark grate opening). The wardrobe base (room_004) lost its
+     purple fringes. Checked in the engine (`work/r2c7/l139-room3/`). Script: `work/r2c7/lmy139/make.py`.
+   - Sidecars pass.
