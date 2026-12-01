@@ -401,3 +401,17 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      purple fringes. Checked in the engine (`work/r2c7/l139-room3/`). Script: `work/r2c7/lmy139/make.py`.
    - Sidecars pass. Rooms 56/57 use the new costume `holmes_evening` (evening dress; LMY-143 asks the user,
      comparison `work/r2c7/evening-suit-refs.png`).
+18. Gown rooms, evening dress and the first long cAnims (2026-12-01): 12 cAnims.
+   - 01HPBUY (85 frames) and 01HHILT (110) are the first windowed videos: two windows with a 9-frame overlap. The
+     seam (frames 76-86) is smooth, and both pass the gates.
+   - Gown rooms 3/82: 03HWARD-type wardrobe back views, 03HVIO2, 82HVDOWN, 82HPDOWN.
+   - Evening dress in room 56 (`holmes_evening`, LMY-143) and 56WBOW. Two references showed two men; redone with
+     seed 43.
+   - 11 in. Out: 57HBOMB2, which turns to face the camera at the start (1996: back view).
+   - Pack: 433 video hero cAnims, 76 kept. Sidecars pass.
+   - Held papers: the regenerated pass-12 cAnims still lost their papers. The raw video has them; the PC's SAM matte
+     cuts them out. `post` now adds held objects back to the matte (`held()` in `work/gaming-pc-canims/lib.py`):
+     pixels that touch the figure, sit above the knees and differ from the local studio grey, with a lower
+     threshold where the 1996 frame has something.
+   - Scene 77 is room 12 ransacked. Its cAnims with frames identical to room 12 reuse room 12's video, graded for
+     room 77.
