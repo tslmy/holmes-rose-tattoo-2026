@@ -391,6 +391,12 @@ full list in the side-session note `walkthrough-decisions.md`):
 Waiting on the user, not blocking: the docs site (LMY-66), the Needs-approval
 issues (answered in the walk-through on 2026-11-26; see Linear), and free disk when it is under the floor.
 
+## Play-test pass 12 (2026-11-30): fix before the next snapshot
+
+LMY-141 (urgent) and LMY-142: 49 of r2c7's 435 video hero cutscenes have faults, most of them losing or
+changing a held clue object or the deerstalker. Keys and the proposed revert to
+r2c6: `docs/playtest-story.md`, twelfth pass.
+
 ## Hand-over: hero cutscenes (2026-11-29, coordinator)
 
 State: `generated/playable-overrides-2x-sprites-r2c7` holds 435 video hero cAnims across 52 rooms; manifest

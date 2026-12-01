@@ -522,6 +522,57 @@ Lord Lawton's (find which flag puts it on the map), room 46, Holmes's half.
 Helpers in `work/playtest/story-8/`: `s.sh SAVE STEPS`, `gate.py`, `room.py N`
 (objects and verbs), `req.py FLAG` (topics needing a flag), `who.py FLAG`.
 
+## Twelfth pass: the video hero cutscenes (pack r2c7)
+
+Pack `generated/playable-overrides-2x-sprites-r2c7` (435 video hero cAnims),
+engine `scummvm-phase5-smooth`, interpolation off, 2026-11-30. No save flag was
+edited. Two methods: cutscenes triggered in the game and captured with
+`dumpframes`, and an offline comparison of pack frames with the 1996 frames.
+Evidence (local, not committed): `work/playtest/story-9/keep/`; scripts
+`work/playtest/story-9/{cap,strips,packs,heads,white}.py`.
+
+**Played in the game** (from earlier passes' saves): `c001_001` (Baker Street),
+`c002_000`, `c002_024` (221B), `c011_000`, `c011_005`, `c011_012` (Mycroft's
+flat), `c012_002`, `c012_004`, `c012_006` (bedroom). In the sampled frames there
+was one Holmes (the walking sprite is hidden while the cutscene runs), Watson was
+not doubled, and scale and position matched the walking sprite, including
+animations with a scale value other than 256. The motion followed 1996.
+**Not played:** the morgue, Lawton's house and the river rooms (the triggers
+tried were not on screen, or the scene jump landed in talk mode or without the
+verb); those were checked offline only. No docks beat was reached.
+
+**Offline, all 435:** every animation has all its frames from the video run (no
+mix with older frames), and all passed the recorded flicker and crawl gates.
+Heads were looked at on 3 frames each; held white items were ranked by script and
+the top and name-matched ones looked at on 5 frames each. Short faults between
+sampled frames could be missed.
+
+| # | Fault | Keys | Severity | Issue |
+|---|---|---|---|---|
+| F33 | A white paper clue becomes a second hat in his hand | c012_007, c012_014, c043_002, c043_003, c046_007 | urgent | LMY-141 |
+| F34 | A held note, card, photo or paper goes dark or brown, or vanishes | c002_012-015, c002_031, c005_000, c011_013, c011_016, c013_002, c015_010, c016_001, c016_005, c016_007, c018_002, c020_007, c020_008, c022_009, c023_003, c023_006, c025_004, c032_002, c032_003, c032_008, c032_009, c032_011, c042_008, c043_005, c047_004, c051_005, c051_010, c055_015, c061_010 | urgent | LMY-141 |
+| F35 | Printed pages go blank (in game: the magazine, c011_005) | c002_000, c011_005, c022_007 | urgent | LMY-141 |
+| F36 | Mycroft's mantel bust is erased: a wallpaper-shaped patch (in game) | c011_000, c011_001 | urgent | LMY-141 |
+| F37 | Dispatch case looks like a hollow bag when closed, blank sheet inside (in game) | c012_006 | medium | LMY-141 |
+| F38 | Deerstalker missing (c001_005 is the 221B entrance; he also looks at the camera) | c001_005, c011_000 | high | LMY-142 |
+| F39 | A brimmed hat instead of the deerstalker | c020_007, c037_001, c038_006, c054_006, c055_015 | high | LMY-142 |
+| F40 | Face turned to the camera; blue trousers; extra hand; extra floating sheet | c025_004, c025_008; c055_013; c055_015; c032_003 | high | LMY-142 |
+
+**Fix to apply (not applied here):** restore the F33-F36 and F38 folders from
+r2c6, list them in `kept_r2c6`, run sidecars and smoke. r2c6 keeps the paper,
+bust and magazine print in the cases compared (c012_007, c043_003, c011_000,
+c011_005, c012_006) and the hat and back view in c001_005. The other keys were
+not compared with r2c6.
+
+Seen, not filed: coat colour differs by room (olive, green, brown, blue-grey).
+This comes from the room grade the walking sprite also uses; not checked side by
+side in those rooms.
+
+**Verdict:** not ready to ship as it stands. As movement the new cutscenes read
+well in play (one Holmes, right place and size, no flicker seen), but 49
+of the 435 have a fault (object handled, hat, face or figure), and several
+of the lost objects are clues. Restore those from r2c6 before the next snapshot.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
