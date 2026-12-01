@@ -276,6 +276,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    **Report update (driver, 2026-12-01 12:14 PST):** no driver item is open. No new commits since `9550d81`.
    Free disk is 18 GB (floor 15 GB). The image server did not answer (5 s timeout). Linear was not re-checked;
    nothing was deleted. New work needs a new queue item.
+   **Report update (driver, 2026-12-01 15:14 PST):** no driver item is open. Side-session commits `9ded9eb`, `d04c1a9`,
+   `dc82da4`, `79671c1` and `f3edc7c` record r2c7 at 543 video hero cAnims of 587 (46 kept with reasons), full smoke 80/80,
+   and an inventory of the 180 non-hero cAnims for the NPC route (their figures; not re-checked). Free disk is 17 GB
+   (floor 15 GB). The image server did not answer (8 s timeout). Linear was not re-checked; nothing was deleted. New
+   work needs a new queue item.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
