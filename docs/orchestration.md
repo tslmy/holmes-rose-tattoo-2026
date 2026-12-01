@@ -257,6 +257,10 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    r2c7 at 435 hero cutscenes (its figure; not re-checked). Free disk rose to 22 GB, above the 15 GB floor for the first
    time since 2026-11-26; the driver deleted nothing. The image server still did not answer (8 s timeout). Linear was not
    re-checked. The disk blocker is gone, but no queued item needs it; new work needs a new queue item.
+   **Report update (driver, 2026-12-01 00:14 PST):** no driver item is open. Side-session commits `dd395aa`, `7aa44f3`
+   and `3c23f99` added play-test pass 12 (LMY-141, LMY-142), put its 49 faulty cutscenes back on r2c6 and fixed LMY-139/140
+   (their figures; not re-checked). Free disk is 23 GB (floor 15 GB); the image server did not answer (8 s timeout).
+   Linear was not re-checked. New work needs a new queue item.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
