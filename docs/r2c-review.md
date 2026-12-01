@@ -465,3 +465,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Kept: 02WMATCH fails the crawl gate again (3.31) and faces the camera.
    - Every hero cAnim in `plan.json` (587) is now either video or kept with a reason: 543 video, 46 kept. Sidecars
      pass.
+   - Full smoke on r2c7 at 543 video hero cAnims (2026-12-01): 80/80 scenes render (`work/r2c7/smoke-1201b/`).
