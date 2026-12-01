@@ -261,6 +261,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    and `3c23f99` added play-test pass 12 (LMY-141, LMY-142), put its 49 faulty cutscenes back on r2c6 and fixed LMY-139/140
    (their figures; not re-checked). Free disk is 23 GB (floor 15 GB); the image server did not answer (8 s timeout).
    Linear was not re-checked. New work needs a new queue item.
+   **Report update (driver, 2026-12-01 03:14 PST):** no driver item is open. Side-session commits `afe2dfa` and
+   `f9d4961` record r2c7 at 422 video hero cutscenes with 76 kept on r2c6, and an evening-dress costume (LMY-143)
+   (their figures; not re-checked). Free disk is 23 GB (floor 15 GB). The image server answered for the first time
+   since 2026-11-28 (HTTP 404 on `/`, so the server is up). Linear was not re-checked; nothing was deleted. New work
+   needs a new queue item.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
