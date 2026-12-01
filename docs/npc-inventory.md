@@ -1,0 +1,40 @@
+# NPC inventory (LMY-33), 2026-12-01
+
+These are the cAnims the 587-entry hero list (`work/gaming-pc-canims/plan.json`, cAnim names with H or W as the third
+letter) does not cover. There are 180 of them, 7606 frames. Classified by eye from the 1996 middle frames.
+
+## Character sprite sets: already photoreal
+The walk and talk sets in the r2c7 pack (`sprites/*_vgs`) already show the photoreal actors:
+- Holmes (cape, gown, coat), Watson, Mycroft, Wiggins, Toby;
+- the man in the cap and brown jacket (`gt*`, `gts*`), the sailor-capped man (`ct*`), the boy (`it*`), `jt*`, `qt*`,
+  `tux`, `green`.
+
+`res*_vgs` are map pictures, not characters. The `coat3` and `opium` middle frames are black silhouettes; check them
+in the engine.
+So the walks need no new casting. Their figures can serve as the casting reference (`who_pic`) for the same
+person's cAnims.
+
+## Hero cAnims without an H/W name: 36 plus 82WPIPEC (already kept)
+Holmes alone: 03REMOVE, 03PINUP, 03MUSIC, 03EXIT, 03CUE1, 03MODEL1, 03MODEL2, 03CHEST, 03CUE2, 03CUE3, 03CUEBK1, 03CUEBK2, 03CUEBK3, 03PHONO, 03DRESS, 03DRESIN, 03MODEL3, 08CHUSE, 10EXAMP, 10SHOKEY, 10SHCARD, 10SHNOTE, 11BIBGET, 12EXIT, 12SHNOTE, 15OPEN4, 15SNIFF, 42SHOW, 52COIN, 52MACHDN, 52MACHUP, 67PACE1, 67VIO, 67DRINK, 73TRING, 73LRING, 82WPIPEC.
+These go through the hero pipeline unchanged: holmes_gown for rooms 3 and 67, holmes_cape otherwise.
+Batch 15 is `work/gaming-pc-canims/batch15.args`.
+
+## Holmes with an NPC in one cAnim: 4
+10CGRAB, 10CSHAKE, 35THRO1, 48PDIE. These need two figures in one video: two references, or keep the NPC from 1996.
+
+## NPC-only cAnims: 41 (2159 frames)
+01ISWORD, 01ISWRDB, 01IWAKE, 05SUBC, 37DBUY, 39DCMAKE, 39DFIRE, 39DBUST, 39DCHEEZ, 39DDUMP, 39DPOUR, 39DSEAL, 39DSNUFF, 39DTSEAL, 39DOCAB, 39DCCAB, 39DCUP, 39DEXAM, 42VOPEN, 42VCLOSE, 46NSHOW, 50MEXIT, 50MENTER, 50MDUST, 52SMONEY, 52SMATCH, 52SPASS, 53SPASS, 55MWAKE, 56BIN2C, 56PRISEC, 56QSTAND, 56QTAKE, 56QKNIGT, 56QGIVE, 56QSITC, 58BOTTLE, 58CLOAK, 58OUT, 59CHECK, 59TIME.
+Each character needs one casting reference, kept for every scene. Where a photoreal walk exists, use its figure.
+- Boy (01I*): `it*`.
+- Man in the cap (37D/39D*): `gt*`.
+- Sailor-capped man (52S*/53S): `ct*`.
+- The others (woman in grey 50M*, veiled woman 56Q*, woman in lace 56PRISEC, 05SUBC, 42V*, 46NSHOW, 55MWAKE, 56BIN2C,
+  58*/59*) need a new casting picture made from the 1996 frame.
+
+## Objects and hands: 98 (3902 frames), not NPCs
+- The chemistry close-ups in scenes 92-98 (81).
+- Card-dealing hands (71/81, 15).
+- 01OPEN (a door) and 57WINDC (fire, already kept).
+
+Route policy: objects go the 3D route (`docs/orchestration.md` "Route policy for sprites"), so they are out of the
+NPC scope.
