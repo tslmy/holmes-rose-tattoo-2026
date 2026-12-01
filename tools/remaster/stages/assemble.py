@@ -301,6 +301,26 @@ def matte_compose(old: np.ndarray, plate: np.ndarray, R: np.ndarray, a: np.ndarr
     return np.clip(np.round(out), 0, 255).astype(np.uint8)
 
 
+def held_objects(fr: np.ndarray, alpha: np.ndarray, ref: np.ndarray, matte: np.ndarray) -> np.ndarray:
+    """The matte plus small bright things held next to the figure (notes, cards: LMY-140). The segmentation matte
+    leaves them out, so the redraw behind would show through. Kept: 1996 pixels inside the sprite that are light
+    (luma > 170), differ clearly from the 1996 room, and lie within 6 native px of the matte."""
+    import cv2
+    sh, sw = alpha.shape
+    blur = lambda x: cv2.GaussianBlur(np.asarray(x, np.float32), (0, 0), 0.8)
+    luma = fr[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    changed = (np.abs(blur(fr[..., :3]) - blur(ref[..., :3])).max(2) > 40) & (alpha > 0) & (luma > 170)
+    near = cv2.resize(matte, (sw, sh), interpolation=cv2.INTER_AREA) > 128
+    near = cv2.dilate(near.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
+    keep = (changed & near).astype(np.uint8)
+    keep = cv2.morphologyEx(keep, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    if not keep.any():
+        return matte
+    up = cv2.resize(keep * 255, (2 * sw, 2 * sh), interpolation=cv2.INTER_NEAREST)
+    up = cv2.GaussianBlur(up.astype(np.float32), (0, 0), 0.7)
+    return np.maximum(matte.astype(np.float32), up).round().astype(np.uint8)
+
+
 def matte_frame(fr: np.ndarray, alpha: np.ndarray, ref: np.ndarray, R: np.ndarray, old2x: np.ndarray | None,
                 matte: np.ndarray) -> np.ndarray:
     """A cAnim frame rebuilt from its soft matte instead of _rebuild_frame's pixel masks."""
@@ -309,7 +329,7 @@ def matte_frame(fr: np.ndarray, alpha: np.ndarray, ref: np.ndarray, R: np.ndarra
     if old2x is None:
         old2x = np.asarray(Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8), "RGB").resize(size, Image.LANCZOS))
     plate2x = np.asarray(Image.fromarray(np.clip(ref, 0, 255).astype(np.uint8), "RGB").resize(size, Image.LANCZOS))
-    rgb = matte_compose(old2x, plate2x, R, matte.astype(float) / 255.0)
+    rgb = matte_compose(old2x, plate2x, R, held_objects(fr, alpha, ref, matte).astype(float) / 255.0)
     alpha2 = np.asarray(Image.fromarray(alpha.astype(np.uint8), "L").resize(size, Image.NEAREST))
     return np.dstack([rgb, alpha2]).astype(np.uint8)
 
