@@ -74,8 +74,9 @@ the video figures.
    - 14WREAD: crawl gate;
    - 24HCLOTH: the figure is lost;
    - 10CSHAKE: coats swap in three tries. On the fourth (2026-12-02), with the bowler man as the identity picture,
-     his coat is right, but Holmes vanishes in the doorway mid-clip and grey patches appear. Next lever: composite
-     Holmes's own video (holmes_cape) over the door area.
+     his coat is right, but Holmes vanishes in the doorway mid-clip and grey patches appear. A fifth try (seed 167) does the same. Holmes is
+     inside the door's matte area in 1996, so the video draws door there. Next lever: composite Holmes's own video
+     (holmes_cape) over the door area.
 5. **Structure (9):**
    - 02HCON: **in** (2026-12-02, seed 151). One costume (holmes_gown) with a prompt note describing the change; he
      hangs up the gown and leaves in the grey cape coat as 1996 does.
