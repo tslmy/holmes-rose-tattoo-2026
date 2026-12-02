@@ -62,3 +62,8 @@ To do:
 - re-check rooms in the engine with `tools/playtest_story.py ... --env SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SCENE=N`.
 
 Until then, "the NPCs are restyled to match" is **not met**.
+
+Groundwork for the room-object people (2026-12-02):
+- Candidates: 655 tall room objects (`work/r2c7/person-object-candidates.txt`).
+- Contact sheets: 11 sheets, each object shown as 1996 at 2x beside r2c7 (`work/r2c7/person-sheets/sheet_*.jpg`).
+- Next: mark which are people and which character (hero or NPC), then route them as above.
