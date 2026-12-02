@@ -47,7 +47,9 @@ the video figures.
    - 11HBOOKT: **in** (2026-12-02, seed 109, dark-bookcase note). The bookcase stays dark wood full of books as it
      opens.
    - 11HBUSTM: still kept. Regens with a bust note (seed 109) and with the bust in the ref (seed 139) still make a
-     white blob, and the patch leaves white fragments.
+     white blob, and the patch leaves white fragments. A fourth try (holmes_cape_back, seed 163) keeps his back to
+     the camera, but 1996 swaps the cream bust for a silver one in front of a blue wall panel, and the video keeps
+     one pale bust and no panel. This is the play-through's LMY-145.
    - 25WBEADS: **in** (2026-12-02). Regen at seed 101 with a dark-brown-suit note, then the grey slab pixels
      right of Watson are replaced with r2c6 bead-curtain pixels. The closed grey curtain at the start and end is as
      in 1996.
