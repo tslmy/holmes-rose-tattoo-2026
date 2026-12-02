@@ -16,8 +16,13 @@ the video figures.
 ## B. A viewer would notice: retry needed, grouped by fault
 1. **Turns to face the camera where 1996 shows his back (12):** 02HRUN, 02WMATCH, 03MODEL1, 03DRESS, 08HCLCK3,
    11HCHAIR, 15HCABIN, 15HHAT, 25HPAPER, 31HSTILT, 34HSWEAT, 74HSCARF.
-   - Levers not yet tried: a back-view identity picture (a back-view casting still per costume), a lower
-     denoise or a stronger pose control, or splitting the clip at the turn.
+   - **Done 2026-12-02 for 11:** back-view identity pictures per costume (`work/gaming-pc-canims/backcast.py`,
+     `refs/cast_back_*.png`, COSTUMES `<costume>_back`). Refs are checked by eye; 02WMATCH and 08HCLCK3 needed
+     pose notes (seated, crouching). Video at seed 61.
+     - In: 02WMATCH, 03MODEL1, 03DRESS, 08HCLCK3, 11HCHAIR, 15HCABIN, 15HHAT, 31HSTILT and 74HSCARF.
+     - 34HSWEAT and 25HPAPER still turn for a few frames at one end, so those frames use the r2c6 frame
+       (`patch.py --whole`): 34HSWEAT frames 0-4 and 25HPAPER frames 53-59 (under half a second).
+   - Left: 02HRUN. It still faces the camera for the second half of the clip.
 2. **Invented text label (5):** 15HOPEN1, 15HOPEN2, 27HDESK, 32HTAKE, 34HROLL.
    - **Done 2026-12-02 for 4:** 15HOPEN1, 27HDESK, 32HTAKE and 34HROLL are video with the r2c6 pixels pasted
      back over the label (`work/gaming-pc-canims/helpers/patch.py`, output in `sprites_patched/`, accepted with

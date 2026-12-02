@@ -504,3 +504,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      43 kept. Sidecars pass.
    - Also in: 01WIN, 01WOUT, and the NPC cAnims 42VCLOSE and 52SPASS. Hero layer: 588 video, 41 kept. NPC layer: 40
      video, 1 kept (42VOPEN). Sidecars pass.
+27. Kept cutscenes, face-turns (2026-12-02, `docs/kept-cutscenes.md` B1):
+   - Lever: back-view identity pictures per costume (`backcast.py`).
+   - 11 of 12 in. Two of them (34HSWEAT, 25HPAPER) use r2c6 frames for the few turned frames at one end.
+   - Left: 02HRUN.
+   - Hero layer: 599 video, 30 kept. Sidecars pass.
