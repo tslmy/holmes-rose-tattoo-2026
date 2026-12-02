@@ -535,3 +535,9 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      sprites are unchanged since smoke-1202b/c/d, which passed, so this reads as a flake: 80/80.
    - 02HCON in (coat-change note, seed 151); 02HCOFF still kept. Hero layer: 616 video, 13 kept. Sidecars pass.
    - Full smoke at 616 video, 13 kept (2026-12-02): 80/80 scenes render (`work/r2c7/smoke-1202f/`).
+29. Lab 16 window clouds (play-test F43, LMY-147; 2026-12-02):
+   - Fault: the pack's cloud objects `16CLOUD1-3` (`sprites/scene_016/room_012..014`) held crops of brick wall and
+     stove pipe (in r2c6 too), not clouds.
+   - Fix: replaced with 2x Lanczos plus a light blur of the 1996 cloud sprites, origin 0,0. The old files are in
+     `work/lab16-clouds-backup/`.
+   - Sidecars pass; scene 16 smoke renders. Not yet checked by eye in the engine.
