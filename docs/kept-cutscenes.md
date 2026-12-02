@@ -45,7 +45,11 @@ the video figures.
      - 42VCLOSE (NPC): r2c6 door pixels, and the whole r2c6 door from frame 22 once he is behind it.
      - 52SPASS (NPC): sign rule plus small boxes. The grey gaps in the bead curtain are in r2c6 too.
    - Tried: 11HBOOKT. The bookcase comes back, but the open white door edge stays, or the blue-grey coat speckles.
-   - Not this lever: 14WDOORO and 25WBEADS (the figure itself changes, not an object).
+   - 25WBEADS: **in** (2026-12-02). Regen at seed 101 with a dark-brown-suit note, then the grey slab pixels
+     right of Watson are replaced with r2c6 bead-curtain pixels. The closed grey curtain at the start and end is as
+     in 1996.
+   - 14WDOORO: still kept. A third try (seed 101, plain-door note) faces the camera where 1996 shows his back,
+     with grey patches and a black door. Next: watson_street back-view identity.
    - 02HREAD: the newspaper;
    - 02HGASO: the gas fitting;
    - 02HPHOT1: the photo;
