@@ -49,7 +49,8 @@ the video figures.
      right of Watson are replaced with r2c6 bead-curtain pixels. The closed grey curtain at the start and end is as
      in 1996.
    - 14WDOORO: still kept. A third try (seed 101, plain-door note) faces the camera where 1996 shows his back,
-     with grey patches and a black door. Next: watson_street back-view identity.
+     with grey patches and a black door. A fourth try with a watson_street back-view identity (seed 103) does the
+     same, so the drive frames likely need a fresh matte.
    - 02HREAD: the newspaper;
    - 02HGASO: the gas fitting;
    - 02HPHOT1: the photo;
