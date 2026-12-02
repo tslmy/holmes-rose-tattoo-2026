@@ -541,3 +541,9 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Fix: replaced with 2x Lanczos plus a light blur of the 1996 cloud sprites, origin 0,0. The old files are in
      `work/lab16-clouds-backup/`.
    - Sidecars pass; scene 16 smoke renders. Not yet checked by eye in the engine.
+30. Room 11 mantel bust (play-test F41, LMY-145; 2026-12-02):
+   - Fault: in r2c7 the `Bust1` object (`sprites/scene_011/room_012`) was a crop of wallpaper in the bust's
+     shape, so the bust vanished.
+   - Fix: the modern r2c6 bust recoloured silver as in 1996, with the r2c6 origin. The old files are in
+     `work/room11-bust-backup/`.
+   - Sidecars pass; scene 11 smoke renders. Not yet checked by eye in the engine.
