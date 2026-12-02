@@ -585,3 +585,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      (a stirring rod at a shelf) keeps its background, as before.
    - Backup in `work/r2c7-closeup-backup/`. Sidecars pass; scenes 92-98 render. Not yet checked by eye in the
      engine.
+34. Engine check of lab 16 (2026-12-02): `playtest_story.py` with `--save baker.000 --origsave` and
+   `POSTLOAD_SCENE=16` (frame `work/r2c7/lab16-after-cloudfix.png`).
+   - The brick and pipe chunks are gone. The cloud sprites are now soft and 45% opaque.
+   - Still wrong:
+     - The top pane rows are speckled. A denoise of 16WINDX (`room_024`) did not change it, so the engine draws
+       those panes another way; open.
+     - Dewar (white coat) and the man in the bowler at the table look like low-res 1996 sprites next to the
+       redrawn room. Their stand/talk sprites are not restyled: an NPC gap outside the cAnim layers.
