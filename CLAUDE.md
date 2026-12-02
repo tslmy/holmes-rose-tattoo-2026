@@ -30,9 +30,9 @@
   sessions lean. Delegate routine coding, edits, scripted checks and test
   fixing to OpenCode on the local LLM on the second laptop
   (`uv run remaster delegate`); spend Claude turns on specs, review and
-  decisions. Only one Opus session works at a time; long-running sessions
-  hand over to a fresh session with a short brief instead of growing past
-  ~200K tokens.
+  decisions. Only one Opus session works at a time. There is no context-size
+  hand-over limit (dropped 2026-12-02): sessions keep going and rely on
+  Claude's auto-compact; hand over only when the work itself splits.
 - Existing rules still apply: no push/PR unless asked, delegate implementation
   to OpenCode on local models via `uv run remaster delegate`, don't delete old
   pilot trees or model caches.
