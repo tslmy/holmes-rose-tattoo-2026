@@ -466,3 +466,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Every hero cAnim in `plan.json` (587) is now either video or kept with a reason: 543 video, 46 kept. Sidecars
      pass.
    - Full smoke on r2c7 at 543 video hero cAnims (2026-12-01): 80/80 scenes render (`work/r2c7/smoke-1201b/`).
+23. Batches 15 and 16, the 36 Holmes-only cAnims outside `plan.json` (2026-12-01; see `docs/npc-inventory.md`):
+   - Batch 15 (refs checked by eye, 10 back views redone with seed 43): 28 of 36 in.
+   - Faults: five room-3 cAnims faced the camera where 1996 shows his back (03DRESS also showed stray watermark
+     text); 15OPEN4's morgue cabinet became a screen; in 67PACE1 and 67VIO the violin became white paper.
+   - Batch 16 (seed 29, a prompt note per fault): 03REMOVE, 03PINUP, 03DRESIN, 15OPEN4, 67PACE1 and 67VIO in.
+     03MODEL1 and 03DRESS still face the camera, so they stay on r2c6 with a reason.
+   - Every hero cAnim is now tracked: 623 (587 in `plan.json` plus these 36). 577 are video and 48 kept with
+     reasons (manifest `kept_r2c6`). Sidecars pass.
