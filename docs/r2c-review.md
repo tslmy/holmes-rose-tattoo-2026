@@ -554,3 +554,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      difference at 1x; "no overlap" means the alpha shapes do not meet). 37 objects have no overlap.
    - Redraws legitimately change colour, so a high score is not proof. These need an eye check, starting with
      the "no overlap" list and close-up 94 (F42, LMY-146: a pale box behind the steaming beaker).
+   - Second scan: r2c7 vs r2c6 distance to 1996 (`work/r2c7/objscan-r2c6-1202.txt`). By eye, the top 12 show
+     three objects the matte layer emptied. All three were restored from r2c6 (backup
+     `work/r2c7-object-restore-backup/`); sidecars pass and scenes 6, 7 and 74 render.
+     - 006/011: the wrecked cart's wheels.
+     - 007/006: the door's hatchet and gouges, which are clue damage.
+     - 074/007: a rug piece.
+   - 003/021 (room 3: the fireplace reduced to the fire) may be the LMY-139 fire work; it was left as is.
+   - The rest of the list (from rank 13) is not yet checked.
