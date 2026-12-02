@@ -522,3 +522,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - 25WBEADS in (regen plus slab pixels from r2c6). Hero layer: 606 video, 23 kept. Sidecars pass.
    - Full smoke at 606 video, 23 kept (2026-12-02): 80/80 scenes render (`work/r2c7/smoke-1202d/`).
    - 02HPHOT1 in (photo note, seed 107). Hero layer: 607 video, 22 kept. Sidecars pass.
+   - 11HBOOKT in (bookcase note, seed 109); 11HBUSTM still kept. Hero layer: 608 video, 21 kept. Sidecars pass.

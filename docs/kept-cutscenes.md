@@ -44,7 +44,10 @@ the video figures.
      - 01WIN and 01WOUT: the r2c6 door is pasted back as a box. The mottled door in two frames is in r2c6 too.
      - 42VCLOSE (NPC): r2c6 door pixels, and the whole r2c6 door from frame 22 once he is behind it.
      - 52SPASS (NPC): sign rule plus small boxes. The grey gaps in the bead curtain are in r2c6 too.
-   - Tried: 11HBOOKT. The bookcase comes back, but the open white door edge stays, or the blue-grey coat speckles.
+   - 11HBOOKT: **in** (2026-12-02, seed 109, dark-bookcase note). The bookcase stays dark wood full of books as it
+     opens.
+   - 11HBUSTM: still kept. A regen with a bust note (seed 109) still makes a white blob, and the patch leaves white
+     fragments.
    - 25WBEADS: **in** (2026-12-02). Regen at seed 101 with a dark-brown-suit note, then the grey slab pixels
      right of Watson are replaced with r2c6 bead-curtain pixels. The closed grey curtain at the start and end is as
      in 1996.
