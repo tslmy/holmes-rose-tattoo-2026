@@ -514,3 +514,5 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Still kept: the morgue set (the sheet turns into a coat), 48HSERCH (uniform colour), 24HCLOTH, 02HRUN and
      02HGASO.
    - Hero layer: 603 video, 26 kept. Sidecars pass.
+   - Full smoke on r2c7 at 603 video hero and 40 NPC cAnims (2026-12-02): 80/80 scenes render
+     (`work/r2c7/smoke-1202b/`).
