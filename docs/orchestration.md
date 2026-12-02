@@ -289,6 +289,11 @@ brief. Routine coding is delegated to OpenCode (`uv run remaster delegate`).
    play-test pass 13 on r2c7 (foolscap to Silverbridge; bust and lab band faults; its findings, not re-checked). Free
    disk is 13 GB, still under the 15 GB floor; nothing was deleted. The image server did not answer (5 s timeout).
    Linear was not re-checked. New work needs a new queue item.
+   **Report update (driver, 2026-12-02 00:14 PST):** no driver item is open. Side-session commits `7427d8d`, `a75c533`,
+   `b7e3f55`, `b15e2f3`, `7362dd0`, `2600da6` and `523c1fc` record r2c7 at 588 video hero cAnims (41 kept) and 40 of 41
+   NPC cAnims, full smoke 80/80 on the final pack (their figures; not re-checked). Free disk is 13 GB, under the 15 GB
+   floor; nothing was deleted. The image server did not answer (8 s timeout). Linear was not re-checked. New work needs
+   a new queue item.
    **Hand-over (next run, superseded by the closing note above):** (1) play-test on r1 from `work/playtest/story-saves/p11_desk.000` (LMY-106): Lord
    Lawton's (find which flag puts it on the map), room 46, Holmes's half, and the disguise/coat sprites if
    reached. Use `tools/playtest_story.py` with `--pack` set to the r1 pack and `--origsave`; the render at
