@@ -46,8 +46,8 @@ the video figures.
      - 52SPASS (NPC): sign rule plus small boxes. The grey gaps in the bead curtain are in r2c6 too.
    - 11HBOOKT: **in** (2026-12-02, seed 109, dark-bookcase note). The bookcase stays dark wood full of books as it
      opens.
-   - 11HBUSTM: still kept. A regen with a bust note (seed 109) still makes a white blob, and the patch leaves white
-     fragments.
+   - 11HBUSTM: still kept. Regens with a bust note (seed 109) and with the bust in the ref (seed 139) still make a
+     white blob, and the patch leaves white fragments.
    - 25WBEADS: **in** (2026-12-02). Regen at seed 101 with a dark-brown-suit note, then the grey slab pixels
      right of Watson are replaced with r2c6 bead-curtain pixels. The closed grey curtain at the start and end is as
      in 1996.
@@ -91,8 +91,8 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
     and the body lies as in 1996; the gap at the foot of the sheet is in the 1996 matte too.
   - 15HXPRAB: **in** (2026-12-02, seed 137). Its ref now shows the body too (`TWO` entry); the corpse lies on his
     back, head at the left, under the sheet.
-  - 24HCLOTH: the cloth turns into a striped sheet with a small box. A third try (seed 79, plain-cloth note)
-    covers half of Holmes with a grey shape where 1996 shows the clothes rack.
+  - 24HCLOTH: **in** (2026-12-02). Regen at seed 139 with the cloth in its ref, then the r2c6 clothes rack is
+    pasted left of Holmes in frames 22-30; frame 31 repeats frame 30 (its video frame was broken).
   - 02HRUN: still faces the camera in the second half after four tries (the last at seed 83, back-view identity).
     Next lever: split the clip at the turn and generate the second half from a back-view ref alone.
   - 02HGASO: **in** (2026-12-02, seed 131, clear-glassware note).
