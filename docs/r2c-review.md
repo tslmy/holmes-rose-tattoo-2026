@@ -596,3 +596,23 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      - With r2c7, Dewar (a room object) is a smooth 2x of the 1996 actor, but his coat is a flat blown-out white
        next to the redrawn room. People drawn as room objects are not restyled (`docs/npc-inventory.md`, gap).
    - Full smoke after the close-up masks and lab 16 fixes (2026-12-02): 80/80 render (`work/r2c7/smoke-1202h/`).
+35. Kept cutscenes, last levers (2026-12-02, `docs/kept-cutscenes.md`): four of the five noticeable keeps are now video.
+   Hero layer: 620 video and 9 kept.
+   - 02HRUN: split clip. Video frames 0-8 kept, frames 9-26 generated as their own job
+     (`helpers/split.py make/merge`, alias key `c002_220`). The ref picture is pinned as the four known lead-in frames
+     (`pc_gen.py` `known_ref`, `canim.py` `KNOWN_REF`). Depth control cannot tell a back from a front; without the
+     pinned frames every try turned him to the camera. He now walks away with his back to us, as in 1996.
+   - 02HCOFF: split clip. The cape run is kept for frames 0-93; frames 94-123 are generated with holmes_gown (alias
+     `c002_201`). The coat stand of frame 93 is pasted into the tail frames so that it does not change at the seam.
+   - 11HBUSTM: composite (`helpers/figover.py`). The r2c6 frame (silver bust, blue wall panel) with the video Holmes
+     on top, only inside his dilated 1996 matte. Pale pixels (the invented cream bust) and olive pixels over the slate
+     panel are left out; holes where the old hat would show are inpainted. Fixes LMY-145's cutscene.
+   - 14WDOORO: new matte. The 1996 matte had lost his legs and included the door. `helpers/rematte.py` rebuilds the
+     drive and prior from |1996 frame - 1996 room| inside a box that stops at the door's edge. Video at seed 197 keeps
+     his back to us; the grey studio halo is inpainted (`helpers/dehalo.py`), and right of the door's edge the room's
+     own door and handle are restored.
+   - 10CSHAKE: still kept. `helpers/two_over.py` composites the r2c6 door, the bowler-man video and a Holmes video
+     generated alone (alias `c010_203`, matte split at the column that best separates the black coat from the grey cape,
+     `rematte.py PICK=right`). Both men read as video, but a hand fragment floats in the handshake (frame 33) and the
+     bowler man going back in (frames 45-55) looks ghosted.
+   - Sidecars pass. Full smoke at 620 video and 9 kept: 80/80 render (`work/gaming-pc-canims/smoke-1202i.log`).
