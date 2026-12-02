@@ -509,3 +509,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - 11 of 12 in. Two of them (34HSWEAT, 25HPAPER) use r2c6 frames for the few turned frames at one end.
    - Left: 02HRUN.
    - Hero layer: 599 video, 30 kept. Sidecars pass.
+28. Kept cutscenes, retries (2026-12-02):
+   - In: 20WRUN, 14WREAD, 15WLOOK and 15HSHEET (recoloured).
+   - Still kept: the morgue set (the sheet turns into a coat), 48HSERCH (uniform colour), 24HCLOTH, 02HRUN and
+     02HGASO.
+   - Hero layer: 603 video, 26 kept. Sidecars pass.
