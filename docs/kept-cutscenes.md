@@ -30,8 +30,8 @@ the video figures.
      - `--object` takes r2c6 wood, dark and coloured pixels (32HTAKE's cabinet door, 34HROLL's bolster).
      - `--notcloth [--sign]` replaces video pixels that are not grey cloth or skin (15HOPEN1's drawer, 27HDESK's
        paper).
-   - Left: 15HOPEN2. The drawer moves across the canvas, and the blue-grey coat reads as navy, so the sign rule
-     speckles the coat.
+   - 15HOPEN2: **in** (2026-12-02, regen at seed 113 with a plain-drawer note). No text; the open drawer is a dark
+     navy recess.
    - Lever: keep the video figure but paste the r2c6 pixels back in the label area (a per-cAnim box), or blank
      the label in the drive frames before generating.
 3. **A held or nearby object breaks (11):**
