@@ -77,6 +77,9 @@ the video figures.
      composited over the r2c6 body.
    - 20WRUN: needs a bareheaded Watson costume in a dark suit.
 
+- 02HPHOT1: **in** (2026-12-02, seed 107, pale-photograph note). The photo is a pale card; in the last frames he
+  still holds it where 1996 has put it down.
+
 Batch of 2026-12-02 (seed 71; refs at seed 67):
 - In: 48HSERCH (regen at seed 73 with a uniform note: green uniform, red collar), 20WRUN (watson_indoor), 14WREAD, 15WLOOK (natural skin note), and 15HSHEET. 15HSHEET was recoloured to the
   r2c6 frame (`helpers/recolor.py`, Lab mean/std).
