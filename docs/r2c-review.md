@@ -527,3 +527,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Morgue: 15HHUBEX, 15HHUBLA and 15HXPRAR in (sheet note, seed 127); 15HXPRAB still kept. Hero layer: 612 video,
      17 kept. Sidecars pass.
    - 02HGASO in (glassware note, seed 131); 15HXPRAB still kept. Hero layer: 613 video, 16 kept. Sidecars pass.
+   - 15HXPRAB in (ref with the body, seed 137). Hero layer: 614 video, 15 kept. Sidecars pass.
