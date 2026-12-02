@@ -61,7 +61,10 @@ To do:
 - route them like the NPC cAnims (casting picture, then video or stills);
 - re-check rooms in the engine with `tools/playtest_story.py ... --env SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SCENE=N`.
 
-Until then, "the NPCs are restyled to match" is **not met**.
+On a closer look (contact sheets below), these room-object people in r2c7 are smooth 2x upscales of the 1996
+filmed actors: photographic, and the same actors as the walk sprites, but softer than the video cutscenes. Whether
+that counts as "restyled to match" is a style decision put to the user in **LMY-148** (Needs approval). Provisional
+default: keep them, and fix clear faults found in play (e.g. Dewar's blown-out coat).
 
 Groundwork for the room-object people (2026-12-02):
 - Candidates: 655 tall room objects (`work/r2c7/person-object-candidates.txt`).
