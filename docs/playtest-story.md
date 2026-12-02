@@ -687,6 +687,63 @@ Scripting lessons (new):
   script flags), `grepq.py REGEX` searches talk text, `talkfull.py` prints whole
   replies.
 
+## Fifteenth pass: Lawton, the spring, the telegram, the Yard and the morgue (pack r2c7)
+
+Pack `generated/playable-overrides-2x-sprites-r2c7` as it stood on 2026-12-02
+(after the lab 16, room 11 and lab 94 fixes), engine `scummvm-phase5-smooth`;
+the inventory step in the morgue ran on `scummvm-phase4-haze2-downup-invmenu`.
+Started from `p14_dewdone.000`; no save flag edited, no scene jump. Saves
+`work/playtest/story-saves/p15_*.000`, evidence `work/playtest/story-14/keep/`.
+Linear: LMY-138.
+
+**The Lawton gate, solved.** Look at Jenkins (flag 159), then his topic "You've
+been having a good run at the table?" (sets 2100; he leaves), then **Exit**:
+`ENTR22S` #2 plays, Jenkins announces "Mr. Holmes and Dr. Watson" and Holmes is
+in the billiard room (23). Lawton's topic 1 there sets 923. Pass 14's saves
+also lacked two telegram gates: 575 (Mrs Mason's first topic was never asked)
+and 1275 (the clock spring had not been picked up).
+
+| Location | Reached naturally | What was checked | Fault |
+|---|---|---|---|
+| Dewar's lab (16) | yes | leave by clicking the free top of the exit zone (500,20); window clouds now plain cloud and roofs in motion | none (F43/LMY-147 looks fixed by eye) |
+| Lord Lawton's drawing room (22) | yes | Jenkins as above; piano, settee, portraits, stair; Holmes, Watson, Jenkins new art | none |
+| Lawton's billiard room (23) | yes | portrait over the fireplace, case of books, phonograph, billiard table with balls and cue, lamp; Lawton topics 1-2 (923, 924). Doors: **Exit** at (460,140) | none |
+| Diogenes Club exterior (6) | yes | soot, blown-out windows, debris lower left, Forbes at the door: still wrecked. Forbes topic 3 ("another look inside") lets Holmes in | none |
+| Club hall (7) and lounge (8) | yes | archway **Enter** at the hall's right; the lounge keeps the lit state from pass 8. **Sift** `Wreckage3` (540,300 at scroll 503): `08layh`, the spring (527, 921). Round table and chandelier now present (F17/F20 look fixed). Holmes is not drawn after the dive until he walks, the same in 1996 | none new; F21 (lit Strangers' side, LMY-100) still visible |
+| Pratt's loft (24) | yes | Mrs Mason topic 1 (575); leave by **Exit** on the door (50,220) | none |
+| Dewar's lab (16) | yes | Dewar "cause of an explosion" (1285), then "analyze this spring" (1275, 1579), `Holmsprg`/`Dewasprg` hand-over | none |
+| Baker Street (1) and 221B (2) | yes | **Open** the door: `02HCOFF`, then Mrs Hudson with the telegram, `02HTELE1` (18, 116, 896, 2097). Banner legible. Leaving 221B plays `02HCON` | none |
+| Scotland Yard street (4) and Station House (5) | yes | constable "in or out" topic (1473) takes Holmes inside; Lestrade (seated at the centre desk, talk at (223,232)) "details of the corpse" (1326); sergeant, Gregson, Watson, a woman on the bench; Holmes hatless indoors as in 1996 | none |
+| St Bart's hall (13) | yes | matron "we are going to the Morgue", then **Enter** the MORGUE arch (220,250); signs legible | **F45** |
+| Morgue (15) | yes | two bodies, steel drawers, cabinet, McCabe; **Show** Telegram (inventory page 2) to McCabe, his topics 1-2 (1514, 1515, 1539, 1565) | **F44** |
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F44 | Morgue 15, all the time | The sheet hanging off the middle table is redrawn as a huge pale face and torso spilling below the table; 1996 has a plain white drape | high | `morgue15_corpse_pack_orig.jpg` | LMY-149 |
+| F45 | St Bart's hall 13, all the time | A black dithered speckle strip down the left pillar's edge beside the PATIENT WARD sign; 1996 is clean | medium | `bart13_pillar_speckle_pack_orig.jpg`, `bart13_hall_pack.png` | LMY-150 |
+
+Counts, new this pass: high 1, medium 1. Not re-checked by eye this pass:
+F41 (room 11 bust), F42 (lab 94 band).
+
+**Where it stopped:** the morgue after McCabe's first two topics
+(`p15_mcc2.000`). Next per `walkthrough.md`: McCabe "victim's effects", "one
+bullet", examine the victim and the cabinet (hat); then Cleopatra's Needle
+(flag 18 is set): Roach, the steps with the lantern, Needham. The play-through
+is **not complete**.
+
+Scripting lessons (new):
+
+- The Options menu opens centred on the right-click x; `mk.py`'s `save` now
+  clicks Save Game at the `SAVEPT` x. Pick a `SAVEPT` on bare floor, away
+  from exit zones (room 6's lower left is the city exit).
+- Exits covered by objects: click a free point (lab 16 (500,20); Club rooms
+  (5,460) and (5,400), then (60,450) in room 6; Yard (634,330)).
+- Item use: right-click the target, Inventory, page with the arrow (628,352),
+  right-click the item, click the menu entry (Show is about 8 px below the
+  item centre), then click the target.
+- People drawn as `active_bg_shape` only answer on their body pixels (Lestrade
+  (223,232), McCabe (545,280), Lawton (382,200)).
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
