@@ -616,3 +616,13 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      `rematte.py PICK=right`). Both men read as video, but a hand fragment floats in the handshake (frame 33) and the
      bowler man going back in (frames 45-55) looks ghosted.
    - Sidecars pass. Full smoke at 620 video and 9 kept: 80/80 render (`work/gaming-pc-canims/smoke-1202i.log`).
+36. 10CSHAKE in (2026-12-02): hero layer 621 video, 8 kept (all group A in `docs/kept-cutscenes.md`).
+   - `helpers/two_over.py c010_002 sprites_head sprites scene_10` with `HAND=28-43 CLOSED=0:18,47:68 EARLY=19:21`.
+     The bowler man comes from the bowler-identity video (`sprites_head/`). Holmes comes from a video of him alone over
+     frames 22-68 (alias `c010_203`, seed 211). The door comes from r2c6 while it moves, and from the redrawn room
+     while it is shut.
+   - Holmes is taken where his sprite differs from the pack room (the sprite is opaque over its plate). In 28-43,
+     pixels beyond his leading hand are dropped (the video drew the other man's sleeve there). Grey and pale
+     studio pixels round the bowler man are dropped, except his shirt inside his own silhouette.
+   - Left as is: frames 19-21 show the r2c6 Holmes as a sliver in the door gap; the door shuts two frames early (47).
+   - Sidecars pass. Full smoke at 621 video and 8 kept: 80/80 render (`work/gaming-pc-canims/smoke-1202j.log`).

@@ -107,17 +107,12 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
 
 Status: see `docs/r2c-review.md` items 26-28 for what is done. The play-through (`docs/playtest-story.md`) should note any of these it sees.
 
-## Status 2026-12-02 (after the last levers, `docs/r2c-review.md` item 35)
-- Hero layer: 620 video and 9 kept (r2c6). NPC layer: 40 video and 1 kept (42VOPEN, group A).
+## Status 2026-12-02 (group B done, `docs/r2c-review.md` items 35-36)
+- Hero layer: 621 video and 8 kept (r2c6). NPC layer: 40 video and 1 kept (42VOPEN, group A).
+- Every kept cutscene is group A (no person to restyle, or he barely shows): 57WINDC, 82WPIPEC, 14WDOORC, 41HSLOT1,
+  41HSLOT2, 74WSCARF, 45HLSPIK and 45HREAD. 41HSLOT1/2, 74WSCARF and the 45H pair still want an in-engine look.
 - In since the previous status: 02HRUN and 02HCOFF (split clips; 02HRUN's tail has the back-view ref pinned as its
-  first frames), 11HBUSTM (video Holmes over the r2c6 frame) and 14WDOORO (new matte from a background difference).
-- 8 kept are group A (no person to restyle, or barely visible): 57WINDC, 82WPIPEC, 14WDOORC, 41HSLOT1, 41HSLOT2,
-  74WSCARF, 45HLSPIK and 45HREAD. 41HSLOT1/2, 74WSCARF and the 45H pair still want an in-engine look.
-- 1 kept a viewer would notice: 10CSHAKE (the Dorchester Arms handshake, 69 frames).
-  - The two-person composite (`work/gaming-pc-canims/helpers/two_over.py`, output in `sprites_patched/`) is close.
-    Left: a grey hand fragment from the Holmes video in the handshake (about frames 31-35), and the bowler man walking
-    back in behind the door (frames 45-55) looks ghosted.
-  - Next: drop Holmes-video pixels left of his own hand (per-row leftmost run), and for frames 45-55 use the bowler
-    video only where it is dark coat (the door leaf from r2c6 on top).
-  - Until then it stays r2c6. LMY-148's provisional default ("keep" room-object people as 2x 1996) also makes this
-    one match the hero sprites around it.
+  first frames), 11HBUSTM (video Holmes over the r2c6 frame), 14WDOORO (new matte from a background difference) and
+  10CSHAKE (two-person composite, `helpers/two_over.py`).
+- LMY-148 is answered "restyle", so none of the five relies on the "keep" fallback any more.
+- Sidecars pass; full smoke at 621 video and 8 kept: 80/80 (`work/gaming-pc-canims/smoke-1202j.log`).
