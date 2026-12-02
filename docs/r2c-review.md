@@ -595,3 +595,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
        is gone in the engine; those panes are a slightly flatter grey.
      - With r2c7, Dewar (a room object) is a smooth 2x of the 1996 actor, but his coat is a flat blown-out white
        next to the redrawn room. People drawn as room objects are not restyled (`docs/npc-inventory.md`, gap).
+   - Full smoke after the close-up masks and lab 16 fixes (2026-12-02): 80/80 render (`work/r2c7/smoke-1202h/`).
