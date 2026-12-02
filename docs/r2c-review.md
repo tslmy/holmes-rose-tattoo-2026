@@ -474,3 +474,13 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      03MODEL1 and 03DRESS still face the camera, so they stay on r2c6 with a reason.
    - Every hero cAnim is now tracked: 623 (587 in `plan.json` plus these 36). 577 are video and 48 kept with
      reasons (manifest `kept_r2c6`). Sidecars pass.
+24. NPC cAnims, the 41 in `docs/npc-inventory.md` (2026-12-01, layer `npc_canims`):
+   - Casting: one modern picture per character, made from a 1996 frame (12 characters, `npc_cast.py`). The capman's
+     moustache and the lace woman's modern hair were redone at seed 47.
+   - Refs: back views and seated or lying poses drifted to standing front views; redone with pose notes (seed 43).
+   - Half A (seed 7): 17 in. Half B (19, redone refs): 17 in. 50MDUST faced the camera, and 52SPASS turned round in a
+     scarf and failed the crawl gate (3.49).
+   - Retries: the cupboard doors in 39DOCAB and 39DCCAB, the kneeling man in 56QKNIGT (a white bust), and 50MDUST
+     are in. 42VCLOSE (door panes go white, then a pink blob) and 52SPASS (white patches) keep the 1996 sprite, as
+     does 42VOPEN (the man only shows through the panes).
+   - Total: 38 video, 3 kept. Sidecars pass. The 4 cAnims with Holmes and an NPC are in progress.

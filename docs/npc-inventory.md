@@ -31,6 +31,15 @@ Each character needs one casting reference, kept for every scene. Where a photor
 - The others (woman in grey 50M*, veiled woman 56Q*, woman in lace 56PRISEC, 05SUBC, 42V*, 46NSHOW, 55MWAKE, 56BIN2C,
   58*/59*) need a new casting picture made from the 1996 frame.
 
+### Status (2026-12-01): done
+In the r2c7 manifest layer `npc_canims` (sprites in `work/gaming-pc-canims/sprites`): 38 of the 41 are video, made
+from 12 casting pictures (`work/gaming-pc-canims/npc_cast.py`, `refs/cast_*.png`; the sheet comparing them with 1996
+is `work/gaming-pc-canims/npc_casting_sheet.png`). Three keep the 1996 sprite (`kept_r2c6`):
+- 42VOPEN: the man is seen only through the door's glass panes.
+- 42VCLOSE: in two tries the panes turn white or show a pink blob as the door closes.
+- 52SPASS: in two tries the sailor turns to face the camera, or white patches flicker beside his arm.
+See `docs/r2c-review.md` item 24.
+
 ## Objects and hands: 98 (3902 frames), not NPCs
 - The chemistry close-ups in scenes 92-98 (81).
 - Card-dealing hands (71/81, 15).
