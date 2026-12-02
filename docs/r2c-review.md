@@ -574,3 +574,7 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      carrying its own copy of the shelf and bottles, lit lighter than the room background. Once the parchment is
      gone, its edges read as a pale band behind the beaker (`work/playtest/story-10/keep/lab94_band_pack_vs_orig.png`).
    - Fix to do: a matte for canim_004 (parchment, steam and beaker only), or grade its background to the room.
+   - Fix applied (2026-12-02): `work/gaming-pc-canims/helpers/bgmask.py` makes canims 0, 1, 3, 4 and 5 of scene 94
+     transparent wherever the 1996 frame equals the 1996 room background at the cAnim's position (tolerance 40, 1 px
+     grow, soft edge). The redrawn room now shows behind the beakers and the parchment. Backup in
+     `work/r2c7-lab94-backup/`. Sidecars pass; scene 94 smoke renders. Not yet checked by eye in the engine.
