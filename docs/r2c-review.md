@@ -533,3 +533,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Full smoke at 615 video, 14 kept (2026-12-02, `work/r2c7/smoke-1202e/`): 79/80 render. Scene 8 hit
      `SDL_BlitSurface ... 'src' is invalid` in all 5 attempts, then rendered on a re-run alone (`smoke-1202e8`). Its
      sprites are unchanged since smoke-1202b/c/d, which passed, so this reads as a flake: 80/80.
+   - 02HCON in (coat-change note, seed 151); 02HCOFF still kept. Hero layer: 616 video, 13 kept. Sidecars pass.

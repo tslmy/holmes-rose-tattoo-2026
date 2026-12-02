@@ -75,7 +75,10 @@ the video figures.
      his coat is right, but Holmes vanishes in the doorway mid-clip and grey patches appear. Next lever: composite
      Holmes's own video (holmes_cape) over the door area.
 5. **Structure (9):**
-   - 02HCOFF and 02HCON: coat change mid-clip. Fix: two costumes, split at the change frame.
+   - 02HCON: **in** (2026-12-02, seed 151). One costume (holmes_gown) with a prompt note describing the change; he
+     hangs up the gown and leaves in the grey cape coat as 1996 does.
+   - 02HCOFF: still kept. The same approach starts him in the tan gown with a greenish cape, where 1996 opens in
+     the grey cape coat. Next: holmes_cape costume for the first frames, or a split clip.
    - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR, 15HSHEET, 48HSERCH: a body lies in the cAnim. Fix: video figure
      composited over the r2c6 body.
    - 20WRUN: needs a bareheaded Watson costume in a dark suit.
