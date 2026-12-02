@@ -30,6 +30,11 @@ the video figures.
    - Lever: keep the video figure but paste the r2c6 pixels back in the label area (a per-cAnim box), or blank
      the label in the drive frames before generating.
 3. **A held or nearby object breaks (11):**
+   - **Done 2026-12-02 for 2:** 02HREAD (the newspaper; sign rule, then box pastes over the dark-book frames
+     14-38) and 11HBUSTP (object, then sign rule over the bust).
+   - Tried: 11HBUSTM. The wall and bust come back, but a white blob at the bust base and a grey blob beside it
+     remain in the late frames.
+   - Note for room 2: the brown coat reads as skin, so the sign rule keeps it.
    - 02HREAD: the newspaper;
    - 02HGASO: the gas fitting;
    - 02HPHOT1: the photo;

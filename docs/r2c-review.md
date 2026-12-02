@@ -500,3 +500,5 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - In: 32HTAKE, 15HOPEN1, 34HROLL and 27HDESK.
    - Left: 15HOPEN2.
    - Hero layer: 584 video, 45 kept. Sidecars pass.
+   - Same lever on broken objects: 02HREAD and 11HBUSTP are in; 11HBUSTM is not clean yet. Hero layer: 586 video,
+     43 kept. Sidecars pass.
