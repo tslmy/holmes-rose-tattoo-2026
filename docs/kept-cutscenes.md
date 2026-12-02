@@ -77,7 +77,8 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
 - Still kept:
   - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR: the video draws the sheet over the body as a grey overcoat with pocket
     and buttons, and Holmes comes out as pale as the sheet.
-  - 24HCLOTH: the cloth turns into a striped sheet with a small box.
+  - 24HCLOTH: the cloth turns into a striped sheet with a small box. A third try (seed 79, plain-cloth note)
+    covers half of Holmes with a grey shape where 1996 shows the clothes rack.
   - 02HRUN: third try, still faces the camera in the second half.
   - 02HGASO: a patch was tried; a dark bottle stays at his mouth.
 
