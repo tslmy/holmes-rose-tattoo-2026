@@ -569,3 +569,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      - 037/025: the dark edge of a board.
    - The rest of ranks 13-30 are redraw style changes or the LMY-139 room-3 work.
    - Full smoke after the object restores, cloud and bust fixes (2026-12-02): 80/80 render (`work/r2c7/smoke-1202g/`).
+32. Lab close-up 94 band (play-test F42, LMY-146), diagnosis only (2026-12-02):
+   - Cause: the parchment cAnim (`sprites/scene_094/canim_004`, the same in r2c6 and r2c7) is an opaque rectangle
+     carrying its own copy of the shelf and bottles, lit lighter than the room background. Once the parchment is
+     gone, its edges read as a pale band behind the beaker (`work/playtest/story-10/keep/lab94_band_pack_vs_orig.png`).
+   - Fix to do: a matte for canim_004 (parchment, steam and beaker only), or grade its background to the room.
