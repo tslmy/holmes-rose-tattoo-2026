@@ -590,7 +590,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    pack (`work/playtest/story-setup/pack`, 2026-11-23); the first check used it by mistake (frame `work/r2c7/lab16-after-cloudfix.png`).
    - The brick and pipe chunks are gone. The cloud sprites are now soft and 45% opaque.
    - Still wrong:
-     - The top pane rows are speckled. A denoise of 16WINDX (`room_024`) did not change it, so the engine draws
-       those panes another way; open.
+     - The top pane rows were speckled. Cause: 16WINDX (`room_024`) has three frames and only frame 0 had been
+       denoised. All three are now median- and bilateral-filtered (backup `work/lab16-clouds-backup/`). The speckle
+       is gone in the engine; those panes are a slightly flatter grey.
      - With r2c7, Dewar (a room object) is a smooth 2x of the 1996 actor, but his coat is a flat blown-out white
        next to the redrawn room. People drawn as room objects are not restyled (`docs/npc-inventory.md`, gap).
