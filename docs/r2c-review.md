@@ -494,3 +494,9 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Hero layer total: 629 tracked, 580 video and 49 kept with reasons. Sidecars pass.
    - Full smoke on the final r2c7 (2026-12-02, 580 video hero cAnims and 38 NPC cAnims): 80/80 scenes render
      (`work/r2c7/smoke-1202/`).
+26. Kept cutscenes, invented labels (2026-12-02, `docs/kept-cutscenes.md` B2):
+   - Lever: paste r2c6 pixels back over the label in the video sprites (`helpers/patch.py`; the video sprite is
+     padded 16 px).
+   - In: 32HTAKE, 15HOPEN1, 34HROLL and 27HDESK.
+   - Left: 15HOPEN2.
+   - Hero layer: 584 video, 45 kept. Sidecars pass.

@@ -19,6 +19,14 @@ the video figures.
    - Levers not yet tried: a back-view identity picture (a back-view casting still per costume), a lower
      denoise or a stronger pose control, or splitting the clip at the turn.
 2. **Invented text label (5):** 15HOPEN1, 15HOPEN2, 27HDESK, 32HTAKE, 34HROLL.
+   - **Done 2026-12-02 for 4:** 15HOPEN1, 27HDESK, 32HTAKE and 34HROLL are video with the r2c6 pixels pasted
+     back over the label (`work/gaming-pc-canims/helpers/patch.py`, output in `sprites_patched/`, accepted with
+     `accept.py --src=sprites_patched`).
+     - `--object` takes r2c6 wood, dark and coloured pixels (32HTAKE's cabinet door, 34HROLL's bolster).
+     - `--notcloth [--sign]` replaces video pixels that are not grey cloth or skin (15HOPEN1's drawer, 27HDESK's
+       paper).
+   - Left: 15HOPEN2. The drawer moves across the canvas, and the blue-grey coat reads as navy, so the sign rule
+     speckles the coat.
    - Lever: keep the video figure but paste the r2c6 pixels back in the label area (a per-cAnim box), or blank
      the label in the drive frames before generating.
 3. **A held or nearby object breaks (11):**
