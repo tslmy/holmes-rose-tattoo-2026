@@ -90,7 +90,8 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
   - Morgue set, regen at seed 127 with a sheet note: 15HHUBEX, 15HHUBLA and 15HXPRAR are **in**. The sheet is a sheet
     and the body lies as in 1996; the gap at the foot of the sheet is in the 1996 matte too.
   - 15HXPRAB: still kept. The corpse comes out upside down in two tries, the second with a pose note (seed 131), so
-    the drive frames or matte likely need fixing.
+    the drive frames or matte likely need fixing. The ref has no body (figure-only), so the video invents one from
+    the sheet's outline; pasting the r2c6 body back leaves hard seams.
   - 24HCLOTH: the cloth turns into a striped sheet with a small box. A third try (seed 79, plain-cloth note)
     covers half of Holmes with a grey shape where 1996 shows the clothes rack.
   - 02HRUN: still faces the camera in the second half after four tries (the last at seed 83, back-view identity).
