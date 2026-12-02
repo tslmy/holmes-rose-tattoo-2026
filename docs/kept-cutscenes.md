@@ -78,7 +78,9 @@ the video figures.
    - 02HCON: **in** (2026-12-02, seed 151). One costume (holmes_gown) with a prompt note describing the change; he
      hangs up the gown and leaves in the grey cape coat as 1996 does.
    - 02HCOFF: still kept. The same approach starts him in the tan gown with a greenish cape, where 1996 opens in
-     the grey cape coat. Next: holmes_cape costume for the first frames, or a split clip.
+     the grey cape coat. With holmes_cape (seed 157) the start is right and the gown is on by frame 68, but from frame 98
+     he wears a grey double-breasted overcoat again; recolouring does not fix it, and splicing in the gown run
+     changes his jacket and colour cast. Next: generate frames 90-123 as their own clip with holmes_gown.
    - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR, 15HSHEET, 48HSERCH: a body lies in the cAnim. Fix: video figure
      composited over the r2c6 body.
    - 20WRUN: needs a bareheaded Watson costume in a dark suit.
