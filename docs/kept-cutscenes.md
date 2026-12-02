@@ -1,0 +1,49 @@
+# Kept cutscenes: would a viewer notice? (2026-12-02)
+
+The goal allows a hero cutscene to keep its r2c6 sprite (the 2x 1996 render) only when a viewer would not notice.
+Sources: r2c7 manifest `layers.hero_canims.kept_r2c6` (49) and `layers.npc_canims.kept_r2c6` (3), and the reasons
+in `docs/r2c-review.md`. "Noticed" means a person is on screen long enough to see the older, softer render next to
+the video figures.
+
+## A. A viewer would not notice (no person to restyle, or the person barely shows): 9
+- 57WINDC: fire and explosion, no figure.
+- 82WPIPEC: pipe close-up, no figure matte.
+- 14WDOORC: the door moves, and Watson is hidden behind it.
+- 42VOPEN (NPC): the man is seen only through the door's glass panes.
+- 41HSLOT1, 41HSLOT2, 74WSCARF: the figure is mostly hidden. Check this in the engine.
+- 45HLSPIK, 45HREAD: head only, small. Check this in the engine.
+
+## B. A viewer would notice: retry needed, grouped by fault
+1. **Turns to face the camera where 1996 shows his back (12):** 02HRUN, 02WMATCH, 03MODEL1, 03DRESS, 08HCLCK3,
+   11HCHAIR, 15HCABIN, 15HHAT, 25HPAPER, 31HSTILT, 34HSWEAT, 74HSCARF.
+   - Levers not yet tried: a back-view identity picture (a back-view casting still per costume), a lower
+     denoise or a stronger pose control, or splitting the clip at the turn.
+2. **Invented text label (5):** 15HOPEN1, 15HOPEN2, 27HDESK, 32HTAKE, 34HROLL.
+   - Lever: keep the video figure but paste the r2c6 pixels back in the label area (a per-cAnim box), or blank
+     the label in the drive frames before generating.
+3. **A held or nearby object breaks (11):**
+   - 02HREAD: the newspaper;
+   - 02HGASO: the gas fitting;
+   - 02HPHOT1: the photo;
+   - 11HBUSTM, 11HBUSTP: the silver bust;
+   - 11HBOOKT: the bookcase;
+   - 14WDOORO: the door, white text;
+   - 25WBEADS: the bead curtain;
+   - 01WIN, 01WOUT: door patches;
+   - 42VCLOSE (NPC): the door panes.
+   - Lever: composite. Take the figure from the video and the object pixels from r2c6, using the object region of
+     the matte (`work/mattes`).
+4. **The figure itself goes wrong (6):**
+   - 15WLOOK: pale face;
+   - 20HPUP: wrong hat and coat;
+   - 14WREAD: crawl gate;
+   - 24HCLOTH: the figure is lost;
+   - 52SPASS (NPC): white patches;
+   - 10CSHAKE: coats swap. Being retried 2026-12-02 with the bowler man as the identity picture.
+5. **Structure (9):**
+   - 02HCOFF and 02HCON: coat change mid-clip. Fix: two costumes, split at the change frame.
+   - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR, 15HSHEET, 48HSERCH: a body lies in the cAnim. Fix: video figure
+     composited over the r2c6 body.
+   - 20WRUN: needs a bareheaded Watson costume in a dark suit.
+
+Status: nothing in B is done yet. The play-through (`docs/playtest-story.md`) should note any of these it sees.
