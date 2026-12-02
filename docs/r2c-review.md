@@ -518,3 +518,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      (`work/r2c7/smoke-1202b/`).
    - 48HSERCH in after a regen with a uniform note. Hero layer: 604 video, 25 kept. Sidecars pass.
    - Full smoke at 604 video, 25 kept (2026-12-02): 80/80 scenes render (`work/r2c7/smoke-1202c/`).
+   - 20HPUP in (back-view identity, seed 97). Hero layer: 605 video, 24 kept. Sidecars pass.

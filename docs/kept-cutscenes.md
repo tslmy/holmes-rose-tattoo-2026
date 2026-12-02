@@ -59,8 +59,8 @@ the video figures.
      the matte (`work/mattes`).
 4. **The figure itself goes wrong (6):**
    - 15WLOOK: pale face;
-   - 20HPUP: wrong hat and coat. On a third try (seed 89, costume note) the coat and deerstalker are right, but he
-     faces the camera for frames 0-10 where 1996 shows his back. Next: the back-view identity (holmes_cape_back);
+   - 20HPUP: **in** (2026-12-02, fourth try, holmes_cape_back, seed 97). Costume right; he turns to the camera in
+     frames 3-10 as 1996 does.
    - 14WREAD: crawl gate;
    - 24HCLOTH: the figure is lost;
    - 10CSHAKE: coats swap in three tries. On the fourth (2026-12-02), with the bowler man as the identity picture,
