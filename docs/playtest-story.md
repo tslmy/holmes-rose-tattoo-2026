@@ -573,6 +573,70 @@ well in play (one Holmes, right place and size, no flicker seen), but 49
 of the 435 have a fault (object handled, hat, face or figure), and several
 of the lost objects are clues. Restore those from r2c6 before the next snapshot.
 
+## Thirteenth pass: foolscap, parchment, directory, Lawton's door, Silverbridge (pack r2c7)
+
+Pack `generated/playable-overrides-2x-sprites-r2c7` as it stood on 2026-12-01
+(hero cutscenes in, NPC cutscenes still being added by another session), engine
+`scummvm-phase5-smooth`, interpolation off, `--text`; the lab close-up needs the
+drag commands, so scene 94 ran on `scummvm-phase4-haze2-downup-invmenu`. Started
+from `p11_desk.000`. No save flag was edited, no scene jump. Evidence in
+`work/playtest/story-10/keep/`, saves `work/playtest/story-saves/p12_*.000`,
+helper `work/playtest/story-10/s.sh` (= story-8's, on r2c7, `ENGINE=` override),
+puzzle order from the 1996 walkthrough in `work/playtest/story-10/walkthrough.md`
+(neither committed). Linear: LMY-138.
+
+**Played, all through the game's own gates:**
+
+| Location | Reached naturally | What was checked | Fault |
+|---|---|---|---|
+| Mycroft's bedroom (12) | yes | **Move** candlestick, **Examine** then **Pick up** the foolscap, **Thumb** dictionary, pen **Test** and **Taste** (its hotspot only answers at (195,236); the window hotspot covers the rest), **Fill** the glass; foolscap **Solve** is a typed cipher (APPLY / WATER / HEAT, flag 299), then **Dunk** it in the glass, **Light** the candlestick, **Heat** the damp paper (video cAnim `12HWARM`, flag 119). The paper reads white in his hand, the flame shows; Watson in the chair is the new art | none (F29/LMY-127 and the room 12 part of F32 are fixed) |
+| Mycroft's flat (11) | yes | Bible **Peruse Beg.** then **Pickup** the parchment (`11HBIBLC`, flag 1225); bookcase, chandelier, portraits in place; Watson new art | **F41**: the mantel bust is not drawn |
+| Dorchester Arms (10) | yes | door, doorman, cab and plant; sign legible; exit is the bottom-right corner below the cab (632,476) | none |
+| Map (100) | yes | Baker Street, Mycroft's flat, the Club, St Bart's, then Lawton, Silverbridge and more after the directory; tooltips readable | LMY-82 (modern boats) seen again |
+| 221B (2) | yes | entry cAnim `02HCOFF` (Holmes's tan house coat matches the 1996 frame); lab table **Analyse** parchment | none |
+| Lab close-up (94) | yes | drag iodine (246,317) and distilled water (484,350) to the beaker (359,278), matches (244,380) to the burner (352,400), parchment (166,428) to the beaker: "Rice water ... gradually appearing" (flag 867). Labels as in 1996 | **F42**: pale rectangular band behind the steaming beaker |
+| 221B desk | yes | Kelly's directory **Peruse** (its hotspot answers only at (247,209)): flags 22, 24, 31 put Lawton, Pratt and Silverbridge on the map | none |
+| Lord Lawton's drawing room (22) | yes | **Give** card to Jenkins ("always available at 221B"), Jenkins topic 1 ("I am Sherlock Holmes"); he goes for Lawton, the doors are locked ("Jenkins has the key"), on **Exit** he returns: "Lord Lawton regrets that he is not at home". Lawton himself appears only with flag 2020 (set by `PERU44D`, a later room), as the walkthrough says. Red jeweller's box on the piano, portraits, stair; Holmes correctly behind the piano lid | none |
+| Silverbridge drawing room (31) | yes | woman's portrait, toy train and track, hoop, blanket on the floor, peppermint bowl, butler (Hepp31a), Watson; **Look** blanket and portrait, **Pick up** lozenges (flags 122, 1417), butler topic 1 (flags 998, 1398, 2086). The blanket offers only Look so far | none |
+
+All figures in these rooms (Holmes, Watson, Jenkins, the butler, the doorman)
+were the new art in the frames looked at; no 1996 figure next to new art was
+seen. Dialogue and description boxes were legible throughout.
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-10/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F41 | Room 11, in normal play | The mantel bust (`Bust1`, a pick-up and move object) is missing with the pack; the 1996 frame of the same save has it. Not the c011_000 video case (F36) | high | `flat11_bust_pack_vs_orig.png`, `flat11_parchment_canim.png` | LMY-145 |
+| F42 | Lab close-up 94, parchment analysis | A pale yellow-green box with hard edges stands behind the steaming beaker, and a lighter patch behind the parchment; 1996 has neither | medium | `lab94_band_pack_vs_orig.png`, `lab94_parchment_pack.png`, `lab94_parchment_orig.png` | LMY-146 |
+
+Counts, new this pass: high 1, medium 1.
+
+**Not reached (still open for the play-through):** Pratt's loft and everything
+after it in `work/playtest/story-10/walkthrough.md`: St Bart's for Dewar, Dewar's
+lab, the telegram and corpse chain (Yard station, morgue, Cleopatra's Needle,
+Needham), Rumsey's, Cambridge, Neville's Baths, the Billiard Academy, Lady
+Lockridge, the Telegraph and Hemming, Fanshawe and St James Park, Silverbridge's
+study, Sherman's, Castle Street, Kensington Palace, Burlington, Croydon, Lloyd-Jones,
+Spitalfields, the Ministry, Farthington's, Hargrove, the import/export office,
+the Weary Punt and the ending. The play-through is therefore **not complete**;
+the list of open faults above covers only the part played.
+
+Scripting lessons (new):
+
+- `mk.py` steps take `X,Y` with a comma; a space makes it fail and the previous
+  script runs again silently.
+- `s.sh` deletes its run folder first; use a new `RUN=` name for anything to keep.
+- In-room text boxes need clicks, but clicks during an exit walk can turn
+  Holmes back: after **Exit**, wait for the line, advance, then **Exit** again.
+- Map icons are hovered in screen coordinates (0-639); the map scrolls with the
+  mouse at an edge (Silverbridge at (160,34) after a right scroll).
+- Tiny hotspots (pen, directory) answer only on some pixels; probe with
+  `rclick X Y` + `verb Zzz`.
+
+Hand-over for the next pass: load `p12_silv3.000` (Silverbridge, after the
+butler). Next: Watson "a child" if offered, then the map to Pratt's loft (flag
+24; icon not located yet, scroll the map down/left), Mrs Mason, hat pin, the
+bedroom clues; then follow `walkthrough.md`.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
