@@ -72,12 +72,11 @@ the video figures.
    - 20WRUN: needs a bareheaded Watson costume in a dark suit.
 
 Batch of 2026-12-02 (seed 71; refs at seed 67):
-- In: 20WRUN (watson_indoor), 14WREAD, 15WLOOK (natural skin note), and 15HSHEET. 15HSHEET was recoloured to the
+- In: 48HSERCH (regen at seed 73 with a uniform note: green uniform, red collar), 20WRUN (watson_indoor), 14WREAD, 15WLOOK (natural skin note), and 15HSHEET. 15HSHEET was recoloured to the
   r2c6 frame (`helpers/recolor.py`, Lab mean/std).
 - Still kept:
   - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR: the video draws the sheet over the body as a grey overcoat with pocket
     and buttons, and Holmes comes out as pale as the sheet.
-  - 48HSERCH: the soldier's uniform turns khaki, while 48PDIE shows him in grey-green.
   - 24HCLOTH: the cloth turns into a striped sheet with a small box.
   - 02HRUN: third try, still faces the camera in the second half.
   - 02HGASO: a patch was tried; a dark bottle stays at his mouth.
