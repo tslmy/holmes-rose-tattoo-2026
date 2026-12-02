@@ -562,3 +562,9 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      - 074/007: a rug piece.
    - 003/021 (room 3: the fireplace reduced to the fire) may be the LMY-139 fire work; it was left as is.
    - The rest of the list (from rank 13) is not yet checked.
+   - Ranks 13-30, by eye: three more objects emptied by the matte layer were restored from r2c6. Scenes 15, 37 and
+     42 render.
+     - 015/021: the body under the sheet on the morgue slab (story-critical).
+     - 042/005: a dark post.
+     - 037/025: the dark edge of a board.
+   - The rest of ranks 13-30 are redraw style changes or the LMY-139 room-3 work.
