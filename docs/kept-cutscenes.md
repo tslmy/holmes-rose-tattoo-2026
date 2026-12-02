@@ -93,7 +93,7 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
     back, head at the left, under the sheet.
   - 24HCLOTH: **in** (2026-12-02). Regen at seed 139 with the cloth in its ref, then the r2c6 clothes rack is
     pasted left of Holmes in frames 22-30; frame 31 repeats frame 30 (its video frame was broken).
-  - 02HRUN: still faces the camera in the second half after four tries (the last at seed 83, back-view identity).
+  - 02HRUN: still faces the camera from frame 12 on after five tries (seeds 83 and 149 with the back-view identity).
     Next lever: split the clip at the turn and generate the second half from a back-view ref alone.
   - 02HGASO: **in** (2026-12-02, seed 131, clear-glassware note).
 
