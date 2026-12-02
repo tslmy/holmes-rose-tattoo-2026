@@ -437,7 +437,7 @@ r2c6: `docs/playtest-story.md`, twelfth pass. **Applied 2026-11-30:** all 49 are
 
 ## Hand-over: hero cutscenes (2026-11-29, coordinator)
 
-State (2026-12-01): `generated/playable-overrides-2x-sprites-r2c7` holds 603 video hero cAnims of 629 tracked (587 in plan.json, 36 Holmes-only and 4 with Holmes and an NPC, `docs/npc-inventory.md`), the other 26 kept with reasons (`docs/kept-cutscenes.md`); NPC layer `npc_canims` 40 video of 41, 1 kept (`docs/npc-inventory.md`); full smoke 80/80 (smoke-1202b, 2026-12-02); manifest
+State (2026-12-01): `generated/playable-overrides-2x-sprites-r2c7` holds 604 video hero cAnims of 629 tracked (587 in plan.json, 36 Holmes-only and 4 with Holmes and an NPC, `docs/npc-inventory.md`), the other 25 kept with reasons (`docs/kept-cutscenes.md`); NPC layer `npc_canims` 40 video of 41, 1 kept (`docs/npc-inventory.md`); full smoke 80/80 (smoke-1202c, 2026-12-02); manifest
 `layers.hero_canims` lists them (`canims`) and the ones left on r2c6 with the reason (`kept_r2c6`, 40 with reasons; earlier 76, incl. 49
 pass-12 faults being regenerated). Earlier: 435 in, 63 kept. Full smoke
 80/80, sidecars pass. Review log: `docs/r2c-review.md` (r2c7 section, items 4-16).
