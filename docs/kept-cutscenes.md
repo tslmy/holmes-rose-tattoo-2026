@@ -89,11 +89,12 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
 - Still kept:
   - Morgue set, regen at seed 127 with a sheet note: 15HHUBEX, 15HHUBLA and 15HXPRAR are **in**. The sheet is a sheet
     and the body lies as in 1996; the gap at the foot of the sheet is in the 1996 matte too.
-  - 15HXPRAB: still kept (the corpse comes out upside down in a khaki suit).
+  - 15HXPRAB: still kept. The corpse comes out upside down in two tries, the second with a pose note (seed 131), so
+    the drive frames or matte likely need fixing.
   - 24HCLOTH: the cloth turns into a striped sheet with a small box. A third try (seed 79, plain-cloth note)
     covers half of Holmes with a grey shape where 1996 shows the clothes rack.
   - 02HRUN: still faces the camera in the second half after four tries (the last at seed 83, back-view identity).
     Next lever: split the clip at the turn and generate the second half from a back-view ref alone.
-  - 02HGASO: a patch was tried; a dark bottle stays at his mouth.
+  - 02HGASO: **in** (2026-12-02, seed 131, clear-glassware note).
 
 Status: see `docs/r2c-review.md` items 26-28 for what is done. The play-through (`docs/playtest-story.md`) should note any of these it sees.
