@@ -52,8 +52,8 @@ NPC scope.
 ## Gap found 2026-12-02: people drawn as room objects
 The 180 cAnims above are not the only NPC art. Some characters stand, sit or talk as **room objects**. In the
 engine check of lab 16 (`work/r2c7/lab16-after-cloudfix.png`), Dewar at the microscope (16DSCOPE, `room_017`) and
-the sitting, spring and biscuit poses (16DSIT, 16DSPRNG, 16DBISCT) still look like low-res 1996 sprites next to the
-redrawn room. The same is likely in other rooms (talk objects such as `16TALK`).
+the sitting, spring and biscuit poses (16DSIT, 16DSPRNG, 16DBISCT) are smooth 2x upscales of the 1996 actor (the
+coat a flat blown-out white), not restyled to the video look. The same is likely in other rooms (talk objects such as `16TALK`).
 
 To do:
 - list the room objects that show a person (by eye from `work/extract/room-sprites`, names with a character
