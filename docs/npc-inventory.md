@@ -70,3 +70,34 @@ Groundwork for the room-object people (2026-12-02):
 - Candidates: 655 tall room objects (`work/r2c7/person-object-candidates.txt`).
 - Contact sheets: 11 sheets, each object shown as 1996 at 2x beside r2c7 (`work/r2c7/person-sheets/sheet_*.jpg`).
 - Next: mark which are people and which character (hero or NPC), then route them as above.
+
+### LMY-148 answered: restyle (2026-12-02)
+The user compared Keep and Restyle (sheet `work/r2c7/lmy148/lmy148-options.jpg`: Mrs Hudson, a constable and
+Watson, with 1996, r2c7 and a video cutscene) and chose **restyle**. The walk sprites stay as they are.
+
+Classification (by eye from numbered sheets `work/r2c7/roomppl/idx_*.jpg`; list `work/r2c7/roomppl/people.json`):
+- 366 of the 655 candidates show a person: 18,456 frames, 22 of them single stills.
+- 15 also contain scenery, such as a doorway or bookcase around the person. They need a separate route, still open.
+- Plan: `work/gaming-pc-canims/room_plan.json` (object -> costume).
+  - 79 are heroes on their video costumes: watson_street 46, holmes_cape 21, watson_indoor 9, holmes_gown 7, and
+    the back views.
+  - 34 are NPCs that already have a cAnim cast: boy, clerk, capman, sitter46, greywoman, baldman, lacewoman, widow,
+    waiter, bowler, bowler10.
+  - The rest come under 94 new casts, one per character group (scene plus name letter, merged where it is the same
+    person, such as Forbes in scenes 6-8 or Mrs Hudson in scenes 2 and 67): `room_groups.json`.
+
+Route: `work/gaming-pc-canims/roomobj.py` (prepare, cast, refs, gen, post) reuses the cutscene refs and video
+steps.
+- The canvas is the union of the object's frames at their extract offsets.
+- Output frames use own alpha with 8 native px of margin, plus `frames.json`.
+- The figure is clipped to the 1996 outline grown by 4 px, so no drawn chairs or invented props.
+- Accept with `helpers/accept_room.py`, which writes manifest layer `room_people` and backs up the old frames to
+  `work/r2c7-room-people-backup/`.
+
+Pilot (seed 7):
+- 02HUDSON, 02WCOFF and 04CPASS all pass the gates (flicker 0.88-1.12, crawl 1.2-2.2, IoU about 0.9).
+- Fixes found:
+  - Watson's ref needed a seated and hair note.
+  - The video drew a chair under seated Watson; fixed with a no-chair line and the outline clip.
+  - The constable's helmet came out as a bowler; fixed with a helmet note.
+  - Mrs Hudson's white apron reads cream after the room grade.
