@@ -39,7 +39,9 @@ the video figures.
    - 14WREAD: crawl gate;
    - 24HCLOTH: the figure is lost;
    - 52SPASS (NPC): white patches;
-   - 10CSHAKE: coats swap. Being retried 2026-12-02 with the bowler man as the identity picture.
+   - 10CSHAKE: coats swap in three tries. On the fourth (2026-12-02), with the bowler man as the identity picture,
+     his coat is right, but Holmes vanishes in the doorway mid-clip and grey patches appear. Next lever: composite
+     Holmes's own video (holmes_cape) over the door area.
 5. **Structure (9):**
    - 02HCOFF and 02HCON: coat change mid-clip. Fix: two costumes, split at the change frame.
    - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR, 15HSHEET, 48HSERCH: a body lies in the cAnim. Fix: video figure
