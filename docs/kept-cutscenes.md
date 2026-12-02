@@ -79,7 +79,8 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
     and buttons, and Holmes comes out as pale as the sheet.
   - 24HCLOTH: the cloth turns into a striped sheet with a small box. A third try (seed 79, plain-cloth note)
     covers half of Holmes with a grey shape where 1996 shows the clothes rack.
-  - 02HRUN: third try, still faces the camera in the second half.
+  - 02HRUN: still faces the camera in the second half after four tries (the last at seed 83, back-view identity).
+    Next lever: split the clip at the turn and generate the second half from a back-view ref alone.
   - 02HGASO: a patch was tried; a dark bottle stays at his mouth.
 
 Status: see `docs/r2c-review.md` items 26-28 for what is done. The play-through (`docs/playtest-story.md`) should note any of these it sees.
