@@ -578,3 +578,10 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      transparent wherever the 1996 frame equals the 1996 room background at the cAnim's position (tolerance 40, 1 px
      grow, soft edge). The redrawn room now shows behind the beakers and the parchment. Backup in
      `work/r2c7-lab94-backup/`. Sidecars pass; scene 94 smoke renders. Not yet checked by eye in the engine.
+33. Chemistry close-ups 92-98 (2026-12-02):
+   - The same opaque-background cAnims as lab 94 are in 92, 93 and 95-98: 60 cAnims are at least 30% a copy of the
+     1996 room background.
+   - All 60 are now masked with `helpers/bgmask.py`. By eye on 12 random samples, 11 are clean (glassware only); one
+     (a stirring rod at a shelf) keeps its background, as before.
+   - Backup in `work/r2c7-closeup-backup/`. Sidecars pass; scenes 92-98 render. Not yet checked by eye in the
+     engine.
