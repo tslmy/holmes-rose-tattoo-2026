@@ -483,4 +483,14 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Retries: the cupboard doors in 39DOCAB and 39DCCAB, the kneeling man in 56QKNIGT (a white bust), and 50MDUST
      are in. 42VCLOSE (door panes go white, then a pink blob) and 52SPASS (white patches) keep the 1996 sprite, as
      does 42VOPEN (the man only shows through the panes).
-   - Total: 38 video, 3 kept. Sidecars pass. The 4 cAnims with Holmes and an NPC are in progress.
+   - Total: 38 video, 3 kept. Sidecars pass.
+25. The 4 cAnims with Holmes and an NPC (2026-12-01, layer `hero_canims`, costume holmes_cape):
+   - Refs show both people: Holmes from his costume picture, the other person described in the prompt (`TWO` in
+     `canim.py`). 10CGRAB's first ref had three people (redone).
+   - In: 35THRO1 (the bald man throws Holmes), 48PDIE (the soldier dies at his feet), and 10CGRAB (the man in the bowler
+     grabs Holmes). 10CGRAB needed a ref with the two men placed as in 1996; with Holmes on the left of the ref, the
+     video swapped their coats.
+   - Kept: 10CSHAKE (three tries; the bowler man turns grey like Holmes, and dark blobs appear on the door).
+   - Hero layer total: 629 tracked, 580 video and 49 kept with reasons. Sidecars pass.
+   - Full smoke on the final r2c7 (2026-12-02, 580 video hero cAnims and 38 NPC cAnims): 80/80 scenes render
+     (`work/r2c7/smoke-1202/`).
