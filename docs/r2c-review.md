@@ -502,3 +502,5 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Hero layer: 584 video, 45 kept. Sidecars pass.
    - Same lever on broken objects: 02HREAD and 11HBUSTP are in; 11HBUSTM is not clean yet. Hero layer: 586 video,
      43 kept. Sidecars pass.
+   - Also in: 01WIN, 01WOUT, and the NPC cAnims 42VCLOSE and 52SPASS. Hero layer: 588 video, 41 kept. NPC layer: 40
+     video, 1 kept (42VOPEN). Sidecars pass.

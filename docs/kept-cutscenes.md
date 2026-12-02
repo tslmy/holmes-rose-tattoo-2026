@@ -35,6 +35,12 @@ the video figures.
    - Tried: 11HBUSTM. The wall and bust come back, but a white blob at the bust base and a grey blob beside it
      remain in the late frames.
    - Note for room 2: the brown coat reads as skin, so the sign rule keeps it.
+   - **Also done 2026-12-02:**
+     - 01WIN and 01WOUT: the r2c6 door is pasted back as a box. The mottled door in two frames is in r2c6 too.
+     - 42VCLOSE (NPC): r2c6 door pixels, and the whole r2c6 door from frame 22 once he is behind it.
+     - 52SPASS (NPC): sign rule plus small boxes. The grey gaps in the bead curtain are in r2c6 too.
+   - Tried: 11HBOOKT. The bookcase comes back, but the open white door edge stays, or the blue-grey coat speckles.
+   - Not this lever: 14WDOORO and 25WBEADS (the figure itself changes, not an object).
    - 02HREAD: the newspaper;
    - 02HGASO: the gas fitting;
    - 02HPHOT1: the photo;
@@ -51,7 +57,6 @@ the video figures.
    - 20HPUP: wrong hat and coat;
    - 14WREAD: crawl gate;
    - 24HCLOTH: the figure is lost;
-   - 52SPASS (NPC): white patches;
    - 10CSHAKE: coats swap in three tries. On the fourth (2026-12-02), with the bowler man as the identity picture,
      his coat is right, but Holmes vanishes in the doorway mid-clip and grey patches appear. Next lever: composite
      Holmes's own video (holmes_cape) over the door area.
