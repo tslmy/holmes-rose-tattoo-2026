@@ -568,3 +568,4 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      - 042/005: a dark post.
      - 037/025: the dark edge of a board.
    - The rest of ranks 13-30 are redraw style changes or the LMY-139 room-3 work.
+   - Full smoke after the object restores, cloud and bust fixes (2026-12-02): 80/80 render (`work/r2c7/smoke-1202g/`).
