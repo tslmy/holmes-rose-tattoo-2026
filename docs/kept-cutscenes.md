@@ -87,8 +87,9 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
 - In: 48HSERCH (regen at seed 73 with a uniform note: green uniform, red collar), 20WRUN (watson_indoor), 14WREAD, 15WLOOK (natural skin note), and 15HSHEET. 15HSHEET was recoloured to the
   r2c6 frame (`helpers/recolor.py`, Lab mean/std).
 - Still kept:
-  - 15HHUBEX, 15HHUBLA, 15HXPRAB, 15HXPRAR: the video draws the sheet over the body as a grey overcoat with pocket
-    and buttons, and Holmes comes out as pale as the sheet.
+  - Morgue set, regen at seed 127 with a sheet note: 15HHUBEX, 15HHUBLA and 15HXPRAR are **in**. The sheet is a sheet
+    and the body lies as in 1996; the gap at the foot of the sheet is in the 1996 matte too.
+  - 15HXPRAB: still kept (the corpse comes out upside down in a khaki suit).
   - 24HCLOTH: the cloth turns into a striped sheet with a small box. A third try (seed 79, plain-cloth note)
     covers half of Holmes with a grey shape where 1996 shows the clothes rack.
   - 02HRUN: still faces the camera in the second half after four tries (the last at seed 83, back-view identity).
