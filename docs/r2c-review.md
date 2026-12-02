@@ -547,3 +547,10 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
    - Fix: the modern r2c6 bust recoloured silver as in 1996, with the r2c6 origin. The old files are in
      `work/room11-bust-backup/`.
    - Sidecars pass; scene 11 smoke renders. Not yet checked by eye in the engine.
+31. Room objects that became background crops (found 2026-12-02 from F41 and F43):
+   - In r2c7, the lab-16 cloud objects and the room-11 bust held crops of the room background (brick, wallpaper)
+     instead of the object.
+   - A scan of all 2175 room objects against the 1996 sprites is in `work/r2c7/objscan-1202.txt` (mean colour
+     difference at 1x; "no overlap" means the alpha shapes do not meet). 37 objects have no overlap.
+   - Redraws legitimately change colour, so a high score is not proof. These need an eye check, starting with
+     the "no overlap" list and close-up 94 (F42, LMY-146: a pale box behind the steaming beaker).
