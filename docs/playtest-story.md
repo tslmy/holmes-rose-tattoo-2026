@@ -744,6 +744,40 @@ Scripting lessons (new):
 - People drawn as `active_bg_shape` only answer on their body pixels (Lestrade
   (223,232), McCabe (545,280), Lawton (382,200)).
 
+## Sixteenth pass: the morgue, Cleopatra's Needle and Needham (pack r2c7)
+
+Same pack, engine and helper as pass 15, played 2026-12-02; item use on the
+`-invmenu` engine. Started from `p15_mcc2.000`; no save flag edited, no scene
+jump. Saves `work/playtest/story-saves/p16_*.000`, evidence
+`work/playtest/story-14/keep/`. Linear: LMY-138.
+
+| Location | Reached naturally | What was checked | Fault |
+|---|---|---|---|
+| Morgue (15) | yes | McCabe: "examine the body", "victim's effects", "one bullet", "inform me" (1503, 1516, 1517, 1519, 1524); **Examine** and **Smell** the Thames corpse (the sheet turns back, tattoo description); the cabinet answers only after **Show** Permission to McCabe (1296): coat inside, **Look** and **Pick up** the hat (1222, "I'll sign for the hat"). After the examine the F44 drape is replaced and looks right | F44 still before the examine |
+| Cleopatra's Needle (18) | yes | bright fog as in 1996, obelisk and sphinx, lamp, gaff hook against the wall, Roach (new art). Roach topic 1, **Show** Telegram (190), "examine the scene" (738), "Lestrade would be stupified", "the crime", "the wherryman" (984); **Look** the stairs (736). Leave by the top-left corner (8,80) | none |
+| Scotland Yard (5) | yes | Lestrade "Where can I find this worthy?" (needs 984, sets 19: Needham on the map at (544,106) with the map scrolled to (640,480)) | none |
+| Club lounge (8) | yes | the Bull's Eye lantern was left lying here after pass 8's Illuminate (`08LIGHT3`, (472,325) at scroll 521): **Pickup** (818) | none |
+| Needham's hovel (19) | yes | **Look** oars, Needham, shoes (1176, 1180, 1181); Needham "the corpse", "army", "river", "the fable", "personal effects"; **Open** and **Rummage** the sea chest, **Examine** the tie (1177, 1179, 1183); Watson "hidey-hole" (1175); Needham "the tie", "a thief"; **Give** the watch on the mantel (1178); "return with us to the Embankment" takes everyone to the Needle (1166, 567) | **F46** |
+| Cleopatra's Needle again | yes | Roach gone, Needham in his boat. **Light** the stairs with the Bull's Eye (inventory item verb, then the stairs): `18Disk` and `18Button` appear (189); **Examine** disk (fob) and button (`18HBUTT`, 196, 197); **Look** the odd stains (187) and gaff hook (735); Needham's five topics (227-231); **Use** the gaff hook: `18HGGUN`, the pistol; **Pocket** it (199). No visible blood on the steps in either version (the description carries it) | none |
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F46 | Needham's hovel 19 | The shoes clue on the hearth is not drawn (the hotspot still answers); the room is a bright daylit space while 1996 and the game's own text ("tar paper ... admit little light") make it a dim hovel; Needham's shirt speckled | high | `needham19_shoes_pack_orig.jpg`, `needham19_room_pack_orig.jpg` | LMY-151 |
+
+Counts, new this pass: high 1.
+
+Scripting lessons (new):
+
+- The Options menu and the save-slot list are placed relative to the
+  right-click: `mk.py` now clicks Save Game at `(x, min(306, y-53))` and the
+  slot 15 px above. Keep `SAVEPT` x between about 130 and 510.
+- The inventory window opens where the right-click was; its scroll arrow
+  moves one row per click. Hover names and item menus read fine on `-invmenu`.
+- A description box left open makes the next right-click only close it
+  ("menu: closed"): send `key escape` twice with waits before a verb.
+- The room scroll after loading a save can differ from the live run (room 8:
+  503 live, 521 loaded); recompute screen x from the object list.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
