@@ -637,6 +637,56 @@ butler). Next: Watson "a child" if offered, then the map to Pratt's loft (flag
 24; icon not located yet, scroll the map down/left), Mrs Mason, hat pin, the
 bedroom clues; then follow `walkthrough.md`.
 
+## Fourteenth pass: out of Silverbridge's, Pratt's loft, St Bart's, Dewar's lab (pack r2c7)
+
+Same pack as pass 13 (`generated/playable-overrides-2x-sprites-r2c7`, played
+2026-12-01/02 while NPC cutscenes were still being added), same engine and
+helper (`work/playtest/story-10/s.sh`). Started from `p12_silv3.000`; no save
+flag edited, no scene jump. Saves `work/playtest/story-saves/p14_*.000`,
+evidence `work/playtest/story-14/keep/`. Linear: LMY-138.
+
+| Location | Reached naturally | What was checked | Fault |
+|---|---|---|---|
+| Silverbridge drawing room (31) | yes | Watson topics ("a child", the painting); the butler comes in, his topic 2 ("Won't he see us?") ends "May I show you to the door?" (flags 1399, 1496, 2002); then **Open** the double doors leaves to the map. The room has no exit zone and no Exit object: before that topic the doors only bring the butler back ("still here?"). Hoop, train, blanket, portrait, lozenge bowl in place; butler and Watson new art | none |
+| Map (100) | yes | Pratt's loft is at screen (60,240) after scrolling to (0,480) (mouse at the bottom edge, then the left edge); Scotland Yard at (160,130) there; St Bart's at (190,304) after a right scroll; Dewar's lab at (560,230) at scroll (640,480); Lawton (103,28), Club (194,388), Mycroft's flat (142,375), Baker Street (293,156) at (0,0) | none new |
+| Pratt's loft (24) | yes | Mrs Mason (new art) in the painter's room: easel and canvas, wardrobe, deal table with the hat pin, dust bin, chaise, saddle, mobile, statuette; same layout as the 1996 frame. Her topics 1-5; the bedroom archway and the dust bin stay closed ("highly improper") and the hat pin only offers Look: they open after "Mr. Pratt has been murdered" (flag 1132, from Fleming at Cambridge). The 1996 walkthrough's loft order is therefore later in the game. **Exit** plays her goodbye, then the map | none |
+| St Bart's hall (13) | yes | matron at the desk, MORGUE and ward signs legible, mural, balcony | none |
+| Patient ward (14) | yes | Mycroft in bed, the sister, Watson, cart; Mycroft topic "what about Professor Dewar?" sets 1450 and map flag 16. Leave by **Open** on the door, then the hall's right edge (625,300) | none |
+| Dewar's lab (16) | yes | cold iron stove (no fire): **Touch**, **Open**, then **Peruse** the paper (Holmes takes it, `16HNTAKE`, flags 287, 1276); Dewar (new art) topics 1-3, 5-7, 11 (flags 1278-1284, 1288) | **F43**: the drifting window clouds draw brick and stove-pipe patches |
+
+| # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F43 | Dewar's lab 16, all the time | With the pack the moving cloud objects (`16CLOUD1-3`, maybe `16WINDX`) show chunks of brick wall and a black pipe drifting across the panes, and the top pane row is speckled; 1996 shows plain clouds | high | `lab16_clouds_pack_pack_orig.jpg`, `lab16_clouds_pack.png`, `lab16_orig.png` | LMY-147 |
+
+Counts, new this pass: high 1. Still open from earlier passes: LMY-145 (room 11
+bust), LMY-146 (lab 94 band).
+
+**Where it stopped: Lord Lawton.** The telegram at 221B (`ENTR02S` #2) needs
+flags 575 (Mason, done), 1398 (done), 1275 and 923. 923 is Lawton's own
+topic 1 (`LAWT23A`) in the billiard room (23), where he stands unconditionally;
+1275 comes from Dewar's spring analysis (`DEWA16A` #15, needs 1285 and 527) or
+`DEWA16V`. Room 23 is behind the drawing room's `LockDoors` (Open, shown while
+541 is clear). From `p12_card` (card given) Jenkins topic 2 sends him off and
+he does not return while you wait (1500 frames), Listen and Knock change
+nothing; from `p12_law` topic 1 ("Fetch Lord Lawton") also sends him away.
+Not yet tried: Open on the doors after each of those, leaving and coming back
+(pass 13 saw "regrets that he is not at home" on Exit), the Watson link
+`WPNO22S`, and whether the telegram has another path. The play-through is
+**not complete**; open faults are only those listed in passes 13 and 14.
+
+Scripting lessons (new):
+
+- Long talks run in real time: pass `XARGS="--timeout 900"` and a Bash timeout
+  above that, or `playtest_story.py` stops at its 300 s default.
+- Talk menus grow upward from a fixed bottom line; each text line is 16 px, and a
+  topic that wraps takes two. Read the menu from a dump before picking rows.
+- After a talk, `key escape`, wait, click the floor, then `save` with
+  `SAVEPT="X Y"` on empty floor (`mk.py` now takes it); otherwise the rclick
+  can land on a hotspot and the Options verb is missing.
+- `work/playtest/story-10/sets.py FLAG` lists talks that set a flag (fields and
+  script flags), `grepq.py REGEX` searches talk text, `talkfull.py` prints whole
+  replies.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
