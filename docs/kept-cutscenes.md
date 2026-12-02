@@ -106,3 +106,15 @@ Batch of 2026-12-02 (seed 71; refs at seed 67):
   - 02HGASO: **in** (2026-12-02, seed 131, clear-glassware note).
 
 Status: see `docs/r2c-review.md` items 26-28 for what is done. The play-through (`docs/playtest-story.md`) should note any of these it sees.
+
+## Status 2026-12-02 (end of the hero-cutscene session)
+- Hero layer: 616 video and 13 kept (r2c6).
+- 8 kept are group A (no person to restyle, or barely visible): 57WINDC, 82WPIPEC, 14WDOORC, 41HSLOT1, 41HSLOT2,
+  74WSCARF, 45HLSPIK and 45HREAD.
+- 5 kept after four or five video tries: 02HRUN, 02HCOFF, 10CSHAKE, 11HBUSTM and 14WDOORO.
+  - Conditional reason: their r2c6 frames are smooth 2x of the 1996 filmed actors. That is the same art as the
+    hero room objects seen throughout the game (e.g. 02HREADT, 02WCOFF, 03CHANGE; contact sheets in
+    `work/r2c7/person-sheets/`).
+  - If the room-object people stay as they are (LMY-148, provisional default "keep"), these five match the
+    on-screen hero sprites around them, and a viewer would not see them as a style break.
+  - If LMY-148 is answered "restyle", these five go back on the retry list with the levers noted above.
