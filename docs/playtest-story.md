@@ -622,9 +622,6 @@ the list of open faults above covers only the part played.
 
 Scripting lessons (new):
 
-- Map icon positions: `MAP.TXT` in `scummvm/WALK.LIB` (scene, name, map x/y); screen = map minus scroll, and hovering shows the name.
-- Never advance dialogue (click (330,30)) while the map is open: it scrolls the map and picks whatever icon passes under the pointer.
-
 - `mk.py` steps take `X,Y` with a comma; a space makes it fail and the previous
   script runs again silently.
 - `s.sh` deletes its run folder first; use a new `RUN=` name for anything to keep.
@@ -807,6 +804,8 @@ Counts, new this pass: high 1, medium 1.
 
 Scripting lessons (new):
 
+- Map icon positions: `MAP.TXT` in `scummvm/WALK.LIB` (scene, name, map x/y); screen = map minus scroll, and hovering shows the name.
+- Never advance dialogue (click (330,30)) while the map is open: it scrolls the map and picks whatever icon passes under the pointer.
 - The Options menu and the save-slot list are placed relative to the
   right-click: `mk.py` now clicks Save Game at `(x, min(306, y-53))` and the
   slot 15 px above. Keep `SAVEPT` x between about 130 and 510.
