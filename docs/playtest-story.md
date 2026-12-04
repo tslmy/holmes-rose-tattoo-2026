@@ -797,6 +797,7 @@ jump. Saves `work/playtest/story-saves/p16_*.000`, evidence
 | Phrenologist's studio (38) | yes | Spitalfields door (385,280) **Enter** with the room walked right. Dr Totman behind the counter, charts, skeleton, skulls, torn wallpaper. Totman "Ratchet" (805) | **F55** (LMY-160, high): bodiless legs and shoes in the background under the front table; the back door is solid wood, glazed in 1996 |
 | Spitalfields greengrocer (37) | yes | Shop door at (540,240) after walking to the far right. Proprietor, security guard, produce, barrels, price cards, copy book, stairs; matches 1996 | none |
 | Greengrocer clues and Rose Hinchem | yes | Shop: proprietor "Agnes Ratchet" (771), guard "Mrs. Ratchet" (787), **Look** stock, shelves, copy book (797-799), copy book **Open** (804; the proprietor warns Holmes off). Leave by clicking (85,220). Studio again: Watson "obstacles" (809): Rose Hinchem appears behind the counter; "Hello" (488). Rose looks as drawn consistently | none new |
+| The copy book | yes | Rose "Ratchet family" (490, 2046); shop: proprietor "Mrs. Ratchet lives hereabouts" (772), Watson "she shops here" (791), "occupy his attention" (793), proprietor "marmelade from the top shelf" (777), then copy book **Read** while he is on the shelf and one click on Holmes's line (240) | none |
 
 | # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
 |---|---|---|---|---|---|
