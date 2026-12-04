@@ -622,6 +622,9 @@ the list of open faults above covers only the part played.
 
 Scripting lessons (new):
 
+- Map icon positions: `MAP.TXT` in `scummvm/WALK.LIB` (scene, name, map x/y); screen = map minus scroll, and hovering shows the name.
+- Never advance dialogue (click (330,30)) while the map is open: it scrolls the map and picks whatever icon passes under the pointer.
+
 - `mk.py` steps take `X,Y` with a comma; a space makes it fail and the previous
   script runs again silently.
 - `s.sh` deletes its run folder first; use a new `RUN=` name for anything to keep.
@@ -792,6 +795,8 @@ jump. Saves `work/playtest/story-saves/p16_*.000`, evidence
 | Dewar's lab again (16) | yes | Leave 221B (Door **Open**), map scrolled to (640,480), icon (560,230). Dewar "clock spring" (1287, 50: Lloyd-Jones on the map). His coat is a flat white shape in both versions (as in 1996). Leave by clicking (500,20) | none |
 | Lloyd-Jones drawing room (50) | yes | Icon (245,445) with the map at (0,480). David in a blanket, his sister dusting, player piano, canary, clocks. David "poorly" (378), "former speciality" (379), "Dewar" (381); sister "bungalow" (375), "visitors" (374); Watson "without a lever" (397); **Exit** (545,190) | **F52** (LMY-157, urgent): the pack background has an extra man standing at the window; 1996 has nobody there |
 | Lloyd-Jones at night (61) | yes | After Exit the room returns as 61 (flags -50, 61), same map icon. No standing man here. **Look** piano (394), **Wake** David (2050), "acquire the piano" (388), "May I play" (389), pedals **Play**, piano **Open** (863), cigar box **Remove** (395), banknotes **Examine** (864) | F53 (LMY-158, low): white haze on the opened piano's key cover |
+| Lloyd-Jones at night (61), banknotes | yes | "money in the piano" (390), "packet of fivers" (391), "recipe" (392), "Vincent" (393), banknotes **Confiscate** (865, 651), "expert" (647), **Exit** (545,190) | none new |
+| Spitalfields (36) | yes | Map icon (609,330) with the map at about (640,110). Market street: hotel arch, bills, grinder, sweeps, mudlarks, grocer, phrenologist; Holmes walks right with clicks at (635,400). Same layout, people and writing as 1996 | F54 (LMY-159): the phrenologist sign's small lines are unreadable |
 
 | # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
 |---|---|---|---|---|---|
