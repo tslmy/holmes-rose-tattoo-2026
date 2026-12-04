@@ -156,7 +156,6 @@ Kept as r2c7, with reasons:
   the style.
 - 30HODXHT: a seated man seen from behind. Crawl is about 13 at two seeds because the restyle drops the debris on the
   floor. The r2c7 frames keep it, and the figure is a dark back view, so a viewer would not notice a style difference.
-- The 15 scenery-plus-person objects (list above) have no route yet.
 
 Known minor issues:
 - 10TBSMK wears a dark boater where the 1996 art has a bowler (the colour is fixed).
@@ -164,3 +163,34 @@ Known minor issues:
 
 Smoke test after the room people went in (2026-12-03): 80 of 80 scenes render (`work/r2c7/smoke-roompeople/`).
 The sidecar check passes. The manifest layer `room_people` holds 348 objects.
+
+### Scenery-plus-person objects (15), 2026-12-04
+These objects draw a rectangle of 1996 scenery (door, piano, desk, bead curtain) around the person. Played, they
+would show as a hard-edged old patch on the new background (compare F25, F50).
+- **Two routes were tried:**
+  - `helpers/roomcut.py` cuts the person out where the object sits at one place on the 1996 background, so the new
+    background shows around them. It is clean for 05SUB2 and 06DALEY (the latter with `THR=8`). roomobj.py prepares
+    from `cut/` when the folder exists.
+  - For the other 13: a whole-object restyle with a scenery line (`SCENERY`) in place of the no-furniture line.
+    All 15 pass the gates (refs at seed 31, video at seed 7).
+- **Accepted (4):**
+  - 06DALEY (cut; matches the restyled 06GUARD constable);
+  - 10CDOOR, 60FOPEN3 (match their restyled neighbours 10CSTOP and 60FOPEN1/60FOK);
+  - 82WPIPE.
+  - The pack now holds 352 room people.
+- **Kept as r2c7 (11):**
+  - The video invents or drops the scenery:
+    - 22JENTER and 22JEXIT: the piano became a chest of drawers;
+    - 13MCASH: the hospital desk and its sign are lost;
+    - 25WBEADS: the bead curtain is lost;
+    - 43MILL2: the woman is lost behind the door;
+    - 42CCLOSE: the woman's face blurs;
+    - 06FPASS and 20PFIREX: smudged.
+  - Kept so their sequences stay in one style:
+    - 42CDOOR2 plays into 42CCLOSE;
+    - 05SUB2 (a good cut) plays next to 05SUB1 (the bookcase does not match the background).
+  - None of these were flagged in play-through passes 1-16. They play briefly, and the r2c7 frames are the 1996
+    pictures upscaled.
+  - A proper route would redraw the scenery from the new background and restyle only the person. That is open as a
+    follow-up.
+Smoke test of scenes 6, 10, 60 and 82 after these four went in: 4 of 4 render (`work/r2c7/smoke-scenery/`).
