@@ -832,6 +832,7 @@ Scripting lessons (new):
 |---|---|---|---|
 | Neville's Baths (34, 35) again | yes | After the formula's return: map, Baths, doorway above the statue (632,60) into the steam room; Whitney in the cabinet (hotspot (570,175)): "not completely forthcoming" (1040), "Pratt's murder and the return of the formula" (1037, 134). Leaving: arch back (403,215), then the exit just right of Watson (168,150) | **F57** (LMY-163, urgent): the reclining bather is shredded in the pack's frames |
 | Ministry of Defence (20) | yes | Map Ministry icon (scroll the map down about 160). Whitney back at the desk: "condition of the Dewar document" (1011), desk document **Examine** (135), "examine Dewar's formula" (1012) | none new |
+| The Ministry diversion | yes | Whitney **Show** summons (1544), "may I examine the premises" (1013, 2126), document boxes **Examine** (1542), dustbin **Look** (1543), Whitney "what box" (1014), "who cleans this room" (1015); Watson "won't let me see the document" (1563), "lesson in humility" (1562); left end of the room (walk left, then hold the pointer at the left edge): dustbin **Fill**, **Ignite**. The fire cutscene (`20HFIRE`, `20WRUN`) runs without clicks and ends on the map (133, 140). Reading room, patrons and desks keep the 1996 look (baseline background) | none new |
 
 ### Re-walk of earlier scenes with the pack of 2026-12-04
 
