@@ -626,3 +626,22 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
      studio pixels round the bowler man are dropped, except his shirt inside his own silhouette.
    - Left as is: frames 19-21 show the r2c6 Holmes as a sliver in the door gap; the door shuts two frames early (47).
    - Sidecars pass. Full smoke at 621 video and 8 kept: 80/80 render (`work/gaming-pc-canims/smoke-1202j.log`).
+
+37. Play-through overlay faults (2026-12-04, pass 16 issues). Fixed with `work/gaming-pc-canims/helpers/roomcut.py`:
+    for an overlay object at one fixed place, keep only the pixels that differ from the 1996 room background,
+    so the new background shows around it. Old frames are in `work/r2c7-overlay-cut-backup/`.
+    - F49 (LMY-154), Croydon 48: 48CUTROP and 48CUTRP2 carried a triangle of 1996 ground. Now only the cut rope
+      draws (engine check from `p16_croy4.000`).
+    - F50 (LMY-155), Croydon 48: 48SMOKE carried a rectangle of 1996 sky, building and shed. Now only smoke
+      (`p16_sword.000`).
+    - Close-up 74: 74SMOKE had a balloon edge and drew as dither speckle. It is cut and softened into grey haze
+      (`helpers/smokesoft.py`; `p16_croy8.000`).
+    - F42 (LMY-146), lab close-up 94:
+      - 94BK7 (beaker and steam) carried 1996 shelf wood and book spines; it is cut to the beaker and steam.
+      - 94BURNER sat on a pale box; it is identical to the background, so it is now fully transparent and the
+        background's burner shows.
+      - The parchment objects (94SLIST, 94LIST and the A variants) add the parchment and are left as they are.
+    - Re-checked and no longer reproducing in the current pack:
+      - F43 (LMY-147), lab 16 clouds;
+      - F41 (LMY-145), room 11 bust: drawn when `p11_flat.000` is loaded in normal play;
+      - F53 (LMY-158), piano haze: 50OPIANO draws cleanly from `p16_s61k.000`.
