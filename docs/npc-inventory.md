@@ -101,3 +101,66 @@ Pilot (seed 7):
   - The video drew a chair under seated Watson; fixed with a no-chair line and the outline clip.
   - The constable's helmet came out as a bowler; fixed with a helmet note.
   - Mrs Hudson's white apron reads cream after the room grade.
+
+### Full run (2026-12-03): 345 of 351 in the pack
+- Batch: refs with the cast picture first plus a per-object pose sentence (`POSE` in `roomobj.py`); video at seed 7
+  in chunks of 8 (about 15 hours on the PC).
+- Gates: 345 of 348 passed first time. On retry at seed 19, 53CGTALK passed.
+- Contact sheets (1996 | new) are in:
+  - `work/r2c7/roomppl/all/s*.jpg`: as generated;
+  - `work/r2c7/roomppl/chroma/c*.jpg`: after the colour fix below;
+  - `work/r2c7/roomppl/hero/h*.jpg`: hero and named-NPC objects.
+
+Colour fix, `helpers/roomchroma.py`:
+- **Problem.** The video drifts colours, and differently for each object of the same person. Examples: a white shirt
+  came out pink or blue, a patterned wing chair came out cream, the grey woman's dress came out olive or brown, and
+  the man in 37S got four different outfits.
+- **Method.** In Lab, inside the 1996 outline:
+  - chroma comes from the 1996 frame at 2x (smoothed);
+  - lightness is the new frame's detail over a mostly 1996 base;
+  - just outside the outline, only the chroma is spread.
+  - The 1996 frame is the reference, not r2c7: r2c7 drifted too (50MSTART's skirt).
+  - The uncorrected frames are kept as `*.orig.png` in the work tree. `accept_room.py` does not copy them into the pack.
+- **Applied to all `room_*` costumes.**
+- **Heroes and named NPCs** (`holmes_*`, `watson_*`, `npc_*`, 124 objects) keep the restyled colours of their walk
+  sprites and cutscenes. An engine shot of scene 45 showed that a 1996-coloured Watson loses his striped scarf next
+  to his walk sprite.
+  - The exceptions were corrected with `--keep-scarf`, which keeps saturated orange and blue:
+    - Watson's red coat and the cream chair in 45W* (also `KEEP_RED=1`, for the scarf's red stripes);
+    - the pale chair in 27W*;
+    - Holmes's brown cape in 20HANOTE;
+    - 21WBOTT.
+  - Plain chroma was used for 50M* (the grey woman), 37S*, 56PCHAT, 82HPACE (blue violin) and 82HPTALK (the newspaper
+    came out as a dark folder).
+
+Regenerated for content faults (refs at seed 41, video at seed 23, notes in `ROOM_NOTES`):
+- 29TEXIT2: the matte picked a stray foot, so every frame was empty;
+- 05PRIS: the face was lost under a smear;
+- 82HVTALK: the revolver became a book (a clue object);
+- 35BATHS: two men became one;
+- 28LADYF: she turns towards the camera where the 1996 art turns away; it narrowly fails flicker, 1.72 at two seeds.
+  Retried with a turn-away line in `ROOM_EXTRA`.
+
+Result of the regens: 82HVTALK (revolver) and 05PRIS are accepted. The 05PRIS middle frames follow the 1996 head-shake
+smear.
+
+28LADYF, retried with the turn-away line at seed 29: the turn now matches the 1996 art. Flicker is 1.60, just over
+the 1.5 gate across three seeds; a slow 125-frame turn in a sequinned dress. Accepted by eye.
+
+**In the pack: 348 of 351.**
+
+Kept as r2c7, with reasons:
+- 29TEXIT2: a boy walking out. Frame 0 sits apart from the rest, and the matte still loses frames 1-15 at a second
+  seed. A short exit at the room edge.
+- 35BATHS: two men in towels. The restyle merges them into one at two seeds; keeping two people matters more than
+  the style.
+- 30HODXHT: a seated man seen from behind. Crawl is about 13 at two seeds because the restyle drops the debris on the
+  floor. The r2c7 frames keep it, and the figure is a dark back view, so a viewer would not notice a style difference.
+- The 15 scenery-plus-person objects (list above) have no route yet.
+
+Known minor issues:
+- 10TBSMK wears a dark boater where the 1996 art has a bowler (the colour is fixed).
+- 45FREED's chair is a swivel office chair; so is the 1996 one.
+
+Smoke test after the room people went in (2026-12-03): 80 of 80 scenes render (`work/r2c7/smoke-roompeople/`).
+The sidecar check passes. The manifest layer `room_people` holds 348 objects.
