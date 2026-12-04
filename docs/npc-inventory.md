@@ -198,3 +198,34 @@ Smoke test of scenes 6, 10, 60 and 82 after these four went in: 4 of 4 render (`
 48PDIE reverted to r2c7 (2026-12-04). The restyle drew the standing figure, who is Holmes in his grey cape, as a
 young man in an embroidered cape. It is a two-person object (the colonel dying and Holmes), so it is kept as r2c7,
 like 35BATHS. The pack now holds 351 room people.
+
+### People the first room-object pass missed (LMY-164), 2026-12-04
+The play-through found people still drawn in the 1996 style (the bather, F57/LMY-163). A sweep of the room objects
+found 112 people objects outside the first list (LMY-164). All of them went through the same route (`roomobj.py` prepare, cast,
+refs, gen, post; then `helpers/roomchroma.py` and `helpers/accept_room.py`). Plan entries can now carry an `extra`
+line, which adds object-specific scenery text to the prompt (`room_plan.json`).
+- **Batch a (91):** 90 passed the gates and 85 went in after a check by eye.
+- **Batch b (23):** the PC's ComfyUI ran out of virtual memory after about 8 hours (python at 48 GB), so 15 objects
+  produced nothing. 6 went in: 01NEWSMN, 13NURSE, 17SHERM, 17SNAP, 34BATH1 (the bather, F57) and 36MUD2. The run
+  script (`gen.sh`, using `helpers/comfy_restart.py`) now restarts ComfyUI before each chunk of 8.
+- **Rerun (23, seed 101):** the 15 lost to the crash, the 6 held back from batch a with an `extra` scenery line,
+  and the two Mycroft objects that failed the gates. 20 passed; 14 went in: 36MUD3, 36GRIND, 53DRUG1, 53DRUG2,
+  67FCOAT, 05LTALK1, 05LNOTE, 05LEST, 05LREAD, 34REXIT, 34RPUMP, 34RTALK, 49REXIT and 26BDARTS.
+  - The Turkish-bath attendant (34R) was recast in plain white shirt and trousers; r2c7 had drawn the trousers
+    with a black spotted pattern.
+  - The 05L clerks come out of the generator in cream shirts. `roomchroma.py` restores the 1996 white.
+- **Kept as r2c7 (9):**
+  - Failed the gates twice: 14MRING and 14MYCRO (crawl 3.8-6.9), and 45CEXIT (crawl 3.0).
+  - Scenery wrong or broken:
+    - 74FIREBO: the shed's stencil letters become nonsense (the pack background carries the correct lettering);
+    - 77MTALK: the bed becomes an armchair;
+    - 36BULLYA: frame 0 is a fragmented dark slab where the door opens.
+  - 35WSWEAT: Watson loses his white bath robe and is drawn bare-chested. Kept so the hero's costume stays as it is
+    in the rest of the baths.
+  - 42CSIT and 42CSTAND play in the same interview booth. One came out with an orange wooden frame and blue
+    curtains, the other with red-black curtains and no frame. Both are kept as r2c7 so the booth does not change
+    between them.
+- **Leftovers:** in the engine (save `p16_nev.000`, scene 34) the bather now draws whole. The end of his restyled
+  couch shows faintly as a slab at the left of the bench. This is minor.
+- **Pack and checks:** the pack now holds 454 room people. The sidecar check passes.
+- **Smoke test:** 80 of 80 scenes render (`work/r2c7/missed_d/report.json`).

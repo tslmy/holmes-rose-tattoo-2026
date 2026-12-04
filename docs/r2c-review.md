@@ -685,3 +685,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
     - F55 (LMY-160), phrenologist 38: the bodiless legs under the table are removed (`bg38_legs`).
     - Engine checks for 13, 15, 19, 28, 36, 38, 47, 50 and 74 are in the session scratchpad.
     - Full smoke test: 80 of 80 (`work/r2c7/smoke-1204b.log`). The sidecar check passes.
+    - F56 (LMY-162), Ratchet's 39: 39FIRE1-3 (`scene_039/room_024`-`026`) were opaque rectangles carrying 1996
+      bricks. They are cut to the flames and grate with `helpers/roomcut.py`; FIRE2 is rebuilt from the 1996 frame
+      (`FROM1996=1`). Backups: `work/r2c7-overlay-cut-backup/scene_039/`.
+    - F57 (LMY-163), Turkish baths 34: the bather 34BATH1 was shredded r2c7 art. It is restyled whole in the
+      missed-people pass (docs/npc-inventory.md, LMY-164).

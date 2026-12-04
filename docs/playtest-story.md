@@ -862,8 +862,8 @@ re-walked.
 | F53 (LMY-158) piano haze | 50 | no longer reproduces |
 | F54 (LMY-159) phrenologist sign | 36 | fixed: lines readable |
 | F55 (LMY-160) bodiless legs | 38 | fixed |
-| F56 (LMY-162) fire box, new, high | 39 | open; `story-14/keep/ratch39_fire_box_pack_orig.jpg` |
-| F57 (LMY-163) shredded bather, new, urgent | 34 | open; `story-15/keep/nev34_recliner_pack_orig.jpg`, `nev34_recliner_frames.png` |
+| F56 (LMY-162) fire box, new, high | 39 | fixed: 39FIRE1-3 cut to flames and grate; checked from `p16_ratch19.000` |
+| F57 (LMY-163) shredded bather, new, urgent | 34 | fixed: 34BATH1 restyled whole; checked from `p16_nev.000`; faint couch end at the bench's left (minor) |
 
 One thing not filed: in the greengrocer's (37) the proprietor's sleeve, partly
 behind Holmes, looks smeared grey in the one view compared.

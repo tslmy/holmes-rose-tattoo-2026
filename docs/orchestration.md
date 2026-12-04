@@ -469,12 +469,12 @@ Next, in order:
 ## Deliverable status (2026-12-04)
 - **Hero cutscenes:** 621 use the new video art; 8 are kept, each listed with a reason a viewer would not notice
   (`docs/kept-cutscenes.md`).
-- **NPCs:** the cAnim NPCs are restyled. 351 of 366 room-object people are restyled to match; 14 are kept with
-  reasons (`docs/npc-inventory.md`).
+- **NPCs:** the cAnim NPCs are restyled. 454 room-object people are restyled to match, including those the first
+  pass missed (LMY-164). The rest are kept with reasons (`docs/npc-inventory.md`).
 - **LMY-139 and LMY-140:** done.
 - **Play-through art faults:** LMY-145 to LMY-160 are fixed or rechecked and closed (`docs/r2c-review.md` items
-  37-38).
-- **Full smoke test:** 80 of 80 (`work/r2c7/smoke-1204b.log`, commit 799cdb5).
+  37-38). F56 (LMY-162, Ratchet's fire box) and F57 (LMY-163, the shredded bather) are fixed.
+- **Full smoke test:** 80 of 80 after the missed-people pass (`work/r2c7/missed_d/report.json`).
 - **Review request:** LMY-161 ("Needs approval") asks the user to look at the build. It gives the pack path
   `generated/playable-overrides-2x-sprites-r2c7` and the run command (`docs/reproducing.md` §3, with
   `--extrapath`/`--themepath` pointing at `work/engine/scummvm-playtest/`).
