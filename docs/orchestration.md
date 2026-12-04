@@ -465,3 +465,18 @@ Next, in order:
 4. Gown rooms 3 and 82 (`holmes_gown`), evening suit rooms 56/57 (needs a costume), 20WRUN (bareheaded Watson).
 5. Then NPCs; LMY-139 (room 3 objects), LMY-140 (held notes dark in the matte layer); a natural play-through and
    the user's eye on r2c7.
+
+## Deliverable status (2026-12-04)
+- **Hero cutscenes:** 621 use the new video art; 8 are kept, each listed with a reason a viewer would not notice
+  (`docs/kept-cutscenes.md`).
+- **NPCs:** the cAnim NPCs are restyled. 351 of 366 room-object people are restyled to match; 14 are kept with
+  reasons (`docs/npc-inventory.md`).
+- **LMY-139 and LMY-140:** done.
+- **Play-through art faults:** LMY-145 to LMY-160 are fixed or rechecked and closed (`docs/r2c-review.md` items
+  37-38).
+- **Full smoke test:** 80 of 80 (`work/r2c7/smoke-1204b.log`, commit 799cdb5).
+- **Review request:** LMY-161 ("Needs approval") asks the user to look at the build. It gives the pack path
+  `generated/playable-overrides-2x-sprites-r2c7` and the run command (`docs/reproducing.md` §3, with
+  `--extrapath`/`--themepath` pointing at `work/engine/scummvm-playtest/`).
+- **Open:** the natural start-to-finish play-through (`docs/playtest-story.md`) is being finished and rechecked
+  against the current pack by the play-through session.
