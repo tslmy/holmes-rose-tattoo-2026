@@ -651,3 +651,37 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       - F41 (LMY-145), room 11 bust: drawn when `p11_flat.000` is loaded in normal play;
       - F53 (LMY-158), piano haze: 50OPIANO draws cleanly from `p16_s61k.000`.
     - Full smoke test after these fixes: 80 of 80 scenes render (`work/r2c7/smoke-1204.log`); sidecar check passes.
+
+38. Play-through background and object faults (2026-12-04, pass 16 issues LMY-149 to 153, 156, 157, 159, 160).
+    Targeted edits use `work/gaming-pc-canims/helpers/pcedit.py`: crop a box from the pack background, give the
+    PC's image-edit job (the `refs` job) the crop plus, where useful, the 1996 crop, then paste the result back with
+    a 16-px feather. Crops, results and before/after previews are in `work/r2c7/bgfix/<tag>/`. Original backgrounds
+    are in `work/r2c7-bgfix-backup/`.
+    - F44 (LMY-149), morgue 15: the r2c7 frame of 15HXPBOD (`scene_015/room_022`) had a giant face drawn into the
+      sheet. It is redrawn from the 1996 frame as a body under a plain white sheet, with the 1996 outline as alpha
+      (`obj15_body`). Checked from `morgue.000`.
+    - F45 (LMY-150), St Bart's 13: the speckle strip was the 1996 frame of 13COLM2 showing through. The r2c7 frame
+      was narrower (88 px against 108), and the engine draws the uncovered part of the 1996 frame. Found by rendering
+      with sprites left out of a symlinked test pack.
+      - `helpers/padcover.py` pads every room-object override that does not cover its 1996 frame (180 frames, 104
+        objects across the pack) with transparent pixels and moves the sidecar origin to match.
+      - The strip score dropped from 25.6 to 8.8.
+    - F46 (LMY-151), Needham's hovel 19:
+      - The shoes clue is drawn back by the chair (`bg19_shoes`).
+      - The room is dimmed by 0.6 with `helpers/dimroom.py`: the background, every sprite under
+        `sprites/scene_019` and the walk-sprite grade matrices. Mean L is now 17.9 (1996: 20.3); the top decile is
+        35.7 (1996: 35.7).
+      - Needham's speckled shirt is fixed by the room-people restyle.
+    - F47 (LMY-152), Fanshawe 28: the statue group is painted in the 1996 colours (`bg28_statue`).
+    - F48 (LMY-153), Kensington 47: the background flag is the German imperial black-white-red (`bg47_flag`). The
+      exit object 47EXIT (`scene_047/room_022`) drew its own US-style flag over it. Its flag pixels are replaced
+      from the corrected background (located exactly, error 0).
+    - F51 (LMY-156), shed close-up 74: the side-wall gibberish is now faded, worn lettering, as unreadable as in
+      1996. The front keeps the 1996 stencil "LIGHTER THAN AIR CLUB" look.
+    - F52 (LMY-157), Lloyd-Jones 50: the invented man at the window is removed (`bg50_man`).
+    - F54 (LMY-159), Spitalfields 36: the phrenologist sign reads "Phrenologist / Brains evaluated and /
+      Handwriting Analyzed". The model misspelt "evaluated" at three seeds, so that line is typeset in Georgia Bold
+      over an inpainted line.
+    - F55 (LMY-160), phrenologist 38: the bodiless legs under the table are removed (`bg38_legs`).
+    - Engine checks for 13, 15, 19, 28, 36, 38, 47, 50 and 74 are in the session scratchpad.
+    - Full smoke test: 80 of 80 (`work/r2c7/smoke-1204b.log`). The sidecar check passes.
