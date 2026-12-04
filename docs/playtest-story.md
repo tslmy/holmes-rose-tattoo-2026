@@ -800,6 +800,10 @@ jump. Saves `work/playtest/story-saves/p16_*.000`, evidence
 | The copy book | yes | Rose "Ratchet family" (490, 2046); shop: proprietor "Mrs. Ratchet lives hereabouts" (772), Watson "she shops here" (791), "occupy his attention" (793), proprietor "marmelade from the top shelf" (777), then copy book **Read** while he is on the shelf and one click on Holmes's line (240) | none |
 | Wiggins, bedroom (3) and the disguise | yes | Baker Street: Wiggins "find a Mrs. Ratchet" (420), one trip away and back, "what news" (421). 221B, walk right twice, bedroom door **Open** (570,280); wardrobe **Open** (242,225), labourer's costume (224,190) **Change** (239): straight to the greengrocer in disguise. Bedroom as in 1996 by eye; the disguised Holmes sprite holds up | none |
 | Agnes Ratchet's house (39) | yes | Disguised: proprietor "pop up and see your mum" (783), shop door (560,250) **Enter**. Room, Agnes, Mr. Ratchet, cupboard, bust, coffee pot, kindling, work box, pictures: same as 1996 (this background is the ESRGAN baseline, so it keeps the 1996 look beside redrawn rooms). "My brother has been incapacitated" (200; Agnes needs a 700-frame wait after Talk). Stopped here (`p16_ratch2.000`) | none new |
+| Mycroft's snuff box (Club 6, 7) | yes | Agnes needs both the signet ring and the snuff box shown (226), and the box had not been picked up. Map, Club exterior, Forbes "another look inside", hall: box on the floor right of the bar **Pick Up** (109; Forbes objects, Holmes overrules). Leave by walking left; at the exterior click the lower left corner (40,466) for the map. Damage, debris, portraits and Forbes consistent with the earlier passes | none new |
+| Back to Ratchet: disguise again | yes | Leaving Spitalfields takes Holmes to the bedroom and drops the costume; wardrobe **Open**, labourer's costume **Change** again, then the shop door **Enter** | none |
+| Agnes Ratchet, search and coffee | yes | **Reveal** ring (185), **Show** snuff box (184, 226), "send out Mr. Ratchet" (201), "look around" (180); coffee pot **Look** (217), kindling **Use** (183), work box **Examine** and **Dump** (219), wax seal **Look** (522), inventory sealing wax **Compare** (222), "coffee or strong tea" (2049); shop: shelves **Look**, "the real thing" (899); inventory coffee **Fill** on the pot (181), pot **Use** (182). Mr. Ratchet sits and eats once calmed, as in 1996 | **F56** (LMY-162, high): the burning fire draws as a pale framed box in the hearth |
+| The formula's return | yes | "difficult to find" (203), the wax (211), "what you know of Pratt" (213), "how did you return the formula" (225), Whitney (216), Pratt's leisure (212) | none new |
 
 | # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
 |---|---|---|---|---|---|
@@ -821,6 +825,47 @@ Scripting lessons (new):
   ("menu: closed"): send `key escape` twice with waits before a verb.
 - The room scroll after loading a save can differ from the live run (room 8:
   503 live, 521 loaded); recompute screen x from the object list.
+
+### Pass 16, 2026-12-04: Ratchet finished, Neville's steam room, the Ministry
+
+| Room / story point | Reached naturally | What was played and checked | New faults |
+|---|---|---|---|
+| Neville's Baths (34, 35) again | yes | After the formula's return: map, Baths, doorway above the statue (632,60) into the steam room; Whitney in the cabinet (hotspot (570,175)): "not completely forthcoming" (1040), "Pratt's murder and the return of the formula" (1037, 134). Leaving: arch back (403,215), then the exit just right of Watson (168,150) | **F57** (LMY-163, urgent): the reclining bather is shredded in the pack's frames |
+| Ministry of Defence (20) | yes | Map Ministry icon (scroll the map down about 160). Whitney back at the desk: "condition of the Dewar document" (1011), desk document **Examine** (135), "examine Dewar's formula" (1012) | none new |
+
+### Re-walk of earlier scenes with the pack of 2026-12-04
+
+The room people and several backgrounds changed during pass 16. Method: every
+saved position in `work/playtest/story-saves/` (435 saves) was loaded with the
+current pack, newest first; one view per scene and scroll position was kept (82
+views, 49 scenes) beside the same save rendered with `--no-pack`
+(`work/playtest/story-15/rewalk/`, script `story-15/rewalk.py`). I compared the
+pairs by eye on contact sheets and zoomed on the earlier fault spots. This
+checks standing views, not every animation frame or line of dialogue; the
+prologue rooms 9, 57, 59 and 80 and the close-ups with no save were not
+re-walked.
+
+| Fault | Room | Status 2026-12-04 |
+|---|---|---|
+| F41 (LMY-145) bust | 11 | fixed / no longer reproduces: bust drawn |
+| F42 (LMY-146) beaker box | 94 | fixed by background cut (`r2c-review.md` item 37); not re-checked here |
+| F43 (LMY-147) clouds | 16 | no longer reproduces in the standing view |
+| F44 (LMY-149) face on the sheet | 15 | fixed |
+| F45 (LMY-150) speckle strip | 13 | fixed |
+| F46 (LMY-151) missing shoes, bright room | 19 | fixed: shoes drawn, room dim |
+| F47 (LMY-152) white statue group | 28 | fixed: painted |
+| F48 (LMY-153) flag | 47 | fixed |
+| F49, F50 (LMY-154, LMY-155) Croydon overlays | 48 | fixed |
+| F51 (LMY-156) shed gibberish | 74 | gibberish gone, but no side-wall lettering is visible at all where 1996 shows it |
+| F52 (LMY-157) invented man | 50 | fixed |
+| F53 (LMY-158) piano haze | 50 | no longer reproduces |
+| F54 (LMY-159) phrenologist sign | 36 | fixed: lines readable |
+| F55 (LMY-160) bodiless legs | 38 | fixed |
+| F56 (LMY-162) fire box, new, high | 39 | open; `story-14/keep/ratch39_fire_box_pack_orig.jpg` |
+| F57 (LMY-163) shredded bather, new, urgent | 34 | open; `story-15/keep/nev34_recliner_pack_orig.jpg`, `nev34_recliner_frames.png` |
+
+One thing not filed: in the greengrocer's (37) the proprietor's sleeve, partly
+behind Holmes, looks smeared grey in the one view compared.
 
 ## Not covered (needs a second pass)
 
