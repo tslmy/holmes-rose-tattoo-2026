@@ -194,3 +194,7 @@ would show as a hard-edged old patch on the new background (compare F25, F50).
   - A proper route would redraw the scenery from the new background and restyle only the person. That is open as a
     follow-up.
 Smoke test of scenes 6, 10, 60 and 82 after these four went in: 4 of 4 render (`work/r2c7/smoke-scenery/`).
+
+48PDIE reverted to r2c7 (2026-12-04). The restyle drew the standing figure, who is Holmes in his grey cape, as a
+young man in an embroidered cape. It is a two-person object (the colonel dying and Holmes), so it is kept as r2c7,
+like 35BATHS. The pack now holds 351 room people.

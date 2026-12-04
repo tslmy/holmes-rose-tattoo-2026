@@ -641,7 +641,13 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       - 94BURNER sat on a pale box; it is identical to the background, so it is now fully transparent and the
         background's burner shows.
       - The parchment objects (94SLIST, 94LIST and the A variants) add the parchment and are left as they are.
+    - Croydon 48, follow-ups from the same engine checks:
+      - The rope objects are re-cut thin (`CLOSE=3 DIL=1`), so the rope no longer reads as a broad band.
+      - 48PCUT (the colonel with the sword) carried the same ground triangle; it is cut.
+      - The lying colonel 48PTALK and 48PDEAD sat on a mound of 1996 dirt. It is removed with
+        `helpers/dirtcut.py` (flood-fill from the bottom edge through ground colour, tolerance 14).
     - Re-checked and no longer reproducing in the current pack:
       - F43 (LMY-147), lab 16 clouds;
       - F41 (LMY-145), room 11 bust: drawn when `p11_flat.000` is loaded in normal play;
       - F53 (LMY-158), piano haze: 50OPIANO draws cleanly from `p16_s61k.000`.
+    - Full smoke test after these fixes: 80 of 80 scenes render (`work/r2c7/smoke-1204.log`); sidecar check passes.
