@@ -794,6 +794,8 @@ jump. Saves `work/playtest/story-saves/p16_*.000`, evidence
 | Lloyd-Jones at night (61) | yes | After Exit the room returns as 61 (flags -50, 61), same map icon. No standing man here. **Look** piano (394), **Wake** David (2050), "acquire the piano" (388), "May I play" (389), pedals **Play**, piano **Open** (863), cigar box **Remove** (395), banknotes **Examine** (864) | F53 (LMY-158, low): white haze on the opened piano's key cover |
 | Lloyd-Jones at night (61), banknotes | yes | "money in the piano" (390), "packet of fivers" (391), "recipe" (392), "Vincent" (393), banknotes **Confiscate** (865, 651), "expert" (647), **Exit** (545,190) | none new |
 | Spitalfields (36) | yes | Map icon (609,330) with the map at about (640,110). Market street: hotel arch, bills, grinder, sweeps, mudlarks, grocer, phrenologist; Holmes walks right with clicks at (635,400). Same layout, people and writing as 1996 | F54 (LMY-159): the phrenologist sign's small lines are unreadable |
+| Phrenologist's studio (38) | yes | Spitalfields door (385,280) **Enter** with the room walked right. Dr Totman behind the counter, charts, skeleton, skulls, torn wallpaper. Totman "Ratchet" (805) | **F55** (LMY-160, high): bodiless legs and shoes in the background under the front table; the back door is solid wood, glazed in 1996 |
+| Spitalfields greengrocer (37) | yes | Shop door at (540,240) after walking to the far right. Proprietor, security guard, produce, barrels, price cards, copy book, stairs; matches 1996 | none |
 
 | # | Room / story point | What is wrong | Sev | Evidence (`work/playtest/story-14/keep/`) | Linear |
 |---|---|---|---|---|---|
