@@ -885,11 +885,23 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | Lady Lockridge's town house (33) | yes | Walk up while she practises to stop her; piano **Look**, violin **Look**, her topics (508-516), **Accompany** (2045); sheet music **Pick Up** from beside the piano (879). Room keeps the 1996 look | none |
 | 221B bedroom, practice | yes | Cylinder 3 **Play**, phonograph **Crank** (1007), violin **Practice** (1008). Cranking must be redone after leaving the room | none |
 | Lockridge again, Hargrove unlocked | yes | "where Paganini went wrong" (516), violin **Play** (518), photographs **Look** (178), engagement portrait **Examine**, then **Inspect** (519, 40: Hargrove Studios on the map) | none |
+| Hargrove Studios (40) | yes | Map icon (80,227). Appointments book **Examine** (1735), portrait cards (1738), Hargrove: introduction, "Lawton portrait" (1752), "business is thriving" (1744, 1746), telephone, daguerreotypes, duplicate negatives, "collodion" (2081), "sample of your work" (1754); inventory photograph **Show** (1739) | **F60** (LMY-168, high): cine camera; **F61** (LMY-169, medium): green pixels at his feet |
+| Hargrove's private studio (51) | yes | Curtain **Draw** (278); camera, screen, chemicals, telephone looks; Hargrove "lucrative" (1713), "printing-out paper" (1714), "who hired you" (1716), daguerreotype (1718), "inform Scarrett" (1719), "negative library" (1715); rug **Examine** (2119), camera and rug **Move** (1705), cabinet **Open** (1708), inventory business card **Use** on it (1709), **Peruse** (1706), folder **Confiscate**, folder **Use** on the telephone, **Call** (54, 1710) | **F62** (LMY-170, low): added red lamp; **F63** (LMY-171, high): two cameras; **F64** (LMY-172, high): moved rug rectangle |
+| Import/export office (54) | yes | Map after the call (a click at the studio icon's old spot lands at Stitch's, 49; exit and use (192,296) with the map scrolled to about 470). Walk Holmes down first; calendar **Rip**, door **Slide** calendar (2127), lock **Use** needle (621), calendar **Retrieve** (brass key), lock **Unlock** with the key. Dim as in 1996 | **F65** (LMY-173, urgent): the required calendar is invisible |
+| Manager's office (55) | yes | "Major Mystery" (829), "confess" (830), looks (848-850, 858, 498, 852), "fish" (836), "aquarium" (838), drawer **Open** (846), "key" (833), "not slovenly" (837), trident **Pick Up** (2054), Watson "Neptune's badge" (843), trident **Look** (2111), tank **Break** (857), inventory pistol **Shoot** (2039), trident **Pick Up** from the floor (856), drawer **Unlock** with the trident (851), the three drawer items **Pick Up**, "composite" (840) | **F66** (LMY-174, high): Watson's revolver missing; **F67** (LMY-175, urgent): grey slab for the spilled water |
 
 | # | Room | What is wrong | Sev | Evidence (`work/playtest/story-15/keep/`) | Linear |
 |---|---|---|---|---|---|
-| F58 | 22 | Pure green pixels by the sofa (colour key in the `22FIRE` frames) | medium | `lawton22_green_pack_orig.png` | LMY-166 |
-| F59 | 26 | The darts minigame shows the room instead of the dartboard and scoreboard; it cannot be aimed with the pack, and winning it is required | urgent | `darts_board_pack_orig.jpg` | LMY-167 |
+| F58 | 22 | fixed 2026-12-05 (22FIRE frames cleaned). Was: pure green pixels by the sofa | medium | `lawton22_green_pack_orig.png` | LMY-166 |
+| F59 | 26 | fixed 2026-12-05 (engine `scummvm-phase5-darts`). Was: the darts minigame showed the room instead of the dartboard and scoreboard | urgent | `darts_board_pack_orig.jpg` | LMY-167 |
+| F60 | 40 | Victorian plate camera redrawn as a cine camera | high | `hargrove40_camera_pack_orig.jpg` | LMY-168 |
+| F61 | 40 | Bright green pixels at Hargrove's feet | medium | `hargrove40_green_pack_orig.png` | LMY-169 |
+| F62 | 51 | Added lit red table lamp | low | `studio51_lamp_pack_orig.jpg` | LMY-170 |
+| F63 | 51 | Moved camera leaves a second one in the background | high | `studio51_two_cameras_rug_box_pack_orig.jpg` | LMY-171 |
+| F64 | 51 | Moved rug draws as a rectangle | high | same image | LMY-172 |
+| F65 | 54 | The calendar needed for the door is invisible | urgent | `import54_calendar_pack_orig.png` | LMY-173 |
+| F66 | 55 | Watson's revolver is gone | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
+| F67 | 55 | Spilled aquarium water draws as a solid grey slab (`55FTANK2`) | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
 
 ## Not covered (needs a second pass)
 
