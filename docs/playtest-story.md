@@ -912,7 +912,7 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | The Weary Punt, second visit (52) | yes | "a place in the back" (1147), inventory money **Give** (1152), matches **Show** (1151), "bona fides" (1148), "the words you're looking for", password typed as "going east" (149), curtain **Enter** | none |
 | Opium den (53) | yes | Scarrett **Look** starts the confrontation | **F69** (LMY-177, high): bright, clear room with daylight windows |
 | Finale: Weary Punt, Mycroft's sickroom (77), the audience (56), 221B epilogue (82) | yes | Advanced through all dialogue; frames compared with `--no-pack` | **F71** (LMY-179, medium): the bullet-hole pattern is missing in 82 |
-| End credits | at first no, then yes | The first engine aborted as the credits started (F70, fixed). With `scummvm-phase5-credits` they scroll to "FIN", after which the engine aborts | **F73** (LMY-181, urgent) |
+| End credits | yes, after two engine fixes | Aborted at the start (F70) and after "FIN" (F73); with `scummvm-phase5-fin` they play through and the game stays on 221B | none open |
 
 | # | Room | What is wrong | Sev | Evidence (`work/playtest/story-15/keep/`) | Linear |
 |---|---|---|---|---|---|
@@ -920,17 +920,17 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | F69 | 53 | fixed 2026-12-05 (commit 439093e; re-checked from `p16_den.000`, den dim again). Was: redrawn bright with daylight windows | high | `den53_light_pack_orig.jpg` | LMY-177 |
 | F70 | 82 | fixed 2026-12-05 (engine `scummvm-phase5-credits`; credits scroll to "FIN"). Was: assert as the credits started | urgent | `credits_crash_bt.txt` | LMY-178 |
 | F71 | 82 | fixed 2026-12-05 (re-checked in the finale replay). Was: bullet-hole pattern missing | medium | `epilogue82_wall_pack_orig.jpg` | LMY-179 |
-| F72 | 53 | White outline around the brazier in the re-lit den | medium | `den53_brazier_halo_pack_orig.png` | LMY-180 |
-| F73 | 82 | Engine assert in `eraseCredits` right after "FIN" (reproduced twice) | urgent | `story-10/fin4/stdout.log` | LMY-181 |
-| F74 | 52 to 77 | Intermittent `_talkToAbort` assert at the scene change after the shooting (seen once) | medium | none kept | LMY-182 |
+| F72 | 53 | fixed 2026-12-05 (commit 54f06f3; re-checked from `p16_den.000`, no white fringe). Was: white outline round the brazier | medium | `den53_brazier_halo_pack_orig.png` | LMY-180 |
+| F73 | 82 | fixed 2026-12-05 (engine `scummvm-phase5-fin`; finale replayed past "FIN", game stays on 221B). Was: assert after the credits | urgent | `story-10/fin4/stdout.log` | LMY-181 |
+| F74 | 52 to 77 | fixed 2026-12-05 by code change (the stale flag now warns instead of aborting); one replay passed with no abort, but the fault was intermittent and was not triggered again | medium | none kept | LMY-182 |
 
 ## Result of the natural play-through (2026-12-05)
 
 The story has been played from a new game to the 221B epilogue by scripted
 input, with no scene jumps or save-flag edits. Since the fix for F70 (engine
-`scummvm-phase5-credits`) the credits play through to the closing "FIN" screen;
-the engine then aborts (F73). One of the replays also aborted earlier in the
-finale (F74, intermittent). Earlier "not complete" statements in this file are
+`scummvm-phase5-credits`) the credits play; with `scummvm-phase5-fin` they run
+past the closing "FIN" screen and the game stays on the final 221B scene without
+an abort (F73, F74 fixed). Earlier "not complete" statements in this file are
 superseded by this section.
 
 One step was not played with the pack: the darts match was won with
@@ -939,17 +939,14 @@ done by scripted key presses. Not every optional dialogue, animation or room
 object was tried, and side stops on the walkthrough that the game never required
 (Telegraph, Hemming, some of Fanshawe's circle) rest on the earlier passes.
 
-Open play-through faults from passes 16-18 (2026-12-05, after commit 439093e):
+Open play-through faults from passes 16-18 (2026-12-05, after commit 54f06f3):
 
 | # | Linear | What | Sev | Waiting on |
 |---|---|---|---|---|
-| F73 | LMY-181 | engine aborts after "FIN" | urgent | engine fix |
 | F60 | LMY-168 | Hargrove's camera redrawn as a cine camera | high | gaming PC |
 | F63 | LMY-171 | second camera left in room 51 | high | gaming PC |
 | F64 | LMY-172 | moved rug rectangle in room 51 | high | gaming PC |
 | F68 | LMY-176 | sailor sprite never redrawn (`opium_vgs` frames are placeholders) | high | gaming PC |
-| F72 | LMY-180 | white outline round the den brazier | medium | not started |
-| F74 | LMY-182 | intermittent abort in the finale | medium | not started |
 
 So the fault table is **not** empty. Older art issues are also still open or in
 progress in Linear (for example LMY-75, 81, 82, 83, 85, 89, 90, 130, 132, 134,
