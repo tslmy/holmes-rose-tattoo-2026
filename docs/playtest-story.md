@@ -868,6 +868,29 @@ re-walked.
 One thing not filed: in the greengrocer's (37) the proprietor's sleeve, partly
 behind Holmes, looks smeared grey in the one view compared.
 
+## Seventeenth pass: lab document to Hargrove (pack r2c7 after commit 0b5aacd)
+
+Same rules: scripted input only, no scene jumps or flag edits.
+
+| Room / story point | Reached naturally | What was played and checked | New faults |
+|---|---|---|---|
+| 221B lab, the Ministry document | yes | Lab bench: inventory document **Examine**, then on the bench **Taste**, **Smell**, **Analyze** (close-up 96); scissors on the formula, piece, ferric sulphate, distilled water, then iron nitrate into the beaker (869), **Exit** | none |
+| 221B delivery | yes | Leaving and re-entering 221B brings Farthington's note (986, 126). The wall dots seen on entry are Holmes's bullet marks, same in 1996 | none |
+| Farthington's, Bledsoe (27) | yes | Map icon after nudging the map left from (640,0); Bledsoe's topics (1379-1384, 288) | none |
+| The Weary Punt, first visit (52) | yes | Curtain, barman, parrot **Look** (1150, 1156, 1158), matches (1143), Watson on the macaw and a drink (1153). Leave by the back door (248,172). Room, patrons, parrot as in 1996 (pack brighter) | none |
+| Lawton's drawing room (22) | yes | "the ring" (951), "nothing further to tell me" (955; shown out). Return: Jenkins | **F58** (LMY-166, medium): bright green pixels beside the sofa |
+| Billiard Academy, the darts (26) | yes, one step without the pack | Looks (593, 741, 743, 742), Jock and the barman's chain to the darts (533, 535, 716-720, 529, 537, 538), "a game of 301". With the pack the dartboard is not shown, so the match was played with `--no-pack`, by timed key presses (16 frames per bar for a single 20; a single 1 finished it), and won (531). Back with the pack: "another match" (539), Jenkins (532, 543), "special tips" (541) | **F59** (LMY-167, urgent): the room background covers the dartboard |
+| Billiard room (23) | yes | Doors open now; Jenkins "ready for our chat" (667), "cut to the chase" (936), "something you want" (937, 154). Room as in 1996 | none |
+| Drawing room: music and album | yes | Sheet music **Study** (152), piano **Look** (948); Jenkins "music aficionado" (672), "who accompanies" (680), "Lady Lockridge" (676, 33), "these selections" (681); album **Unlock** with the needle (171), **Browse** (2021), "all of Lawton's photographs" (674), "missing photo" (678) | none new |
+| Lady Lockridge's town house (33) | yes | Walk up while she practises to stop her; piano **Look**, violin **Look**, her topics (508-516), **Accompany** (2045); sheet music **Pick Up** from beside the piano (879). Room keeps the 1996 look | none |
+| 221B bedroom, practice | yes | Cylinder 3 **Play**, phonograph **Crank** (1007), violin **Practice** (1008). Cranking must be redone after leaving the room | none |
+| Lockridge again, Hargrove unlocked | yes | "where Paganini went wrong" (516), violin **Play** (518), photographs **Look** (178), engagement portrait **Examine**, then **Inspect** (519, 40: Hargrove Studios on the map) | none |
+
+| # | Room | What is wrong | Sev | Evidence (`work/playtest/story-15/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F58 | 22 | Pure green pixels by the sofa (colour key in the `22FIRE` frames) | medium | `lawton22_green_pack_orig.png` | LMY-166 |
+| F59 | 26 | The darts minigame shows the room instead of the dartboard and scoreboard; it cannot be aimed with the pack, and winning it is required | urgent | `darts_board_pack_orig.jpg` | LMY-167 |
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
