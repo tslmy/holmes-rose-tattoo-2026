@@ -942,14 +942,12 @@ object was tried, and side stops on the walkthrough that the game never required
 (Telegraph, Hemming, some of Fanshawe's circle) rest on the earlier passes.
 
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
-commit 2beb42f with `scummvm-phase5-fin`): none. F58-F61 and F63-F76 are fixed;
-F62 is accepted. F74 was intermittent: its fix passed one replay but the fault
+commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
+F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77. F74 was intermittent: its fix passed one replay but the fault
 was not triggered again.
 
-Older art issues are still open or in
-progress in Linear (for example LMY-75, 81, 82, 83, 85, 89, 90, 130, 132, 134,
-137); I did not re-audit the fault tables of passes 1-15 against the current
-pack beyond the 2026-12-04 re-walk above.
+Older art issues from passes 1-15 are audited below; the rest of those passes'
+fault tables was not re-audited beyond the 2026-12-04 re-walk above.
 
 The second re-check played the floor safe from `p16_cab2.000` (business card
 **Use**, with the `-invmenu` engine for that one step; **Peruse**;
@@ -962,6 +960,43 @@ walk (no play-through save uses it) was not seen.
 The third re-check dumped the four `r2_*` safe saves again, replayed **Peruse**
 and **Confiscate** from `r2_open`, and walked and stopped the sailor at
 Rumsey's.
+
+## Audit of older art issues (2026-12-05, pack at commit 2beb42f, engine `scummvm-phase5-fin`)
+
+Each spot was loaded from a play-through save and compared with `--no-pack`.
+Scenes 9, 59, 71, 81 and 91 have no save, so they were reached with the
+post-load scene jump (as the original evidence was); that is for viewing only,
+not play. Evidence is in `work/playtest/story-17/keep/`.
+
+| Issue | What was checked | Result | Evidence |
+|---|---|---|---|
+| LMY-75 | Room 18 water and foam (`p16_gun`), room 53 hookah (`p16_den`) | **fixed in current pack**: no dithered 1996 water or foam, no box round the hookah (room 18 has a separate new fault, F77) | `s18_water_rope.png`, `s53_hookah.png` |
+| LMY-81 | Title, scene 91 | **still visible**: horizontal torn bars along the roof lines and a doubled "Walters & Co" sign | `s91_title_sky.png` |
+| LMY-82 | London map (from `p16_bak5`; whole map image) | **still visible**: modern motor boats, a blue steel bridge, bus-like vehicles | `s100_map_full.png` |
+| LMY-83 | Baker Street, Holmes standing, walking, stopping (`p16_bak5`) | **fixed in current pack** for Holmes and Watson (same costume and detail in all poses). The boy by the railings is still low-resolution | `s01_hero_stand_walk.png` |
+| LMY-85 (a) | Baker Street stall interior | **fixed in current pack** | `s01_stall.png` |
+| LMY-85 (b) | Scenes 9 and 59 | **still visible**: mean luma 54 vs 25 (scene 9) and 88 vs 48 (59); 59's window shows daylight | `s91_s09_s59.png` |
+| LMY-85 (c) | Card close-ups 71 and 81 | **still visible**: the surround is tinted red, as it also is without the pack | `s71_s81late_s53.png` (71), `s81_card.png` (81) |
+| LMY-89 | Room objects cutting actors, scenes 15, 14, 53 | **still visible** in part: actors and table legs are no longer cut wrongly, but the morgue sheets and the cot in room 53 (`53COT2`) keep jagged 1996 outlines. Other rooms named in that issue were not re-checked | `s15_sheets.png`, `s14_s15.png`; cot: `s53_cot.png` |
+| LMY-90 | Pale halos and clipping, scenes 1, 4, 13, 14, 15 | **fixed in current pack**: no pale halo beside any actor in these stills | `s01_hero_stand_walk.png`, `s04_s13.png`, `s14_s15.png` |
+| LMY-130, room 31 | Blanket after **Pick up** (`p16_blank`) | **still visible**: the blanket stays painted into the background; gone without the pack. The hoop is only examined in play (it is painted into the plate too) | `s31_blanket_hoop.png` |
+| LMY-130, room 39 | **Move** on the bust (`p16_ratch19`) | not visible: the bust stands in the same place before and after, with and without the pack. The bust and cupboard are painted into the plate; no step reached removes them | `s39_bust.png` |
+| LMY-132, room 53 | Wall lever during the finale (`p16_den`) | **still visible**: a dark box of 1996 wall with the thin lever over the redrawn lamp | `s53_lever_pack_orig.png` |
+| LMY-132, room 61 | Player-piano pedals while pumping (`p16_s61k`, **Load**, **Play**) | **still visible**: a dark 1996 box round the pedals during `50HPUMP` | `s61_pedals_pack_orig.png` |
+| LMY-134, room 11 | **Move** on the bust (`p12_parch`) | **fixed in current pack**: one bust before and after | `s11_bust_move.png` |
+| LMY-134, room 23 | Table at rest and after **Move** (`p16_bill`); background image | **fixed in current pack**: the plate has no balls, and one set shows. The moving-ball animation `23BALLSH` was not triggered | `s23_table_move.png` |
+| LMY-137 | Room 23 table (`p16_bill`) | **still visible**: small dark-green squares above the left ball and on the far cushion | `s23_green_squares.png` |
+
+New in this audit:
+
+| # | Room | What is wrong | Sev | Evidence (`work/playtest/story-17/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F77 | 18 | The tied rope (`18ROPET`) draws as an opaque rectangle beside the boatman | high | `s18_water_rope.png` | LMY-185 |
+
+Seen but not confirmed, not filed: the constable at Scotland Yard (scene 4) has
+a helmet that reads like headphones in some frames
+(`s04_constable.png`), and the jumped card close-up 81 shows a small box
+round the coin (`s81_card.png`).
 
 ## Not covered (needs a second pass)
 
