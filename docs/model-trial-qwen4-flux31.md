@@ -2,14 +2,16 @@
 
 Two models released this week, checked against what the pipeline runs now.
 
-**Short answer:** neither changes the pipeline today. FLUX 3.1 cannot run
-locally; do not adopt. Qwen4 is still untested because its download fails on the
-second laptop; keep the current model until it has run the same tests.
+**Short answer:** Qwen4 is worth adopting for delegated coding: it passed the
+same six runs in about half the time. Keep `qwen3.8-27b` for vision checks.
+Switching the default waits for approval (LMY-165). FLUX 3.1 cannot run
+locally; do not adopt.
 
-| New model | Role it would take | Current model | State of this trial |
+| New model | Role | Current model | Verdict |
 | --- | --- | --- | --- |
-| Qwen4-35B-A3B | delegated coding and vision checks (second laptop) | `qwen/qwen3.8-27b` Q4_K_M in LM Studio | baseline measured; Qwen4 not run: download fails on the laptop |
-| FLUX 3.1 Image | background redraws, references, image edits | Qwen-Image-Edit 2511 (PC, ComfyUI); FLUX.2 klein 4B (laptop image server) | not run: no open weights |
+| Qwen4-35B-A3B | delegated coding (second laptop) | `qwen/qwen3.8-27b` Q4_K_M | adopt (needs approval) |
+| Qwen4-35B-A3B | vision checks | `qwen/qwen3.8-27b` Q4_K_M | not worth switching |
+| FLUX 3.1 Image | redraws, references, image edits | Qwen-Image-Edit 2511 (PC, ComfyUI); FLUX.2 klein 4B (laptop image server) | not worth it now: no open weights; not run |
 
 ## FLUX 3.1 Image
 
@@ -84,97 +86,108 @@ accept the cost and the terms.
   support (llama.cpp PR 33626). The ggml-org build reads the n-gram table from
   disk, so it does not occupy RAM.
 
-### Fit
+### Fit and setup
 
 The second laptop is an M5 Max with 128 GB (107.5 GiB usable by the GPU,
-LM Studio's own survey). The current model, loaded with a 262k context and four
-slots, is estimated at 49.3 GiB (33.8 GiB at 131k). A Q4 build of Qwen4 should
-fit beside it; speed tests should still run one model at a time. The laptop's
-free disk could not be read from here; its models already take 241 GB. Whether
-its llama.cpp runtime (2.84.0) loads `qwen4_moe` is untested.
+LM Studio's own survey). LM Studio's load estimates:
 
-### Setup: blocked on the download
+| Context (4 slots) | Qwen4 Q4_K_M | `qwen3.8-27b` Q4_K_M |
+| --- | --- | --- |
+| 131k | 39.8 GiB | 33.8 GiB |
+| 262k | 44.1 GiB | 49.3 GiB |
+| 1M | 69.9 GiB | beyond its maximum |
 
-| Attempt (all aimed at the laptop) | Result |
-| --- | --- |
-| LM Studio REST download, `ggml-org` Q4_K_M | job accepted, failed with 0 bytes |
-| LM Studio REST download, `lmstudio-community` Q4_K_M | "Timed-out"; job `job_b6fc98c4a8` failed with 0 bytes, also after a restart |
-| `lms get --host` | refused: the remote client lacks `plugins.install` permission |
-| SSH | port 22 refused |
+So both models fit together at 131k (73.6 GiB). Its llama.cpp runtime loads the
+model (architecture `qwen4exp`, 37.0 GB with the vision projector).
 
-This Mac downloads from Hugging Face normally (about 21 MB/s), but its 32 GB
-cannot run the model. The fetch has to be started on the laptop itself:
+LM Studio's own download of the model failed repeatedly from here (REST jobs
+ended with 0 bytes, `lms get --host` lacks permission, SSH is closed); the
+download was completed on the laptop itself. The model is in
+`tools/opencode/opencode.json` as `lmstudio-remote/qwen/qwen4-35b-a3b`, thinking
+off (`reasoning_effort: "none"`; the value `off` that LM Studio lists is
+rejected by its OpenAI-style endpoint). LM Studio flags the model as not
+trained for tool use, but tool calls worked in all runs.
 
-```bash
-hf download lmstudio-community/Qwen4-35B-A3B-GGUF Qwen4-35B-A3B-Q4_K_M.gguf mmproj-Qwen4-35B-A3B-BF16.gguf --local-dir ~/.lmstudio/models/lmstudio-community/Qwen4-35B-A3B-GGUF
-```
+### Results against `qwen/qwen3.8-27b`
 
-LM Studio may still hold a partial file of the same name from the failed jobs;
-cancel that download in its window first.
-
-### Baseline: `qwen/qwen3.8-27b` (measured 2026-12-04)
-
-Setup as in production: Q4_K_M GGUF, 262k context, MTP draft of 3 tokens,
-thinking off.
+Measured 2026-12-04, one model at a time, thinking off on both. The current
+model ran as in production (262k context, MTP draft of 3 tokens). Qwen4 ran as
+it had been loaded (1M context, 4 slots, **no draft model**).
 
 **Delegated coding.** Three past delegate tasks, replayed twice each: the tree
 is exported at the commit that added the reviewed module, the module is
 deleted, and OpenCode gets the task's original prompt and acceptance test.
+All 12 runs passed and no test file was edited.
 
-| Task | Run 1 | Run 2 | Original run (2026-11-21/22) |
+| Task | 3.8, runs 1 / 2 | Qwen4, runs 1 / 2 | Original run (2026-11-21/22) |
 | --- | --- | --- | --- |
-| `it8-1-maptiles` (tiling and seam blending) | pass, 776 s, 86 tool calls, 27k tokens out | pass, 510 s, 56, 19k | pass, 260 s |
-| `p3-1-propagate` (optical-flow propagation) | pass, 610 s, 57, 20k | pass, 425 s, 36, 15k | pass, 340 s |
-| `p3-4-grades` (palette colour fit, CLI) | pass, 403 s, 52, 14k | pass, 223 s, 23, 6k | pass, 809 s |
+| `it8-1-maptiles` (tiling and seam blending) | 776 / 510 s | 397 / 428 s | 260 s |
+| `p3-1-propagate` (optical-flow propagation) | 610 / 425 s | 169 / 315 s | 340 s |
+| `p3-4-grades` (palette colour fit, CLI) | 403 / 223 s | 111 / 121 s | 809 s |
+| **All six** | **2947 s** | **1542 s** | |
 
-6 of 6 passed and no test file was edited. Wall time for the same task and
-model varies by up to 2x, so a new model needs at least two runs per task, and
-only a large difference means anything.
+| Per run (tool calls, tokens out) | 3.8 | Qwen4 |
+| --- | --- | --- |
+| maptiles | 86, 27k / 56, 19k | 89, 32k / 78, 36k |
+| propagate | 57, 20k / 36, 15k | 31, 12k / 19, 15k |
+| grades | 52, 14k / 23, 6k | 29, 6k / 45, 8k |
+
+Qwen4 beat the current model's faster run on every task. The gain comes mostly
+from speed: it wrote a similar number of tokens (110k against 102k). Time for
+the same task and model still varies by up to 2x, and three tasks are a small
+sample. Only the acceptance tests judged the code; the implementations were
+not reviewed line by line.
 
 **Speed** (LM Studio's own figures, three runs, prompt cache defeated):
 
-| Prompt | Prompt processing | Generation |
+| | 3.8 | Qwen4 |
 | --- | --- | --- |
-| short (60 tokens in, 800 out) | first token after 0.3 s | 58 to 63 tokens/s |
-| long (15.3k tokens in, 600 out) | about 625 tokens/s (first token after 24 to 25 s) | 44 to 45 tokens/s |
+| Generation, short prompt (60 tokens in) | 58 to 63 tokens/s | 102 tokens/s |
+| Generation, long prompt (15.3k tokens in) | 44 to 45 tokens/s | 97 to 99 tokens/s |
+| First token, long prompt | 24 to 25 s (about 625 tokens/s) | 8.1 to 8.4 s (about 1850 tokens/s) |
 
 **Vision**, on crops from the November background fixes:
 
-- Sign lettering (scene 36, three redraws and the unfixed original): 4 of 4
-  right. It kept both misspellings ("evelvated", "evelivated") and said the
-  garbled lines were unreadable. On the scene-74 stencil, whose letters really
-  are broken, it read "LIGITER THAN AIM CLUB" and said some were distorted.
-- "What changed between these two pictures" (6 pairs): it named the intended
-  edit in 6 of 6, but 5 answers also reported changes that are not there (a
-  vase added, jars removed, a new hinge, objects on the floor, a face that the
-  original already had). It is usable to confirm that an edit happened, not to
-  certify that nothing else changed.
-- 2 to 7 s per call.
-- Contact sheets of the pictures used (local only):
-  `work/model-trial/images/vision-signs-edits.jpg` and
-  `work/model-trial/images/vision-diff-pairs.jpg`. There are no FLUX 3.1
-  comparison images, because nothing was run on it.
+| | 3.8 | Qwen4 |
+| --- | --- | --- |
+| Sign lettering, scene 36 (3 redraws and the unfixed original) | 4 of 4 | 3 of 4: read "BRAINS EVELVATED" as "BRAIN EVELATED" |
+| Scene-74 stencil, whose letters really are broken | "LIGITER THAN AIM CLUB", said some letters were distorted | "LIGITER THAN ATH CLUB", no warning |
+| "What changed" (6 before/after pairs): intended edit named | 6 of 6 | 6 of 6 |
+| Answers that also reported changes that are not there | 5 of 6 | 5 of 6 |
+| Time per call | 2 to 7 s | 1 to 3 s |
+
+Qwen4 also ignored letter case in two of the sign readings. Its false changes
+included "CLUB" turning into "CUUB" on a door that did not change, and a
+different chandelier. Both models are usable to confirm that an edit happened,
+not to certify that nothing else changed. (On the scene-38 pair one floor joint
+mark really is new; both models described the marks wrongly.)
+
+Contact sheets of the pictures used (local only):
+`work/model-trial/images/vision-signs-edits.jpg` and
+`work/model-trial/images/vision-diff-pairs.jpg`. There are no FLUX 3.1
+comparison images, because nothing was run on it.
 
 **One thing seen in the runs:** `opencode --auto` is not confined to the task's
-directory. In one run the agent, working in a scratch export, looked up the
-same module in the main checkout (checksum only, it did not read it) and
-deleted `__pycache__` folders under the main checkout's `tools/`.
+directory. In one `qwen3.8` run the agent, working in a scratch export, looked
+up the same module in the main checkout (checksum only, it did not read it) and
+deleted `__pycache__` folders under the main checkout's `tools/`. No Qwen4 run
+touched the main checkout's `tools/` or `.claude/`.
 
-### Recommendation: no change yet
+### Recommendation
 
-Keep `qwen/qwen3.8-27b`. Qwen4 has not run here, so there is nothing to compare
-it with. On paper it is worth the trial: Apache-2.0, vision input, and few
-active parameters for its size. Adopt it for delegation if it passes the same
-six runs in clearly less time, and for vision checks only if it keeps the 4 of 4
-sign readings and reports fewer changes that are not there.
+**Delegated coding: adopt Qwen4.** Same six of six passes in 52% of the time,
+Apache-2.0, and it fits the laptop. The default stays `qwen/qwen3.8-27b` until
+the switch is approved (LMY-165). Until then a task can opt in with
+`model = "lmstudio-remote/qwen/qwen4-35b-a3b"` in its TOML. Switching means
+changing that default in `tools/remaster/stages/delegate.py`, `model` in
+`tools/opencode/opencode.json` and the notes in `docs/local-models.md`, and
+loading it at 131k or 262k instead of 1M to save memory.
 
-### To finish the trial once the model is on the laptop
+**Vision checks: keep `qwen3.8-27b`.** Qwen4 is faster but read one sign wrong,
+and it is no better at spotting changes.
 
-The scripts and all raw outputs are local, in `work/model-trial/`.
+Not tested: Qwen4 with an MTP draft model, with thinking on, with parallel
+requests, or on video input.
 
-1. Check it loads: `lms load <key> -c 131072 --estimate-only --host 10.0.0.26`.
-   Turn on the MTP draft if LM Studio offers it, to match the baseline.
-2. Add the model to `tools/opencode/opencode.json` next to the 3.8 entry.
-3. `llm_bench.py <key> qwen4` (speed and vision), then `llm_delegate.py
-   lmstudio-remote/<key> qwen4-r1` and `... qwen4-r2`, with `SCRATCH` and
-   `WORKTREE` set; `transcript_stats.py` prints the table figures.
+Scripts and raw outputs are local, in `work/model-trial/` (`llm_bench.py`,
+`llm_delegate.py`, `transcript_stats.py`).
