@@ -743,3 +743,24 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       Both in fork commit `fe2615c73`, frozen as `scummvm-phase5-fin`; release profile, `docs/reproducing.md` and
       the smoke script use it. Finale replayed with the play-through's `fin4.txt` from `p16_den.000` through "FIN" and
       on (`work/playtest/story-10/finfix`), no assert; smoke 80/80 (`work/r2c7/fin/report.json`).
+    - F60, F63, F64, F68 (LMY-168, 171, 172, 176), done on the gaming PC on 2026-12-05
+      (`work/gaming-pc-canims/helpers/pcedit.py`, `work/gaming-pc-canims/opiumwalk.py`):
+      - F60 and F63, the camera: the objects 40CAM (`scene_040/room_009`) and the scene 51 camera (`scene_051/room_003`)
+        are redrawn as a Victorian wooden plate camera with a black focusing cloth on a wooden tripod. The studio grey
+        is keyed out inside a widened 1996 outline (`key=True`; the thin new tripod legs do not follow the 1996
+        outline), with the grey floor shadow at the feet removed, and the result dimmed to 0.8 for the rooms. The
+        painted cine cameras in both backgrounds are removed (`bg40_cam`, box 720,500-890,780 at 2x, chair and
+        telescope kept; `bg51_cam`), so no second camera shows. Previews in `work/r2c7/bgfix/<tag>/preview.jpg`.
+      - F64, the moved rug 51CARP2 (`scene_051/room_008`): redrawn from the clean background as the rug's end rolled
+        back over a small floor plate (`objbg51_rug`); it blends into the floor with no rectangle.
+      - F68, the sailor disguise: `opium_vgs` (95 frames) redrawn by the hero walk route (`opiumwalk.py`: references
+        per direction from Holmes's refs, VACE walk videos driven by the 1996 frames, segmentation matte). The 1996
+        frames are near-black in the room-53 palette (LMY-119), so they are brightened (gamma 0.45) for the drive and
+        the result is not colour-matched to them; the costume is described from the brightened sprite and the game
+        screenshot (cap, eyepatch on the right eye, beard, almost black pea jacket, striped jersey). The back views
+        use a costume text without the jersey (it otherwise showed stripes across the back). Gates: 7 of 10 ranges
+        pass; 036, 081 and 088 have crawl 3.1-3.5 (gate 3.0) and look steady. GIFs in `work/gaming-pc-opiumwalk/gifs`.
+      - `coat3_vgs` (the same 95-frame gown walk in room 1's palette, identical outlines to `coatwalk_vgs`) now uses
+        the redrawn `coatwalk_vgs` frames and sidecar.
+      - Backups: `work/r2c7-bgfix-backup/` (objects under `sprites/`, backgrounds),
+        `work/r2c7-opium-backup/` (both walk sets).

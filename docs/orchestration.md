@@ -477,14 +477,13 @@ Next, in order:
   37-38). F56-F59, F61, F65-F67 and F69-F74 are fixed; F62 is accepted. Four were engine fixes: the darts board
   (F59), the credits asserts (F70, F73) and a stale talk flag at a scene change (F74). The engine is now
   `scummvm-phase5-fin`.
-- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`).
+- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`; again after the gaming-PC fixes, `work/r2c7/pcfix/report.json`).
 - **Natural play-through:** played from a new game to the 221B epilogue (`docs/playtest-story.md`, eighteenth
   pass and "Result of the natural play-through"); the credits run to "FIN" and the game stays on the final 221B scene with no abort
   (`work/playtest/story-10/finfix`).
 - **Review request:** LMY-161 ("Needs approval") asks the user to look at the build. It gives the pack path
   `generated/playable-overrides-2x-sprites-r2c7` and the run command (`docs/reproducing.md` §3, with
   `--extrapath`/`--themepath` pointing at `work/engine/scummvm-playtest/`).
-- **Open, waiting for the gaming PC:** F60 (LMY-168) and F63 (LMY-171), Hargrove's camera; F64 (LMY-172), the moved
-  rug in room 51; F68 (LMY-176), the sailor disguise walk set `opium_vgs`, which was never redrawn (all 95 pack
-  frames are black placeholders, so the game shows the 1996 pixels; `coat3_vgs` is the same). Jobs for F60, F63
-  and F64 are ready in `work/gaming-pc-canims/helpers/pcedit.py`.
+- **Gaming-PC faults, done 2026-12-05:** F60 and F63 (the camera, redrawn as a plate camera, the painted cine
+  cameras removed from both backgrounds), F64 (the moved rug) and F68 (the sailor disguise walk `opium_vgs`
+  redrawn; `coat3_vgs` now uses the redrawn gown walk). Details in `docs/r2c-review.md`.
