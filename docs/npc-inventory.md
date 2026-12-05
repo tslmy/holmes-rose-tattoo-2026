@@ -3,16 +3,20 @@
 These are the cAnims the 587-entry hero list (`work/gaming-pc-canims/plan.json`, cAnim names with H or W as the third
 letter) does not cover. There are 180 of them, 7606 frames. Classified by eye from the 1996 middle frames.
 
-## Character sprite sets: already photoreal
-The walk and talk sets in the r2c7 pack (`sprites/*_vgs`) already show the photoreal actors:
-- Holmes (cape, gown, coat), Watson, Mycroft, Wiggins, Toby;
-- the man in the cap and brown jacket (`gt*`, `gts*`), the sailor-capped man (`ct*`), the boy (`it*`), `jt*`, `qt*`,
-  `tux`, `green`.
+## Character sprite sets (walks and turns)
+Corrected 2026-12-05 (LMY-186). Most of these sets were never redrawn and had no `frames.json`, so the
+palette-safe engine drew the 1996 pixels; next to the restyled room objects and cAnims they did not match. They are
+now redrawn by the hero walk route (`work/gaming-pc-canims/walkset.py`, casting pictures as identity) and carry a
+sidecar:
+- Wiggins: `wiggins`, `it*` (`cast_boy`); the capman: `green`, `gt*`, `gts*` (`cast_capman`); the NPC sailor:
+  `ct*` (`cast_sailor`); Watson bare-headed: `nohat`, `jt*`; Holmes in evening dress: `tux`, `qt*`; Holmes's gown
+  turns: `3t*`, `ht*`; Mycroft: `mycroft`.
+- Redrawn earlier: Holmes's cape walk and turns (`svgawalk`, `t*`), Watson (`watson`, `tw*`), the gown walk
+  (`coatwalk`, and `coat3`, which has the same outlines), the sailor disguise (`opium`).
+- Toby (`toby`, the dog) keeps the smooth 2x upscale of the filmed dog (the walk route is built for people); it
+  now has a sidecar so the upscale shows instead of the 1996 pixels.
 
-`res*_vgs` are map pictures, not characters. The `coat3` and `opium` middle frames are black silhouettes; check them
-in the engine.
-So the walks need no new casting. Their figures can serve as the casting reference (`who_pic`) for the same
-person's cAnims.
+`res*_vgs` are map pictures, not characters.
 
 ## Hero cAnims without an H/W name: 36 plus 82WPIPEC (already kept)
 Holmes alone: 03REMOVE, 03PINUP, 03MUSIC, 03EXIT, 03CUE1, 03MODEL1, 03MODEL2, 03CHEST, 03CUE2, 03CUE3, 03CUEBK1, 03CUEBK2, 03CUEBK3, 03PHONO, 03DRESS, 03DRESIN, 03MODEL3, 08CHUSE, 10EXAMP, 10SHOKEY, 10SHCARD, 10SHNOTE, 11BIBGET, 12EXIT, 12SHNOTE, 15OPEN4, 15SNIFF, 42SHOW, 52COIN, 52MACHDN, 52MACHUP, 67PACE1, 67VIO, 67DRINK, 73TRING, 73LRING, 82WPIPEC.

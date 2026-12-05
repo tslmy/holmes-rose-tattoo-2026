@@ -477,7 +477,7 @@ Next, in order:
   37-38). F56-F59, F61, F65-F67 and F69-F74 are fixed; F62 is accepted. Four were engine fixes: the darts board
   (F59), the credits asserts (F70, F73) and a stale talk flag at a scene change (F74). The engine is now
   `scummvm-phase5-fin`.
-- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`; again after the gaming-PC fixes, `work/r2c7/pcfix3/report.json`).
+- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`; again after the gaming-PC fixes, `work/r2c7/walks/report.json`).
 - **Natural play-through:** played from a new game to the 221B epilogue (`docs/playtest-story.md`, eighteenth
   pass and "Result of the natural play-through"); the credits run to "FIN" and the game stays on the final 221B scene with no abort
   (`work/playtest/story-10/finfix`).
@@ -489,3 +489,7 @@ Next, in order:
   redrawn and loaded via its sidecar, with grey gaps between limbs removed (F75); `coat3_vgs` now uses the redrawn gown walk).
   F64 turned out to be the floor safe: its three states and the folder in it (F76) are redrawn over the rolled-back rug. Details in
   `docs/r2c-review.md`.
+- **Older art issues (audit 2026-12-05, `docs/playtest-story.md`):** the ones still visible are fixed (rope, lever
+  and pedal boxes, jagged cots and sheets, billiard felt, Diogenes Club light, room 31 blanket, title sky, map river
+  traffic and bridge). The NPC and hero-costume walk and turn sets (29 sets, LMY-186) are redrawn and loaded via
+  sidecars. Details in `docs/r2c-review.md`.

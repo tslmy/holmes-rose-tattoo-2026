@@ -815,3 +815,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         `work/r2c7-bgfix-backup/sprites/map_vgs/`.
       - LMY-85 (c), red surround of card close-ups 71 and 81: the same without the pack, so it is the 1996 art;
         kept.
+    - LMY-186, walk and turn sets: the audit's "boy still low-resolution" was the whole class. 29 sets of seven
+      characters (Wiggins, the capman, the NPC sailor, Watson bare-headed, Holmes in evening dress, Holmes's gown
+      turns, Mycroft) were never redrawn and had no sidecar, so they drew 1996 pixels. All redrawn with
+      `work/gaming-pc-canims/walkset.py` (references per direction from the casting pictures, VACE videos driven by
+      the r2c7 frames, segmentation matte, grey-gap cleanup, `frames.json` on apply); `pc_gen.py` now pads walk
+      cycles to 4k+1 frames (Wiggins's 10- and 11-frame cycles). Gates: 71 of 74 ranges pass; `ctdownri`,
+      `tux` 036 and 060 are at crawl 3.2-3.5 after a second seed and look steady. Stills in
+      `work/gaming-pc-walksets/gifs/`; backups in `work/r2c7-walkset-backup/`. Toby gets a sidecar only.
