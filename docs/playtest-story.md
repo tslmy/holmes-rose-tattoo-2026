@@ -895,13 +895,13 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | F58 | 22 | fixed 2026-12-05 (22FIRE frames cleaned). Was: pure green pixels by the sofa | medium | `lawton22_green_pack_orig.png` | LMY-166 |
 | F59 | 26 | fixed 2026-12-05 (engine `scummvm-phase5-darts`). Was: the darts minigame showed the room instead of the dartboard and scoreboard | urgent | `darts_board_pack_orig.jpg` | LMY-167 |
 | F60 | 40 | Victorian plate camera redrawn as a cine camera | high | `hargrove40_camera_pack_orig.jpg` | LMY-168 |
-| F61 | 40 | Bright green pixels at Hargrove's feet | medium | `hargrove40_green_pack_orig.png` | LMY-169 |
-| F62 | 51 | Added lit red table lamp | low | `studio51_lamp_pack_orig.jpg` | LMY-170 |
+| F61 | 40 | fixed 2026-12-05 (40SHADW5 rebuilt; re-checked from `p16_harg.000`). Was: bright green pixels at Hargrove's feet | medium | `hargrove40_green_pack_orig.png` | LMY-169 |
+| F62 | 51 | accepted 2026-12-05 (lamp stands where 1996 hangs a safelight; no story use) | low | `studio51_lamp_pack_orig.jpg` | LMY-170 |
 | F63 | 51 | Moved camera leaves a second one in the background | high | `studio51_two_cameras_rug_box_pack_orig.jpg` | LMY-171 |
 | F64 | 51 | Moved rug draws as a rectangle | high | same image | LMY-172 |
-| F65 | 54 | The calendar needed for the door is invisible | urgent | `import54_calendar_pack_orig.png` | LMY-173 |
-| F66 | 55 | Watson's revolver is gone | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
-| F67 | 55 | Spilled aquarium water draws as a solid grey slab (`55FTANK2`) | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
+| F65 | 54 | fixed 2026-12-05 (1996 calendar upscaled; re-checked from `p16_imp3.000`). Was: the calendar needed for the door was invisible | urgent | `import54_calendar_pack_orig.png` | LMY-173 |
+| F66 | 55 | still open: the 2026-12-05 fix reverted `55WGUN`, but `p16_mgr.000` still shows Watson (`wats55a`) with an empty hand; reopened | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
+| F67 | 55 | fixed 2026-12-05 (`55FTANK2` replaced; re-checked from `p16_shot.000`). Was: spilled water drew as a grey slab | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
 
 ## Not covered (needs a second pass)
 
