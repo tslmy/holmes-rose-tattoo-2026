@@ -764,3 +764,16 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         the redrawn `coatwalk_vgs` frames and sidecar.
       - Backups: `work/r2c7-bgfix-backup/` (objects under `sprites/`, backgrounds),
         `work/r2c7-opium-backup/` (both walk sets).
+    - Play-through recheck of the above (commit 6d282f2): F60 and F63 confirmed fixed in game; F64, F68 and a new F75
+      still open. Fixed the same day:
+      - F68 (LMY-176): the redrawn `opium_vgs` frames were never drawn, because the set had no `frames.json`; with
+        palette-safe sprites the engine falls back to the 1996 pixels. Added the sidecar (`graded: true`, origin 0,0).
+      - F75 (LMY-183): grey studio backdrop left in gaps between arm or legs and body (frames 0-11, 60-63 most).
+        Grey regions (saturation < 22, mid to light) below the cap that touch the outside of the figure are cut out
+        of the alpha; 94 frames touched, at most 1658 px; jersey stripes and cap untouched.
+      - F64 (LMY-172): the rectangle was the floor safe, not the rug. The three safe states 51SAFEC, 51SAFEO and
+        51safee (`scene_051/room_009`, `room_010`, `room_013`) were opaque rectangles from an older pass; each is now
+        redrawn over the rolled-back rug (`objbg51_safec/_safeo/_safee`, crops include the rug via `under`, light
+        carried over from the crop at coarse scale, `match=True`): a flush iron plate with a keyhole, then a hole in
+        the floor with the papers, then the empty hole. The grey plate the rug redraw added beside it is painted
+        out (cv2 inpaint; the rolled-back rug is kept).
