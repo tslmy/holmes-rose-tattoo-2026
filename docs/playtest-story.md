@@ -943,8 +943,11 @@ object was tried, and side stops on the walkthrough that the game never required
 
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
-F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77. F74 was intermittent: its fix passed one replay but the fault
-was not triggered again.
+F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77,
+which is fixed; its final recheck (after commit eacd47c) leaves **F78-F83** and
+parts of LMY-81, 82, 89 and 137 open (see "Final recheck of the audit fixes").
+F74 was intermittent: its fix passed one replay but the fault was not triggered
+again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -968,35 +971,80 @@ Scenes 9, 59, 71, 81 and 91 have no save, so they were reached with the
 post-load scene jump (as the original evidence was); that is for viewing only,
 not play. Evidence is in `work/playtest/story-17/keep/`.
 
-| Issue | What was checked | Result | Evidence |
-|---|---|---|---|
-| LMY-75 | Room 18 water and foam (`p16_gun`), room 53 hookah (`p16_den`) | **fixed in current pack**: no dithered 1996 water or foam, no box round the hookah (room 18 has a separate new fault, F77) | `s18_water_rope.png`, `s53_hookah.png` |
-| LMY-81 | Title, scene 91 | **still visible**: horizontal torn bars along the roof lines and a doubled "Walters & Co" sign | `s91_title_sky.png` |
-| LMY-82 | London map (from `p16_bak5`; whole map image) | **still visible**: modern motor boats, a blue steel bridge, bus-like vehicles | `s100_map_full.png` |
-| LMY-83 | Baker Street, Holmes standing, walking, stopping (`p16_bak5`) | **fixed in current pack** for Holmes and Watson (same costume and detail in all poses). The boy by the railings is still low-resolution | `s01_hero_stand_walk.png` |
-| LMY-85 (a) | Baker Street stall interior | **fixed in current pack** | `s01_stall.png` |
-| LMY-85 (b) | Scenes 9 and 59 | **still visible**: mean luma 54 vs 25 (scene 9) and 88 vs 48 (59); 59's window shows daylight | `s91_s09_s59.png` |
-| LMY-85 (c) | Card close-ups 71 and 81 | **still visible**: the surround is tinted red, as it also is without the pack | `s71_s81late_s53.png` (71), `s81_card.png` (81) |
-| LMY-89 | Room objects cutting actors, scenes 15, 14, 53 | **still visible** in part: actors and table legs are no longer cut wrongly, but the morgue sheets and the cot in room 53 (`53COT2`) keep jagged 1996 outlines. Other rooms named in that issue were not re-checked | `s15_sheets.png`, `s14_s15.png`; cot: `s53_cot.png` |
-| LMY-90 | Pale halos and clipping, scenes 1, 4, 13, 14, 15 | **fixed in current pack**: no pale halo beside any actor in these stills | `s01_hero_stand_walk.png`, `s04_s13.png`, `s14_s15.png` |
-| LMY-130, room 31 | Blanket after **Pick up** (`p16_blank`) | **still visible**: the blanket stays painted into the background; gone without the pack. The hoop is only examined in play (it is painted into the plate too) | `s31_blanket_hoop.png` |
-| LMY-130, room 39 | **Move** on the bust (`p16_ratch19`) | not visible: the bust stands in the same place before and after, with and without the pack. The bust and cupboard are painted into the plate; no step reached removes them | `s39_bust.png` |
-| LMY-132, room 53 | Wall lever during the finale (`p16_den`) | **still visible**: a dark box of 1996 wall with the thin lever over the redrawn lamp | `s53_lever_pack_orig.png` |
-| LMY-132, room 61 | Player-piano pedals while pumping (`p16_s61k`, **Load**, **Play**) | **still visible**: a dark 1996 box round the pedals during `50HPUMP` | `s61_pedals_pack_orig.png` |
-| LMY-134, room 11 | **Move** on the bust (`p12_parch`) | **fixed in current pack**: one bust before and after | `s11_bust_move.png` |
-| LMY-134, room 23 | Table at rest and after **Move** (`p16_bill`); background image | **fixed in current pack**: the plate has no balls, and one set shows. The moving-ball animation `23BALLSH` was not triggered | `s23_table_move.png` |
-| LMY-137 | Room 23 table (`p16_bill`) | **still visible**: small dark-green squares above the left ball and on the far cushion | `s23_green_squares.png` |
+| Issue | What was checked | Result | Evidence | Final recheck (eacd47c) |
+|---|---|---|---|---|
+| LMY-75 | Room 18 water and foam (`p16_gun`), room 53 hookah (`p16_den`) | **fixed in current pack**: no dithered 1996 water or foam, no box round the hookah (room 18 has a separate new fault, F77) | `s18_water_rope.png`, `s53_hookah.png` | fixed (not re-run) |
+| LMY-81 | Title, scene 91 | **still visible**: horizontal torn bars along the roof lines and a doubled "Walters & Co" sign | `s91_title_sky.png` | **still visible in part**: the sky plate is smooth, but scene objects still draw 1996 sky strips and a partial copy of the sign left of "Walters & Co" |
+| LMY-82 | London map (from `p16_bak5`; whole map image) | **still visible**: modern motor boats, a blue steel bridge, bus-like vehicles | `s100_map_full.png` | **mostly fixed**: Victorian river boats and iron bridge; left over: one red and white modern launch and a light blue bridge on the eastern reach, small modern cars, a white railcar |
+| LMY-83 | Baker Street, Holmes standing, walking, stopping (`p16_bak5`) | **fixed in current pack** for Holmes and Watson (same costume and detail in all poses). The boy by the railings is still low-resolution | `s01_hero_stand_walk.png` | Holmes and Watson fixed (not re-run); the boy is **still low-resolution** (F78) |
+| LMY-85 (a) | Baker Street stall interior | **fixed in current pack** | `s01_stall.png` | fixed (not re-run) |
+| LMY-85 (b) | Scenes 9 and 59 | **still visible**: mean luma 54 vs 25 (scene 9) and 88 vs 48 (59); 59's window shows daylight | `s91_s09_s59.png` | **fixed**: mean luma 25 vs 25 (scene 9) and 51 vs 48 (59) |
+| LMY-85 (c) | Card close-ups 71 and 81 | **still visible**: the surround is tinted red, as it also is without the pack | `s71_s81late_s53.png` (71), `s81_card.png` (81) | kept: it is the 1996 art |
+| LMY-89 | Room objects cutting actors, scenes 15, 14, 53 | **still visible** in part: actors and table legs are no longer cut wrongly, but the morgue sheets and the cot in room 53 (`53COT2`) keep jagged 1996 outlines. Other rooms named in that issue were not re-checked | `s15_sheets.png`, `s14_s15.png`; cot: `s53_cot.png` | **still visible**: the morgue sheet and room 53 cot overlay files are changed, but their outlines on screen are practically the same as before and still jagged |
+| LMY-90 | Pale halos and clipping, scenes 1, 4, 13, 14, 15 | **fixed in current pack**: no pale halo beside any actor in these stills | `s01_hero_stand_walk.png`, `s04_s13.png`, `s14_s15.png` | fixed (not re-run) |
+| LMY-130, room 31 | Blanket after **Pick up** (`p16_blank`) | **still visible**: the blanket stays painted into the background; gone without the pack. The hoop is only examined in play (it is painted into the plate too) | `s31_blanket_hoop.png` | **fixed**: the blanket shows before the pickup (`p16_silv5`) and is gone after (`p16_blank`) |
+| LMY-130, room 39 | **Move** on the bust (`p16_ratch19`) | not visible: the bust stands in the same place before and after, with and without the pack. The bust and cupboard are painted into the plate; no step reached removes them | `s39_bust.png` | unchanged (not re-run) |
+| LMY-132, room 53 | Wall lever during the finale (`p16_den`) | **still visible**: a dark box of 1996 wall with the thin lever over the redrawn lamp | `s53_lever_pack_orig.png` | **fixed**: the finale replay shows the lever with no box |
+| LMY-132, room 61 | Player-piano pedals while pumping (`p16_s61k`, **Load**, **Play**) | **still visible**: a dark 1996 box round the pedals during `50HPUMP` | `s61_pedals_pack_orig.png` | **fixed**: no box during `50HPUMP`; the redrawn pedals stay |
+| LMY-134, room 11 | **Move** on the bust (`p12_parch`) | **fixed in current pack**: one bust before and after | `s11_bust_move.png` | fixed (not re-run) |
+| LMY-134, room 23 | Table at rest and after **Move** (`p16_bill`); background image | **fixed in current pack**: the plate has no balls, and one set shows. The moving-ball animation `23BALLSH` was not triggered | `s23_table_move.png` | fixed (background not changed since) |
+| LMY-137 | Room 23 table (`p16_bill`) | **still visible**: small dark-green squares above the left ball and on the far cushion | `s23_green_squares.png` | **still visible**: the same dark green squares above the left ball and on the far cushion (`p16_bill`) |
 
 New in this audit:
 
 | # | Room | What is wrong | Sev | Evidence (`work/playtest/story-17/keep/`) | Linear |
 |---|---|---|---|---|---|
-| F77 | 18 | The tied rope (`18ROPET`) draws as an opaque rectangle beside the boatman | high | `s18_water_rope.png` | LMY-185 |
+| F77 | 18 | The tied rope (`18ROPET`) draws as an opaque rectangle beside the boatman | high; **fixed** (rechecked, eacd47c) | `s18_water_rope.png` | LMY-185 |
 
 Seen but not confirmed, not filed: the constable at Scotland Yard (scene 4) has
 a helmet that reads like headphones in some frames
 (`s04_constable.png`), and the jumped card close-up 81 shows a small box
 round the coin (`s81_card.png`).
+
+## Final recheck of the audit fixes (2026-12-05, pack after commit eacd47c, engine `scummvm-phase5-fin`)
+
+Results for the older issues are in the last column of the table above.
+Evidence is in `work/playtest/story-18/keep/`. Scenes 9, 59, 77 (second look),
+91 and the walk behind Holmes in the morgue used the post-load scene jump
+(viewing only).
+
+**LMY-186 (walk and turn sets) is not in the r2c7 pack.** `walkset.py` takes
+`PACK` from `work/gaming-pc-canims/lib.py`, which is
+`playable-overrides-2x-sprites-r2c6`. All 29 redrawn sets and their
+`frames.json` went to r2c6; in r2c7 their frames still equal the old ones and
+have no sidecar (Toby's sidecar is there). Backups of the replaced frames are in
+`work/r2c7-walkset-backup/`.
+
+To judge the redraws anyway, they were played from a scratch pack (r2c7 by
+symlink with the 29 sets taken from r2c6; builder `keep/mkpk.py`; neither real
+pack was written): the boy standing in Baker Street (`p16_bak12b`) and behind
+Holmes in the morgue; the capman walked and stopped at the greengrocer
+(`p16_disg`); Holmes's gown walked and stopped in his bedroom (`p16_221j`); a
+finale replay from `p16_den` for evening dress in room 56 and the 221B
+epilogue. The frames dumped there draw cleanly at playing size. All the redrawn sets were also
+compared frame by frame (a sample of each) with the old frames, which gave
+F79-F82. The walks of Mycroft, the NPC sailor and Watson bare-headed were not
+exercised or positively identified in play; F81 is from the frames.
+
+Open faults after this recheck:
+
+| # | Where | What is wrong | Sev | Evidence (`work/playtest/story-18/keep/`) |
+|---|---|---|---|---|
+| F78 | all rooms | LMY-186 redraws applied to r2c6, not r2c7: Wiggins/the boy, the capman, the NPC sailor, Watson bare-headed, evening dress, gown turns and Mycroft still draw 1996 pixels | high | `f78_boy_pack_scratch.png` (left r2c7, right scratch), `f78_capman_scratch_pack.png` (left scratch, right r2c7), `f78_walks_scratch.png`, `f78_walks_scratch_zoom.png`, `f78_finale_scratch_pack.png` |
+| F79 | `wiggins_vgs`, `ituprigh_vgs` (redraw in r2c6) | The boy's shins are partly or wholly missing: feet float below the breeches in back views (grey socks apparently removed with the grey gaps) | high | `f79_f80_f81_frames.png` |
+| F80 | `tux_vgs`, `qt*` (redraw in r2c6) | Evening dress changed: white straps across the back, white patches at the hip, a stand-up collar flap, white waistcoat; 1996 has a plain black back and black waistcoat | medium | `f79_f80_f81_frames.png` |
+| F81 | `mycroft_vgs` (redraw in r2c6) | A red pocket handkerchief on the back of the coat in back views | medium | `f79_f80_f81_frames.png` |
+| F82 | `green_vgs`, `gt*` (redraw in r2c6) | A small red patch at the hip below the jacket in side views | low | `f79_f80_f81_frames.png` |
+| F83 | 77 | Mycroft sitting up in bed shows 1996 pixels in the redrawn sickroom (not part of the walk sets) | medium | `f83_mycroft_bed77_pack_orig.png` |
+| LMY-81 | 91 | 1996 sky strips and partial sign copy drawn by scene objects (`91CITY*`, `91CLD*` area) | medium | `lmy81_title_sign_pack_orig.png` |
+| LMY-82 | map | One modern launch, a light blue bridge, modern cars and a railcar remain | low | `lmy82_map_before_after.png` (left old, right now) |
+| LMY-89 | 15, 53 | Jagged sheet and cot outlines | medium | `lmy89_sheets_before_after.png`, `lmy89_cot_before_after.png` (top before, bottom now) |
+| LMY-137 | 23 | Dark green squares by the billiard balls | medium | `lmy137_balls_pack_orig.png` |
+
+Fixed and confirmed: F77 (`f77_rope_pack_orig.png`), LMY-85 (b)
+(`sheet_s09_s59_s91_s15.png`), LMY-130 room 31 (`lmy130_before_pickup_pack_orig.png`,
+`lmy130_after_pickup_pack_orig.png`), LMY-132 (`lmy132_lever_before_after.png`,
+`lmy132_pedals.png`).
 
 ## Not covered (needs a second pass)
 
