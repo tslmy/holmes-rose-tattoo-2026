@@ -785,3 +785,33 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         components of 15 px or more below the waist in 59, below the cap in 60).
       - F76 (LMY-184): the folder 51FOLDER (`scene_051/room_011`), an opaque rectangle from an older pass, redrawn
         as a buff folder lying in the open safe (`objbg51_folder`, crop over rug and open safe, light matched).
+    - Third recheck (5d81c2a) confirmed F64, F75, F76; the natural play-through's open-fault table is empty. The audit
+      of older Linear art issues against the current pack (c76cec8, `work/playtest/story-17/keep/`) found these
+      still visible; fixed the same day:
+      - F77 (LMY-185), room 18 rope 18ROPET and 18ROPEU: opaque 1996 boxes of wall. Cut to the rope by saturation
+        (the wall is grey; the rope blue or brown). Backup `work/r2c7-overlay-cut-backup/scene_018/`.
+      - LMY-132, room 53 lever 53LEVER1 (10 frames): box of 1996 wall; cut to the near-black lever (luminance < 12,
+        the box's dark band is 12-20). Room 61 pedals 50PUMP (31 frames, during `50HPUMP`): the redraw moved the
+        piano's pedals, so the 1996 pedal frames cannot line up; the object is now fully transparent and the
+        redrawn pedals stay. Backups under `work/r2c7-overlay-cut-backup/`.
+      - LMY-89, room 53 cots 53COT1/53COT2 and morgue sheets 15SHEET1/15SHEET2: jagged 1996 outlines. Alpha
+        smoothed at 2x (Gaussian sigma 3, contrast 3, never growing past the old edge).
+      - LMY-137, room 23: the green squares were 1996 felt around the balls in 23BALLTP and 23BALLSH; felt-green
+        pixels keyed out of every frame.
+      - LMY-85 (b), Diogenes Club before the bomb, scenes 9 and 59: the redraws were twice as bright as 1996
+        (luma 53 vs 22, 88 vs 49); `docs/story-guide.md` asks for the original's mood and brightness. The 1996
+        lighting is carried over at coarse scale (sigma 24 at 2x, mostly brightness, mild colour cast): luma 21
+        and 50; 59's window no longer reads as daylight. Backups `work/r2c7-bgfix-backup/scene_009`, `scene_059`.
+      - LMY-130, room 31: the blanket was painted into the redrawn background, so it stayed after **Pick up**.
+        Removed from the background on the PC (`bg31_blanket`); the blanket object draws it until it is taken.
+      - LMY-81, title screen 91: torn sky bands and a ghost copy of the "Walters & Co" sign. The sky (the light
+        region connected to the top edge, roof railing and right-hand building excluded) is replaced by a smooth
+        blur of itself; masts, roofline and railing are kept. The edit model reframed the wide crop, so this is
+        done on the Mac. Backup `work/r2c7-bgfix-backup/scene_091/`.
+      - LMY-82, London map (`sprites/map_vgs`): modern river traffic and a bright blue steel truss bridge. Four
+        near-square tiles redrawn on the PC (`map_river1-4`: Victorian paddle steamers, Thames sailing barges,
+        rowing boats) and the bridge repainted dark cast iron (`map_bridge`, plus a small recolour of its end).
+        Wide crops made the model reframe, so the tiles are about 4:3. Backup
+        `work/r2c7-bgfix-backup/sprites/map_vgs/`.
+      - LMY-85 (c), red surround of card close-ups 71 and 81: the same without the pack, so it is the 1996 art;
+        kept.
