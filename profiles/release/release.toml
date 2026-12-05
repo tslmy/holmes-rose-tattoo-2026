@@ -16,7 +16,7 @@ save = "work/playtest/story-saves/baker.000"                  # any Rose Tattoo 
 sdl_retries = 5
 
 [engine]
-commit = "af4df732d"
+commit = "9f15bab6e"
 branch = "claude/darts-hires"
-name = "scummvm-phase5-darts"
+name = "scummvm-phase5-credits"
 configure = ["--disable-all-engines", "--enable-engine=sherlock", "--enable-freetype2", "--disable-debug", "--enable-release"]

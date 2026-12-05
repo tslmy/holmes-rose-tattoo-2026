@@ -719,3 +719,17 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       Jobs `obj40_cam`, `obj51_cam`, `bg51_cam`, then `objbg51_rug` in `work/gaming-pc-canims/helpers/pcedit.py`.
       The redraw painted the camera (an engine-drawn background shape at 1x 163,267) into scene 51's background, so
       a second camera stays when it is moved.
+    - F69 (LMY-177), opium den 53: the redraw was a bright, daylit room; 1996 is dim and lamp-lit ("Dim, smoky" in
+      docs/story-guide.md). The 1996 lighting is carried over at coarse scale (gain = blurred 1996 / blurred redraw,
+      sigma 24 px at 2x, plus a mild colour cast), which keeps the redraw's detail; mean brightness 55 -> 30 (1996: 30).
+      Backup: `work/r2c7-bgfix-backup/scene_053/`. Checked in game from `p16_den.000` (`work/playtest/story-10/mden/a.png`).
+    - F70 (LMY-178), credits: an engine assert. `BaseSurface::SHoverrideBlitFrom` ignored `clip()` returning false,
+      so credit lines scrolled wholly off the surface were drawn out of bounds. Fork commit `9f15bab6e` (branch
+      `claude/darts-hires`), frozen as `scummvm-phase5-credits`; release profile, `docs/reproducing.md` and the smoke
+      script use it. Ending replayed from `p16_den.000` through the scrolling credits (`work/playtest/story-10/fincr`).
+    - F71 (LMY-179), 221B epilogue 82: the "VR" bullet holes in the 1996 wallpaper were missing. Holes found in the
+      1996 background (dark spots 2-40 px, more than 18 below an 11 px median, in the wall box 40,20-205,215) and the
+      same local darkening applied to the redraw at 2x. Backup: `work/r2c7-bgfix-backup/scene_082/`. Visible in the
+      credits frame `work/playtest/story-10/fincr/dumps/f16.png`.
+    - F68 (LMY-176), the sailor disguise: `opium_vgs` (95 frames) was never redrawn; every pack frame is a black
+      placeholder, so the engine shows the 1996 sprite. Needs a walk-set restyle on the PC (`coat3_vgs` is the same).

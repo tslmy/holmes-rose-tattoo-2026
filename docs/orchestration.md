@@ -466,18 +466,24 @@ Next, in order:
 5. Then NPCs; LMY-139 (room 3 objects), LMY-140 (held notes dark in the matte layer); a natural play-through and
    the user's eye on r2c7.
 
-## Deliverable status (2026-12-04)
+## Deliverable status (2026-12-05)
 - **Hero cutscenes:** 621 use the new video art; 8 are kept, each listed with a reason a viewer would not notice
   (`docs/kept-cutscenes.md`).
 - **NPCs:** the cAnim NPCs are restyled. 454 room-object people are restyled to match, including those the first
-  pass missed (LMY-164). The rest are kept with reasons (`docs/npc-inventory.md`).
+  pass missed (LMY-164). The rest are kept with reasons (`docs/npc-inventory.md`); 55WGUN and 55WGTALK (Watson with
+  the revolver) went back to r2c7 for F66.
 - **LMY-139 and LMY-140:** done.
 - **Play-through art faults:** LMY-145 to LMY-160 are fixed or rechecked and closed (`docs/r2c-review.md` items
-  37-38). F56 (LMY-162, Ratchet's fire box) and F57 (LMY-163, the shredded bather) are fixed. F58 (LMY-166, green pixels in room 22) and F59 (LMY-167,
-  the darts board, an engine fix: the engine is now `scummvm-phase5-darts`) are fixed.
-- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-darts` (`work/r2c7/f66b/report.json`, after the F61-F67 fixes).
+  37-38). F56-F59, F61, F65-F67 and F69-F71 are fixed; F62 is accepted. Two were engine fixes: the darts board
+  (F59) and the credits assert (F70). The engine is now `scummvm-phase5-credits`.
+- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-credits` (`work/r2c7/f70/report.json`).
+- **Natural play-through:** played from a new game to the 221B epilogue (`docs/playtest-story.md`, eighteenth
+  pass and "Result of the natural play-through"); the credits now run to the end with the fixed engine
+  (`work/playtest/story-10/fincr`).
 - **Review request:** LMY-161 ("Needs approval") asks the user to look at the build. It gives the pack path
   `generated/playable-overrides-2x-sprites-r2c7` and the run command (`docs/reproducing.md` §3, with
   `--extrapath`/`--themepath` pointing at `work/engine/scummvm-playtest/`).
-- **Open:** the natural start-to-finish play-through (`docs/playtest-story.md`) is being finished and rechecked
-  against the current pack by the play-through session.
+- **Open, waiting for the gaming PC:** F60 (LMY-168) and F63 (LMY-171), Hargrove's camera; F64 (LMY-172), the moved
+  rug in room 51; F68 (LMY-176), the sailor disguise walk set `opium_vgs`, which was never redrawn (all 95 pack
+  frames are black placeholders, so the game shows the 1996 pixels; `coat3_vgs` is the same). Jobs for F60, F63
+  and F64 are ready in `work/gaming-pc-canims/helpers/pcedit.py`.
