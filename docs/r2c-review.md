@@ -698,3 +698,22 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       Engine `af4df732d` (branch `claude/darts-hires`), frozen as `scummvm-phase5-darts`; the release profile,
       `docs/reproducing.md` and the smoke script use it. Checked from `p16_darts.000`
       (`work/playtest/story-10/f59/d2.png`).
+    - F61 (LMY-169), Hargrove Studios 40: the green at Hargrove's feet was 40SHADW5 (`scene_040/room_005`), a
+      foreground strip of floor and stool foot whose three pack frames were green and blue noise. Rebuilt from the
+      redrawn background at the object's place (1x 540,362) with the 1996 outline as alpha. Backups:
+      `work/r2c7-overlay-cut-backup/scene_040/room_005/`.
+    - F62 (LMY-170), Hargrove's private studio 51: accepted. The red-shaded lamp stands where 1996 hangs a red
+      safelight; no story use. Reopen for a PC edit if wanted.
+    - F65 (LMY-173), import/export office 54: the clue calendar is 54PAPER2 (`scene_054/room_009`), whose redrawn frame
+      was only the plain pillar. Replaced with the 1996 calendar upscaled 2x with the local Real-ESRGAN. Backup:
+      `work/r2c7-overlay-cut-backup/scene_054/room_009/`.
+    - F66 (LMY-174), manager's office 55: 55WGUN (`scene_055/room_010`) reverted to its pre-restyle r2c7 frames,
+      which keep Watson's revolver (kept as r2c7 like 35WSWEAT). Restyled frames kept in
+      `work/r2c7-restyled-reverted/scene_055/room_010/`.
+    - F67 (LMY-175), manager's office 55: 55FTANK2 (`scene_055/room_026`) had been regenerated on a grey backdrop;
+      its 1996 frame equals 55FTANK frame 41, so it is now a copy of that pack frame. Backup:
+      `work/r2c7-overlay-cut-backup/scene_055/room_026/`.
+    - F60 (LMY-168), F63 (LMY-171), F64 (LMY-172), Hargrove's camera and the moved rug in 40 and 51: need the PC.
+      Jobs `obj40_cam`, `obj51_cam`, `bg51_cam`, then `objbg51_rug` in `work/gaming-pc-canims/helpers/pcedit.py`.
+      The redraw painted the camera (an engine-drawn background shape at 1x 163,267) into scene 51's background, so
+      a second camera stays when it is moved.
