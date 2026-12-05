@@ -474,12 +474,13 @@ Next, in order:
   the revolver) went back to r2c7 for F66.
 - **LMY-139 and LMY-140:** done.
 - **Play-through art faults:** LMY-145 to LMY-160 are fixed or rechecked and closed (`docs/r2c-review.md` items
-  37-38). F56-F59, F61, F65-F67 and F69-F71 are fixed; F62 is accepted. Two were engine fixes: the darts board
-  (F59) and the credits assert (F70). The engine is now `scummvm-phase5-credits`.
-- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-credits` (`work/r2c7/f70/report.json`).
+  37-38). F56-F59, F61, F65-F67 and F69-F74 are fixed; F62 is accepted. Four were engine fixes: the darts board
+  (F59), the credits asserts (F70, F73) and a stale talk flag at a scene change (F74). The engine is now
+  `scummvm-phase5-fin`.
+- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`).
 - **Natural play-through:** played from a new game to the 221B epilogue (`docs/playtest-story.md`, eighteenth
-  pass and "Result of the natural play-through"); the credits now run to the end with the fixed engine
-  (`work/playtest/story-10/fincr`).
+  pass and "Result of the natural play-through"); the credits run to "FIN" and the game stays on the final 221B scene with no abort
+  (`work/playtest/story-10/finfix`).
 - **Review request:** LMY-161 ("Needs approval") asks the user to look at the build. It gives the pack path
   `generated/playable-overrides-2x-sprites-r2c7` and the run command (`docs/reproducing.md` §3, with
   `--extrapath`/`--themepath` pointing at `work/engine/scummvm-playtest/`).

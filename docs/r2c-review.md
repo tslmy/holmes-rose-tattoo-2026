@@ -733,3 +733,13 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       credits frame `work/playtest/story-10/fincr/dumps/f16.png`.
     - F68 (LMY-176), the sailor disguise: `opium_vgs` (95 frames) was never redrawn; every pack frame is a black
       placeholder, so the engine shows the 1996 sprite. Needs a walk-set restyle on the PC (`coat3_vgs` is the same).
+    - F72 (LMY-180), opium den 53: after the re-lighting, the brazier 53BRAZ (`scene_053/room_002`, 6 frames) showed
+      the light fringe it was cut out with. Light, desaturated pixels in its outer band are blended to dark brass
+      (alpha kept, so the thin legs stay). Backup: `work/r2c7-overlay-cut-backup/scene_053/room_002/`.
+    - F73 (LMY-181), after "FIN": `WidgetCredits::eraseCredits` indexed the cleared credit list once the last line
+      had scrolled away (the credits stay flagged active). It now returns when the list is empty.
+    - F74 (LMY-182), seen once at the scene change after the Weary Punt shooting: upstream's
+      `assert(!_talk->_talkToAbort)` at a scene start now logs a warning and clears the flag instead of aborting.
+      Both in fork commit `fe2615c73`, frozen as `scummvm-phase5-fin`; release profile, `docs/reproducing.md` and
+      the smoke script use it. Finale replayed with the play-through's `fin4.txt` from `p16_den.000` through "FIN" and
+      on (`work/playtest/story-10/finfix`), no assert; smoke 80/80 (`work/r2c7/fin/report.json`).

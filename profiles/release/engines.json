@@ -201,6 +201,21 @@
       "sha256": "acbe84f5e896f3d4406c6dbb2193336928dccbc640a176d2c6fdbae53faedd39",
       "built": "2026-12-05",
       "evidence": "built by tools/build_engine.py; af4df732d plus the credits clip fix (F70, LMY-178). Ending replayed from p16_den.000 to the scrolling credits with no assert (work/playtest/story-10/fincr); smoke 80/80 (work/r2c7/f70/report.json)"
+    },
+    {
+      "name": "scummvm-phase5-fin",
+      "commit": "fe2615c73ea0af2e4d5ad30dfcf700a51537ad02",
+      "branch": "claude/darts-hires",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "1efde96f36a9ad354102c2fcf2d313802d4235f26d767fe698b49690b6310eb3",
+      "built": "2026-12-05",
+      "evidence": "built by tools/build_engine.py; 9f15bab6e plus the after-FIN credits fix (F73, LMY-181) and recovery from a stale _talkToAbort at a scene change (F74, LMY-182). Finale replayed from p16_den.000 with fin4.txt through FIN and on, no assert (work/playtest/story-10/finfix); smoke 80/80 (work/r2c7/fin/report.json)"
     }
   ]
 }
