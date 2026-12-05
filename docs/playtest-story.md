@@ -894,11 +894,11 @@ Same rules: scripted input only, no scene jumps or flag edits.
 |---|---|---|---|---|---|
 | F58 | 22 | fixed 2026-12-05 (22FIRE frames cleaned). Was: pure green pixels by the sofa | medium | `lawton22_green_pack_orig.png` | LMY-166 |
 | F59 | 26 | fixed 2026-12-05 (engine `scummvm-phase5-darts`). Was: the darts minigame showed the room instead of the dartboard and scoreboard | urgent | `darts_board_pack_orig.jpg` | LMY-167 |
-| F60 | 40 | Victorian plate camera redrawn as a cine camera | high | `hargrove40_camera_pack_orig.jpg` | LMY-168 |
+| F60 | 40 | fixed 2026-12-05 (gaming PC; re-checked from `p16_harg.000`, a plate camera). Was: Victorian plate camera redrawn as a cine camera | high | `hargrove40_camera_pack_orig.jpg`; after: `story-16/keep60_camera.png` | LMY-168 |
 | F61 | 40 | fixed 2026-12-05 (40SHADW5 rebuilt; re-checked from `p16_harg.000`). Was: bright green pixels at Hargrove's feet | medium | `hargrove40_green_pack_orig.png` | LMY-169 |
 | F62 | 51 | accepted 2026-12-05 (lamp stands where 1996 hangs a safelight; no story use) | low | `studio51_lamp_pack_orig.jpg` | LMY-170 |
-| F63 | 51 | Moved camera leaves a second one in the background | high | `studio51_two_cameras_rug_box_pack_orig.jpg` | LMY-171 |
-| F64 | 51 | Moved rug draws as a rectangle | high | same image | LMY-172 |
+| F63 | 51 | fixed 2026-12-05 (gaming PC; re-checked from `p16_studio.000` and `p16_cab2.000`, one camera before and after the move). Was: a second camera in the background | high | `studio51_two_cameras_rug_box_pack_orig.jpg` | LMY-171 |
+| F64 | 51 | **open** (re-check 2026-12-05): the rectangle is the closed floor safe `51SAFEC` (`scene_051/room_009`, opaque floor, not redrawn in 341fefa). The redrawn `51CARP2` also adds a grey floor plate left of the safe that 1996 lacks | high | `story-16/keep64_floor_safe_rectangle.png`, `keep64_frames.png` | LMY-172 |
 | F65 | 54 | fixed 2026-12-05 (1996 calendar upscaled; re-checked from `p16_imp3.000`). Was: the calendar needed for the door was invisible | urgent | `import54_calendar_pack_orig.png` | LMY-173 |
 | F66 | 55 | fixed 2026-12-05 (commit 7456d1d reverts `wats55a`'s frames; re-checked from `p16_mgr.000`, revolver shows). Was: Watson held Misteray at gunpoint with an empty hand | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
 | F67 | 55 | fixed 2026-12-05 (`55FTANK2` replaced; re-checked from `p16_shot.000`). Was: spilled water drew as a grey slab | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
@@ -916,7 +916,8 @@ Same rules: scripted input only, no scene jumps or flag edits.
 
 | # | Room | What is wrong | Sev | Evidence (`work/playtest/story-15/keep/`) | Linear |
 |---|---|---|---|---|---|
-| F68 | player | Sailor disguise sprite not remastered | high | `rumsey49_sailor_sprite_pack_orig.png` | LMY-176 |
+| F68 | player | **open** (re-check 2026-12-05): the 95 redrawn frames are in the pack but never drawn, because `sprites/opium_vgs/` has no `frames.json` with `"graded": true`; with palette-safe sprites the engine falls back to 1996 pixels. A scratch pack copy with that sidecar showed the redraw | high | `story-16/keep68_sailor_pack_sidecar_orig.png` (1996 fallback, with sidecar, `--no-pack`) | LMY-176 |
+| F75 | player | New (latent until F68 is fixed): grey backdrop left in gaps between arm or legs and body in some `opium_vgs` frames (for example 7-9, 60, 62) | medium | `story-16/keep75_sailor_grey_gaps.png` | LMY-183 |
 | F69 | 53 | fixed 2026-12-05 (commit 439093e; re-checked from `p16_den.000`, den dim again). Was: redrawn bright with daylight windows | high | `den53_light_pack_orig.jpg` | LMY-177 |
 | F70 | 82 | fixed 2026-12-05 (engine `scummvm-phase5-credits`; credits scroll to "FIN"). Was: assert as the credits started | urgent | `credits_crash_bt.txt` | LMY-178 |
 | F71 | 82 | fixed 2026-12-05 (re-checked in the finale replay). Was: bullet-hole pattern missing | medium | `epilogue82_wall_pack_orig.jpg` | LMY-179 |
@@ -939,19 +940,24 @@ done by scripted key presses. Not every optional dialogue, animation or room
 object was tried, and side stops on the walkthrough that the game never required
 (Telegraph, Hemming, some of Fanshawe's circle) rest on the earlier passes.
 
-Open play-through faults from passes 16-18 (2026-12-05, after commit 54f06f3):
+Open play-through faults from passes 16-18 (re-checked 2026-12-05 after commit
+341fefa with `scummvm-phase5-fin`; F60 and F63 are fixed):
 
 | # | Linear | What | Sev | Waiting on |
 |---|---|---|---|---|
-| F60 | LMY-168 | Hargrove's camera redrawn as a cine camera | high | gaming PC |
-| F63 | LMY-171 | second camera left in room 51 | high | gaming PC |
-| F64 | LMY-172 | moved rug rectangle in room 51 | high | gaming PC |
-| F68 | LMY-176 | sailor sprite never redrawn (`opium_vgs` frames are placeholders) | high | gaming PC |
+| F64 | LMY-172 | floor safe in room 51 draws as a rectangle; extra grey plate beside it | high | art fix (`51SAFEC`, `51CARP2`; check `51SAFEO`) |
+| F68 | LMY-176 | redrawn sailor walk not loaded (`opium_vgs/frames.json` missing) | high | sidecar |
+| F75 | LMY-183 | grey patches in sailor walk frames | medium | matte fix |
 
 So the fault table is **not** empty. Older art issues are also still open or in
 progress in Linear (for example LMY-75, 81, 82, 83, 85, 89, 90, 130, 132, 134,
 137); I did not re-audit the fault tables of passes 1-15 against the current
 pack beyond the 2026-12-04 re-walk above.
+
+The re-check loaded saves and compared still frames with `--no-pack`. The moved
+camera and rug, and the sailor standing at Rumsey's and in the Weary Punt, were
+seen; the open floor safe (`51SAFEO`), a sailor walk in motion and the `coat3_vgs`
+gown walk (no play-through save uses it) were not.
 
 ## Not covered (needs a second pass)
 
