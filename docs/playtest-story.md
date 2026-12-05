@@ -898,7 +898,7 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | F61 | 40 | fixed 2026-12-05 (40SHADW5 rebuilt; re-checked from `p16_harg.000`). Was: bright green pixels at Hargrove's feet | medium | `hargrove40_green_pack_orig.png` | LMY-169 |
 | F62 | 51 | accepted 2026-12-05 (lamp stands where 1996 hangs a safelight; no story use) | low | `studio51_lamp_pack_orig.jpg` | LMY-170 |
 | F63 | 51 | fixed 2026-12-05 (gaming PC; re-checked from `p16_studio.000` and `p16_cab2.000`, one camera before and after the move). Was: a second camera in the background | high | `studio51_two_cameras_rug_box_pack_orig.jpg` | LMY-171 |
-| F64 | 51 | **open** (re-check 2026-12-05): the rectangle is the closed floor safe `51SAFEC` (`scene_051/room_009`, opaque floor, not redrawn in 341fefa). The redrawn `51CARP2` also adds a grey floor plate left of the safe that 1996 lacks | high | `story-16/keep64_floor_safe_rectangle.png`, `keep64_frames.png` | LMY-172 |
+| F64 | 51 | **open, smaller** (second re-check 2026-12-05, commit 0f13a6f): the closed and open floor safe are fixed. With the safe empty, the lid of the open state (`51SAFEO`) still shows beside the lid of `51safee`: two lids | low | `story-16/keep76_safe_states_pack_orig.png` (fourth row); was `keep64_floor_safe_rectangle.png` | LMY-172 |
 | F65 | 54 | fixed 2026-12-05 (1996 calendar upscaled; re-checked from `p16_imp3.000`). Was: the calendar needed for the door was invisible | urgent | `import54_calendar_pack_orig.png` | LMY-173 |
 | F66 | 55 | fixed 2026-12-05 (commit 7456d1d reverts `wats55a`'s frames; re-checked from `p16_mgr.000`, revolver shows). Was: Watson held Misteray at gunpoint with an empty hand | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
 | F67 | 55 | fixed 2026-12-05 (`55FTANK2` replaced; re-checked from `p16_shot.000`). Was: spilled water drew as a grey slab | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
@@ -916,8 +916,9 @@ Same rules: scripted input only, no scene jumps or flag edits.
 
 | # | Room | What is wrong | Sev | Evidence (`work/playtest/story-15/keep/`) | Linear |
 |---|---|---|---|---|---|
-| F68 | player | **open** (re-check 2026-12-05): the 95 redrawn frames are in the pack but never drawn, because `sprites/opium_vgs/` has no `frames.json` with `"graded": true`; with palette-safe sprites the engine falls back to 1996 pixels. A scratch pack copy with that sidecar showed the redraw | high | `story-16/keep68_sailor_pack_sidecar_orig.png` (1996 fallback, with sidecar, `--no-pack`) | LMY-176 |
-| F75 | player | New (latent until F68 is fixed): grey backdrop left in gaps between arm or legs and body in some `opium_vgs` frames (for example 7-9, 60, 62) | medium | `story-16/keep75_sailor_grey_gaps.png` | LMY-183 |
+| F68 | player | fixed 2026-12-05 (commit 0f13a6f; the redrawn sailor stands and walks at Rumsey's and in the Weary Punt). Was: 1996 pixels, no `opium_vgs/frames.json` | high | `story-16/keep68_sailor_walk_rumsey.png`, `keep68_sailor_walk_punt.png` | LMY-176 |
+| F75 | player | **open, smaller** (commit 0f13a6f): most gaps are cut out; enclosed grey remains between the legs in frame 59 and beside the arm in frame 60 | low | `story-16/keep75_frames59_60.png`; was `keep75_sailor_grey_gaps.png` | LMY-183 |
+| F76 | 51 | New: after **Peruse**, the folder in the open safe (`51FOLDER`, `room_011`) draws as an opaque rectangle over most of the safe | high | `story-16/keep76_safe_states_pack_orig.png` (third row) | LMY-184 |
 | F69 | 53 | fixed 2026-12-05 (commit 439093e; re-checked from `p16_den.000`, den dim again). Was: redrawn bright with daylight windows | high | `den53_light_pack_orig.jpg` | LMY-177 |
 | F70 | 82 | fixed 2026-12-05 (engine `scummvm-phase5-credits`; credits scroll to "FIN"). Was: assert as the credits started | urgent | `credits_crash_bt.txt` | LMY-178 |
 | F71 | 82 | fixed 2026-12-05 (re-checked in the finale replay). Was: bullet-hole pattern missing | medium | `epilogue82_wall_pack_orig.jpg` | LMY-179 |
@@ -940,24 +941,27 @@ done by scripted key presses. Not every optional dialogue, animation or room
 object was tried, and side stops on the walkthrough that the game never required
 (Telegraph, Hemming, some of Fanshawe's circle) rest on the earlier passes.
 
-Open play-through faults from passes 16-18 (re-checked 2026-12-05 after commit
-341fefa with `scummvm-phase5-fin`; F60 and F63 are fixed):
+Open play-through faults from passes 16-18 (second re-check, 2026-12-05, after
+commit 0f13a6f with `scummvm-phase5-fin`; F60, F63 and F68 are fixed):
 
 | # | Linear | What | Sev | Waiting on |
 |---|---|---|---|---|
-| F64 | LMY-172 | floor safe in room 51 draws as a rectangle; extra grey plate beside it | high | art fix (`51SAFEC`, `51CARP2`; check `51SAFEO`) |
-| F68 | LMY-176 | redrawn sailor walk not loaded (`opium_vgs/frames.json` missing) | high | sidecar |
-| F75 | LMY-183 | grey patches in sailor walk frames | medium | matte fix |
+| F76 | LMY-184 | folder rectangle in the open floor safe (room 51) | high | art fix (`51FOLDER`) |
+| F64 | LMY-172 | second lid behind the empty floor safe | low | art fix (`51safee` / `51SAFEO`) |
+| F75 | LMY-183 | grey left in sailor walk frames 59 and 60 | low | matte fix |
 
 So the fault table is **not** empty. Older art issues are also still open or in
 progress in Linear (for example LMY-75, 81, 82, 83, 85, 89, 90, 130, 132, 134,
 137); I did not re-audit the fault tables of passes 1-15 against the current
 pack beyond the 2026-12-04 re-walk above.
 
-The re-check loaded saves and compared still frames with `--no-pack`. The moved
-camera and rug, and the sailor standing at Rumsey's and in the Weary Punt, were
-seen; the open floor safe (`51SAFEO`), a sailor walk in motion and the `coat3_vgs`
-gown walk (no play-through save uses it) were not.
+The second re-check played the floor safe from `p16_cab2.000` (business card
+**Use**, with the `-invmenu` engine for that one step; **Peruse**;
+**Confiscate**) into new saves `r2_safe0`, `r2_open`, `r2_perused` and
+`r2_empty`, and walked the sailor at Rumsey's and in the Weary Punt, comparing
+stills and mid-walk dumps. A faint straight seam in the floor boards at the left
+edge of the rug overlay shows only when zoomed; not filed. The `coat3_vgs` gown
+walk (no play-through save uses it) was not seen.
 
 ## Not covered (needs a second pass)
 
