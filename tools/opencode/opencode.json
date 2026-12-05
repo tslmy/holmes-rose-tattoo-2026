@@ -60,6 +60,28 @@
             "input": 122880,
             "output": 8192
           }
+        },
+        "qwen/qwen4-35b-a3b": {
+          "modelID": "qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B (remote)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "body": {
+            "reasoning_effort": "none"
+          },
+          "limit": {
+            "context": 131072,
+            "input": 122880,
+            "output": 8192
+          }
         }
       }
     }
