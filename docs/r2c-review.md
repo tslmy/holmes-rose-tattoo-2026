@@ -690,3 +690,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       (`FROM1996=1`). Backups: `work/r2c7-overlay-cut-backup/scene_039/`.
     - F57 (LMY-163), Turkish baths 34: the bather 34BATH1 was shredded r2c7 art. It is restyled whole in the
       missed-people pass (docs/npc-inventory.md, LMY-164).
+    - F58 (LMY-166), Lawton's drawing room 22: green colour-key residue in all six 22FIRE frames
+      (`scene_022/room_003`, the lamp and its floor glow) made transparent. Backups:
+      `work/r2c7-overlay-cut-backup/scene_022/room_003/`.
+    - F59 (LMY-167), Billiard Academy darts: an engine fix. Darts draws over scene 26 without a scene change, so the
+      room's hires background covered the board. `Darts::playDarts` clears it, and returning to scene 26 reloads it.
+      Engine `af4df732d` (branch `claude/darts-hires`), frozen as `scummvm-phase5-darts`; the release profile,
+      `docs/reproducing.md` and the smoke script use it. Checked from `p16_darts.000`
+      (`work/playtest/story-10/f59/d2.png`).

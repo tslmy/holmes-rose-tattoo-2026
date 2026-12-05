@@ -12,7 +12,8 @@ Checked 2026-11-26. The release's names and choices are tracked in
 | `engines.json` | which engine commit and flags made which frozen binary |
 
 Current pack: `generated/playable-overrides-2x-sprites-r1`. Current engine:
-`work/engine/p4-tests/frozen/scummvm-phase5-smooth` (fork commit `dfc5a9a8f`).
+`work/engine/p4-tests/frozen/scummvm-phase5-darts` (fork commit `af4df732d`: `dfc5a9a8f` plus the darts
+fix for F59, branch `claude/darts-hires`).
 
 What has been checked (2026-11-26):
 
@@ -116,7 +117,7 @@ The name defaults to the current engine's, and an existing binary is never overw
 ## 3. Play
 
 ```bash
-mkdir -p work/saves && SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES="$PWD/generated/release" SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge work/engine/p4-tests/frozen/scummvm-phase5-smooth --path="$PWD/scummvm" --savepath="$PWD/work/saves" --extrapath="$PWD/work/engine/build/scummvm-phase5-smooth/dists/engine-data" --themepath="$PWD/work/engine/build/scummvm-phase5-smooth/gui/themes" rosetattoo
+mkdir -p work/saves && SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES="$PWD/generated/release" SCUMMVM_SHERLOCK_TATTOO_HIRES_SCALE=2 SCUMMVM_SHERLOCK_TATTOO_HIRES_FORMAT=rgba32 SCUMMVM_SHERLOCK_TATTOO_SPRITE_FILTER=edge work/engine/p4-tests/frozen/scummvm-phase5-darts --path="$PWD/scummvm" --savepath="$PWD/work/saves" --extrapath="$PWD/work/engine/build/scummvm-phase5-smooth/dists/engine-data" --themepath="$PWD/work/engine/build/scummvm-phase5-smooth/gui/themes" rosetattoo
 ```
 
 The same settings exist as game options and `scummvm.ini` keys

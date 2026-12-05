@@ -473,8 +473,9 @@ Next, in order:
   pass missed (LMY-164). The rest are kept with reasons (`docs/npc-inventory.md`).
 - **LMY-139 and LMY-140:** done.
 - **Play-through art faults:** LMY-145 to LMY-160 are fixed or rechecked and closed (`docs/r2c-review.md` items
-  37-38). F56 (LMY-162, Ratchet's fire box) and F57 (LMY-163, the shredded bather) are fixed.
-- **Full smoke test:** 80 of 80 after the missed-people pass (`work/r2c7/missed_d/report.json`).
+  37-38). F56 (LMY-162, Ratchet's fire box) and F57 (LMY-163, the shredded bather) are fixed. F58 (LMY-166, green pixels in room 22) and F59 (LMY-167,
+  the darts board, an engine fix: the engine is now `scummvm-phase5-darts`) are fixed.
+- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-darts` (`work/r2c7/darts_f59/report.json`).
 - **Review request:** LMY-161 ("Needs approval") asks the user to look at the build. It gives the pack path
   `generated/playable-overrides-2x-sprites-r2c7` and the run command (`docs/reproducing.md` §3, with
   `--extrapath`/`--themepath` pointing at `work/engine/scummvm-playtest/`).

@@ -171,6 +171,21 @@
       "sha256": "7beae1d775d724dca9b8599e26187862a1ecff9c90c7a1e9227502542b628b34",
       "built": "2026-11-26",
       "evidence": "docs/phase5-animation.md names the commits and this sha256"
+    },
+    {
+      "name": "scummvm-phase5-darts",
+      "commit": "af4df732d954636f34e783720069a1d46104d3b1",
+      "branch": "claude/darts-hires",
+      "configure": [
+        "--disable-all-engines",
+        "--enable-engine=sherlock",
+        "--enable-freetype2",
+        "--disable-debug",
+        "--enable-release"
+      ],
+      "sha256": "cf1fb416d96beb3c9d9681b120240d9e9a3f9ce99b98bdc9b463f53328e35080",
+      "built": "2026-12-04",
+      "evidence": "dfc5a9a8f plus the darts fix for F59 (LMY-167): the darts board is no longer covered by the hires room background"
     }
   ]
 }
