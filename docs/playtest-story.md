@@ -900,7 +900,7 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | F63 | 51 | Moved camera leaves a second one in the background | high | `studio51_two_cameras_rug_box_pack_orig.jpg` | LMY-171 |
 | F64 | 51 | Moved rug draws as a rectangle | high | same image | LMY-172 |
 | F65 | 54 | fixed 2026-12-05 (1996 calendar upscaled; re-checked from `p16_imp3.000`). Was: the calendar needed for the door was invisible | urgent | `import54_calendar_pack_orig.png` | LMY-173 |
-| F66 | 55 | still open: the 2026-12-05 fix reverted `55WGUN`, but `p16_mgr.000` still shows Watson (`wats55a`) with an empty hand; reopened | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
+| F66 | 55 | fixed 2026-12-05 (commit 7456d1d reverts `wats55a`'s frames; re-checked from `p16_mgr.000`, revolver shows). Was: Watson held Misteray at gunpoint with an empty hand | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
 | F67 | 55 | fixed 2026-12-05 (`55FTANK2` replaced; re-checked from `p16_shot.000`). Was: spilled water drew as a grey slab | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
 
 ## Not covered (needs a second pass)
