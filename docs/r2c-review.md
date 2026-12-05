@@ -777,3 +777,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         carried over from the crop at coarse scale, `match=True`): a flush iron plate with a keyhole, then a hole in
         the floor with the papers, then the empty hole. The grey plate the rug redraw added beside it is painted
         out (cv2 inpaint; the rolled-back rug is kept).
+    - Second recheck (commit 5b6dec6): F68 confirmed fixed in game; F64 and F75 down to leftovers; new F76.
+      - F64 (LMY-172): the empty safe 51safee draws together with the open state 51SAFEO, so their two redrawn lids
+        both showed. 51safee is now cut from the 51SAFEO frame at its own position (x offset 20 px at 2x) with the
+        papers painted dark, so the lids coincide.
+      - F75 (LMY-183): enclosed grey between the legs (frame 59) and beside the arm (frame 60) removed (grey
+        components of 15 px or more below the waist in 59, below the cap in 60).
+      - F76 (LMY-184): the folder 51FOLDER (`scene_051/room_011`), an opaque rectangle from an older pass, redrawn
+        as a buff folder lying in the open safe (`objbg51_folder`, crop over rug and open safe, light matched).
