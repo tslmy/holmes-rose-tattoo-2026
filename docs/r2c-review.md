@@ -708,8 +708,10 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       was only the plain pillar. Replaced with the 1996 calendar upscaled 2x with the local Real-ESRGAN. Backup:
       `work/r2c7-overlay-cut-backup/scene_054/room_009/`.
     - F66 (LMY-174), manager's office 55: 55WGUN (`scene_055/room_010`) reverted to its pre-restyle r2c7 frames,
-      which keep Watson's revolver (kept as r2c7 like 35WSWEAT). Restyled frames kept in
-      `work/r2c7-restyled-reverted/scene_055/room_010/`.
+      which keep Watson's revolver (kept as r2c7 like 35WSWEAT). The play-through recheck found Watson still empty-handed:
+      in that state the engine draws `wats55a`, image 55WGTALK (`scene_055/room_009`, 35 frames), so that object is
+      reverted the same way; rechecked from `p16_mgr.000` (`work/playtest/story-10/mgun/a.png`). Restyled frames kept
+      in `work/r2c7-restyled-reverted/scene_055/`.
     - F67 (LMY-175), manager's office 55: 55FTANK2 (`scene_055/room_026`) had been regenerated on a grey backdrop;
       its 1996 frame equals 55FTANK frame 41, so it is now a copy of that pack frame. Backup:
       `work/r2c7-overlay-cut-backup/scene_055/room_026/`.
