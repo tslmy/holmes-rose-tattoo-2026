@@ -903,6 +903,53 @@ Same rules: scripted input only, no scene jumps or flag edits.
 | F66 | 55 | fixed 2026-12-05 (commit 7456d1d reverts `wats55a`'s frames; re-checked from `p16_mgr.000`, revolver shows). Was: Watson held Misteray at gunpoint with an empty hand | high | `office55_watson_gun_pack_orig.png` | LMY-174 |
 | F67 | 55 | fixed 2026-12-05 (`55FTANK2` replaced; re-checked from `p16_shot.000`). Was: spilled water drew as a grey slab | urgent | `office55_shot_slab_pack_orig.png` | LMY-175 |
 
+## Eighteenth pass: import/export to the ending (pack r2c7 up to commit 7456d1d, engine `scummvm-phase5-darts`)
+
+| Room / story point | Reached naturally | What was played and checked | New faults |
+|---|---|---|---|
+| Leaving the office, Watson | yes | Watson "connection between Scarrett and Pratt" (845), "you stay here" (2055): Holmes goes on alone; the map shows only Baker Street, Rumsey's, the Needle and the Weary Punt | none |
+| Rumsey's (49), the sailor | yes | Rumsey "enter an establishment unrecognised" (370), costume mannequin **Look** (920), "nautical ensemble" (371, 145) | **F68** (LMY-176, high): the sailor sprite is raw 1996 pixels |
+| The Weary Punt, second visit (52) | yes | "a place in the back" (1147), inventory money **Give** (1152), matches **Show** (1151), "bona fides" (1148), "the words you're looking for", password typed as "going east" (149), curtain **Enter** | none |
+| Opium den (53) | yes | Scarrett **Look** starts the confrontation | **F69** (LMY-177, high): bright, clear room with daylight windows |
+| Finale: Weary Punt, Mycroft's sickroom (77), the audience (56), 221B epilogue (82) | yes | Advanced through all dialogue; frames compared with `--no-pack` | **F71** (LMY-179, medium): the bullet-hole pattern is missing in 82 |
+| End credits | **no** | The engine aborts as the credits start, with and without the pack | **F70** (LMY-178, urgent) |
+
+| # | Room | What is wrong | Sev | Evidence (`work/playtest/story-15/keep/`) | Linear |
+|---|---|---|---|---|---|
+| F68 | player | Sailor disguise sprite not remastered | high | `rumsey49_sailor_sprite_pack_orig.png` | LMY-176 |
+| F69 | 53 | Opium den redrawn bright, with daylight windows | high | `den53_light_pack_orig.jpg` | LMY-177 |
+| F70 | 82 | Engine assert in `SHoverrideBlitFrom` when the credits start (1996 art too) | urgent | `credits_crash_bt.txt` | LMY-178 |
+| F71 | 82 | Bullet-hole pattern missing from the wallpaper | medium | `epilogue82_wall_pack_orig.jpg` | LMY-179 |
+
+## Result of the natural play-through (2026-12-05)
+
+The story has been played from a new game to the 221B epilogue by scripted
+input, with no scene jumps or save-flag edits. The credits were not seen (F70).
+Earlier "not complete" statements in this file are superseded by this section.
+
+One step was not played with the pack: the darts match was won with
+`--no-pack` before F59 was fixed. Typing the password and timing the darts were
+done by scripted key presses. Not every optional dialogue, animation or room
+object was tried, and side stops on the walkthrough that the game never required
+(Telegraph, Hemming, some of Fanshawe's circle) rest on the earlier passes.
+
+Open play-through faults from passes 16-18:
+
+| # | Linear | What | Sev | Waiting on |
+|---|---|---|---|---|
+| F70 | LMY-178 | credits abort the engine | urgent | engine fix |
+| F60 | LMY-168 | Hargrove's camera redrawn as a cine camera | high | gaming PC |
+| F63 | LMY-171 | second camera left in room 51 | high | gaming PC |
+| F64 | LMY-172 | moved rug rectangle in room 51 | high | gaming PC |
+| F68 | LMY-176 | sailor sprite not remastered | high | not started |
+| F69 | LMY-177 | opium den too bright | high | not started |
+| F71 | LMY-179 | bullet-hole pattern missing in 82 | medium | not started |
+
+So the fault table is **not** empty. Older art issues are also still open or in
+progress in Linear (for example LMY-75, 81, 82, 83, 85, 89, 90, 130, 132, 134,
+137); I did not re-audit the fault tables of passes 1-15 against the current
+pack beyond the 2026-12-04 re-walk above.
+
 ## Not covered (needs a second pass)
 
 Dialogue text and the journal (dumps taken during the prologue talk were not
