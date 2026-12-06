@@ -860,3 +860,19 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         had cut holes at the white pocket square and collar.
       - LMY-82: the white railcar (`map_rail`) and the motor boats in the small canal (`map_canal`), located by
         template match from the recheck's crops.
+    - Recheck after ba039e9 (commit 76a4098): F86 and LMY-82 confirmed; F84, F85, LMY-89 still open; new F87-F89.
+      Fixed the same day:
+      - LMY-89 and F87: extending the override's own colour over the 1996 outline painted a light floor and a
+        scalloped edge into 53DRUG2 and a tan strip on the foreground cot (F87). Redone from the originals with the
+        room plate instead: inside the 1996 outline, wherever the override is transparent, the plate pixels are
+        drawn (opaque), which looks like transparency but covers the 1996 shape. 53DRUG2, 53COT1, 53COT2 and both
+        morgue sheets.
+      - F84: Mycroft in bed: the remaining slate patches (dark blue-grey, around RGB 56,68,74) cut above the left
+        shoulder and right of the pillow; dotted lines in the papers smoothed.
+      - F85: 56HBOW redrawn through the room-object route with the `holmes_evening` costume (the first cast was taken
+        from its own grey frames), installed over the plate as above. Gates pass (crawl 1.27).
+      - F88: grey slivers in the evening dress removed (below a quarter of the height in back views, below 60% in
+        front and side views).
+      - F89: the knighting (`scene_056/canim_007`, 56QKNIGT) had been cast as an anonymous man. A rerun as Holmes made
+        the Queen a man too, so only the kneeling head (the right 28% of each frame, blended over 6%) is taken from
+        the rerun; the Queen stays as before. Backup `work/r2c7-room-people-backup2/scene_056/`.
