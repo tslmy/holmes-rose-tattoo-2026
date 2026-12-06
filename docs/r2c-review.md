@@ -930,3 +930,6 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
     - The "floating" Holmes in the sickroom still was an artefact of the play-test's post-load scene jump (the hero
       keeps room 53's coordinates, which in room 77 are on the bed head); played naturally he enters on the floor
       at the left, as in 1996, and the bed is where the 1996 bed is.
+    - F95: the black stair-stepped diagonal by the morgue table leg was the shadow shape 15TSHDWC
+      (`scene_015/room_008`, an `active_bg_shape`) carrying blocky dark pieces; the plate already paints the
+      shadow, so the object now shows only the plate inside its 1996 outline.
