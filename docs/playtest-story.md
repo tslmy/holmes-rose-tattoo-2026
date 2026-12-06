@@ -943,11 +943,11 @@ object was tried, and side stops on the walkthrough that the game never required
 
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
-F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77 and
-its rechecks F78-F83, all fixed or mostly fixed after commit 6cb8fdf; **F84-F86**
-and the rest of LMY-82 and LMY-89 are open (see "Second recheck of the audit
-fixes"). F74 was intermittent: its fix passed one replay but the fault was not
-triggered again.
+F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
+its rechecks F78-F89. Open after commit ba039e9: **F84** (in part), **F85**,
+**F87-F89** and **LMY-89** (see "Third recheck of the audit fixes"). F74 was
+intermittent: its fix passed one replay but the fault was not triggered
+again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1088,6 +1088,30 @@ smoke runs among them. It is restored from
 `work/r2c7-overlay-cut-backup/scene_053/room_003/frames.json` (same content as
 `work/mattes/`), and checked in game (`s53_bed_sidecar.png`); the bad file is
 kept as `room_003_frames.json.damaged`. The builder now unlinks before writing.
+
+## Third recheck of the audit fixes (2026-12-05, pack after commit ba039e9, engine `scummvm-phase5-fin`)
+
+Rooms 53 (`p16_den`), 15 and 77 (scene jumps, viewing only), and a finale replay
+from `p16_den` with a dump every 10 frames through the end of the audience in
+room 56. The map and the evening dress were checked in the pack frames; the room
+53 sidecar repaired in the last recheck is still intact. Evidence is in
+`work/playtest/story-20/keep/`.
+
+| # | Result | Evidence |
+|---|---|---|
+| F84 | **partly**: the black patches and the cabinet-like block left of Mycroft are gone; pale blue-grey patches remain beside the shoulder and right of the pillow, and the papers carry dotted outline lines | `f84_bed_before_after.png`, `f84_bed_pack_orig.png` |
+| F85 | **still visible**: the resource is 56HBOW (`scene_056/room_024`), as suspected, but frames about 15-20 still have a grey face, grey hands and a grey shirt front; 20 has a hole at the collar and 20-22 a blurred blob at the hand. In play Holmes holds the grey pose after the bow | `f85_turn_after_bow.png` (d093-f09 grey), `f85_room024_frames13_22.png` (top before the fix, bottom now) |
+| F86 | **fixed**: black bow tie, no holes at pocket or collar (but see F88) | `f86_evening_dress_now.png` |
+| LMY-82 | **fixed**: steam train and narrowboats | `lmy82_leftovers_now.png` |
+| LMY-89 | **still visible**: on screen the cot and sheet outlines are almost unchanged. The scalloped lower edge under the room 53 cot is drawn into the `53DRUG2` override itself (`room_008`; the plate behind has a straight floor there), and the two morgue sheet overrides now carry the 1996 stair-step outline with a grey rim | `lmy89_cot_before_after.png`, `lmy89_sheets_before_after.png`, `lmy89_cot_screen_plate_1996.png` (screen, plate, 1996), `lmy89_override_alpha.png` (magenta is transparent) |
+
+New:
+
+| # | Room | What is wrong | Sev | Evidence |
+|---|---|---|---|---|
+| F87 | 53 | A tan stair-step strip along the far edge of the foreground cot, not there before this fix | low | `f87_foreground_cot_before_after.png` |
+| F88 | evening dress (`tux_vgs`) | Light grey backdrop left between arm and body in several back views, and between the legs in frame 88 (the grey-gap cleanup is now off) | medium | `f88_tux_grey_slivers.png` |
+| F89 | 56 | During the knighting Holmes is drawn as a different man (dark, bearded, white buttonhole) with grey fringes round head and shoulders; all 40 frames of `scene_056/canim_007`. The kneeling frames before and after show Holmes. Older art, missed in earlier passes | high | `f89_kneeling_face.png` (d012, d019 wrong), `f89_canim007.png`, `f85_dense.png` |
 
 ## Not covered (needs a second pass)
 
