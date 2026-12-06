@@ -943,11 +943,11 @@ object was tried, and side stops on the walkthrough that the game never required
 
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
-F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77,
-which is fixed; its final recheck (after commit eacd47c) leaves **F78-F83** and
-parts of LMY-81, 82, 89 and 137 open (see "Final recheck of the audit fixes").
-F74 was intermittent: its fix passed one replay but the fault was not triggered
-again.
+F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77 and
+its rechecks F78-F83, all fixed or mostly fixed after commit 6cb8fdf; **F84-F86**
+and the rest of LMY-82 and LMY-89 are open (see "Second recheck of the audit
+fixes"). F74 was intermittent: its fix passed one replay but the fault was not
+triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1016,8 +1016,8 @@ have no sidecar (Toby's sidecar is there). Backups of the replaced frames are in
 `work/r2c7-walkset-backup/`.
 
 To judge the redraws anyway, they were played from a scratch pack (r2c7 by
-symlink with the 29 sets taken from r2c6; builder `keep/mkpk.py`; neither real
-pack was written): the boy standing in Baker Street (`p16_bak12b`) and behind
+symlink with the 29 sets taken from r2c6; builder `keep/mkpk.py`; the walk tests
+wrote nothing to the real packs, but see "Pack damage from this recheck" below): the boy standing in Baker Street (`p16_bak12b`) and behind
 Holmes in the morgue; the capman walked and stopped at the greengrocer
 (`p16_disg`); Holmes's gown walked and stopped in his bedroom (`p16_221j`); a
 finale replay from `p16_den` for evening dress in room 56 and the 221B
@@ -1026,7 +1026,7 @@ compared frame by frame (a sample of each) with the old frames, which gave
 F79-F82. The walks of Mycroft, the NPC sailor and Watson bare-headed were not
 exercised or positively identified in play; F81 is from the frames.
 
-Open faults after this recheck:
+Open faults after this recheck (state after commit 6cb8fdf is in the next section):
 
 | # | Where | What is wrong | Sev | Evidence (`work/playtest/story-18/keep/`) |
 |---|---|---|---|---|
@@ -1045,6 +1045,49 @@ Fixed and confirmed: F77 (`f77_rope_pack_orig.png`), LMY-85 (b)
 (`sheet_s09_s59_s91_s15.png`), LMY-130 room 31 (`lmy130_before_pickup_pack_orig.png`,
 `lmy130_after_pickup_pack_orig.png`), LMY-132 (`lmy132_lever_before_after.png`,
 `lmy132_pedals.png`).
+
+## Second recheck of the audit fixes (2026-12-05, pack after commit 6cb8fdf, engine `scummvm-phase5-fin`)
+
+All 29 walk sets in r2c7 equal the redraws and have `frames.json`; r2c6 has
+none. Walked and stopped from saves on the real pack: Holmes's gown
+(`p16_221j`), the capman at the greengrocer (`p16_disg`), the boy in Baker
+Street (`p16_bak12b`, standing) and behind Holmes in the morgue (scene jump),
+and evening dress in the finale replay from `p16_den` (cut after the first 221B
+epilogue frame). Mycroft, the NPC sailor and Watson bare-headed walks were not
+positively identified in play; they were compared as frames. Evidence is in
+`work/playtest/story-19/keep/`.
+
+| # | Result | Evidence |
+|---|---|---|
+| F78 | **fixed**: the redrawn sets draw in play | `walks_r2c7.png`, `finale_r2c7.png` |
+| F79 | **fixed**: the boy has his grey socks | `f79_f82_frames.png` |
+| F80 | **fixed**: black waistcoat, plain black back (see F86 for the tie) | `f79_f82_frames.png` |
+| F81 | **fixed**: no red square on Mycroft's back | `f79_f82_frames.png` |
+| F82 | **fixed**: no red patch at the capman's hip | `f79_f82_frames.png` |
+| F83 | **fixed** for the man: redrawn with bandage and papers (new patches round him, F84) | `f83_mycroft_before_after.png` |
+| LMY-81 | **fixed**: no sky strips or partial sign | `lmy81_title_before_after.png` |
+| LMY-82 | **partly**: the eastern bridge, the launch and the road cars are redrawn; the white railcar is unchanged, and white and red motor boats remain in the small canal below the eastern reach | `lmy82_map_original_vs_now.png`, `lmy82_leftovers.png` |
+| LMY-89 | **still visible**: the cot's lower edge in 53 is still scalloped and the sheet edges in 15 still stair-stepped; the crops differ from the last recheck by under 1% (cot) and about 0.1% or less (sheets) of pixels | `lmy89_cot_before_after.png`, `lmy89_sheets_before_after.png` (left before, right now) |
+| LMY-137 | **fixed**: no green squares | `lmy137_before_after.png` |
+
+New:
+
+| # | Room | What is wrong | Sev | Evidence |
+|---|---|---|---|---|
+| F84 | 77 | Round the redrawn Mycroft: pale blue-grey patches on the headboard and beside the pillow, a brown hole in the papers and a ragged white and red edge below them | medium | `f83_bed_pack_orig.png`, `f83_mycroft_before_after.png` |
+| F85 | 56 | In one finale dump Holmes, turned to the front, has a grey face and a grey hand; the next-earlier dumps are normal. Seen once, resource not identified | medium | `f85_holmes56_grey_left_vs_ok.png` (left the grey one) |
+| F86 | evening dress (`tux_vgs`, `qt*`) | White bow tie in front views where 1996 has a black one, and small see-through holes at the breast pocket (`qtdownrg`) and under the collar (`qtright`) | low | `f86_tux_collar_pocket_holes.png` (magenta is transparent) |
+
+**Pack damage from this recheck (mine, repaired).** The scratch-pack builder used
+in the previous recheck (`mkpk.py --alpha`) wrote through a symlink and
+overwrote `sprites/scene_053/room_003/frames.json` in the real r2c7 pack at
+2026-12-05 15:13, dropping the frame's origin `[0, -2]`. Until it was restored
+during this recheck, the foreground bed in room 53 drew brown and blocky; that
+includes the previous lever replay and whatever was run on the pack in between,
+smoke runs among them. It is restored from
+`work/r2c7-overlay-cut-backup/scene_053/room_003/frames.json` (same content as
+`work/mattes/`), and checked in game (`s53_bed_sidecar.png`); the bad file is
+kept as `room_003_frames.json.damaged`. The builder now unlinks before writing.
 
 ## Not covered (needs a second pass)
 
