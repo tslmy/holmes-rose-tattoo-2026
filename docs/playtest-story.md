@@ -944,10 +944,10 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F93. Open after commit 00809ed: **F93** (new, morgue seam), and
-low remains of **F89**, **F91**, **F92** and **LMY-89** (see "Seventh recheck of
-the audit fixes"). F74 was intermittent: its fix passed one replay but the fault
-was not triggered again.
+its rechecks F78-F93. Open after commit db16d3f: only the **F89** dark bar above
+the kneeling head. The items listed as accepted in "Eighth recheck of the audit
+fixes" are accepted provisionally. F74 was intermittent: its fix passed one
+replay but the fault was not triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1185,6 +1185,38 @@ enlargement. Evidence is in `work/playtest/story-24/keep/`.
 | F92 | The chair is gone and he is a little brighter, still dim. The cut left ragged strands along the trouser legs and at the blanket | only when looked for; the footboard hides most of it | low | `f92_bed_before_after.png`, `f91_f92_frames.png`, `m77_playsize.png` |
 | F89, black fragments | **Unchanged on screen**: the dumps d010-d019 are pixel-identical to the fifth recheck round the head. The override frames themselves are clean there, so the fragments are probably 1996 pixels showing where the override is transparent (inferred, not proved) | noticeable but minor: a short dark bar above the kneeling head | low | `f89_kneeling_now.png`, `f89_playsize_1to1.png`, `f89_canim007_frame012_head.png` (magenta is transparent) |
 | F89, lapel patch and chin strip | Unchanged | the patch reads as a white buttonhole; the strip only when looked for | low | `f89_playsize_1to1.png` |
+
+## Eighth recheck of the audit fixes (2026-12-05, pack at HEAD db16d3f, engine `scummvm-phase5-fin`)
+
+The commit was named as b7a5b35; the repository's head is `db16d3f` ("F93 sheet
+fill over the bodies, F89 bar covered with plate"). Rooms 77, 15 and 53 by scene
+jump (viewing only) and the finale replayed from `p16_den` through the audience.
+"Play size" is the 1280x960 frame without enlargement. Evidence is in
+`work/playtest/story-25/keep/`.
+
+**Open (plainly visible at play size):**
+
+| # | Result | Sev | Evidence |
+|---|---|---|---|
+| F89, dark bar | **Not fixed**: the knighting dumps d010-d019 differ from the last round by about 100 of 14400 pixels in the head area. The short black bar above the kneeling head and, in some frames, a stepped line running from it toward the Queen are still there and easy to see while the head is on screen | medium | `f89_kneeling_now.png`, `f89_playsize_1to1.png` |
+
+**Fixed:** F93, the black seam between the morgue sheets is gone and the front
+sheet shows a smooth edge over the body behind (`f93_sheet_before_after.png`,
+`s15_playsize.png`).
+
+**Accepted (provisionally).** Unchanged since the last rechecks and only visible
+when looked for at play size; the reason recorded in `docs/r2c-review.md` is that
+removing them would mean repainting frames by hand. This is the main thread's
+decision recorded at its request, not yet confirmed by the user (it lists them in
+LMY-161 for the user's look at the build):
+
+| Item | What remains | Evidence |
+|---|---|---|
+| LMY-89, sheets | slightly soft edges on the morgue sheets | `lmy89_sheets_before_after.png` |
+| LMY-89, cot | a thin row of pale ticks under the left cot in room 53, in a dim corner | `../story-23/keep/remains_playsize_1to1.png` |
+| F91 | soft smear round Mycroft's left hand and the papers, and dotted lines on the sheets; the smear shows if you look at the papers | `../story-24/keep/f92_finale_sickroom.png` |
+| F92 | ragged strands along the trouser legs and the blanket, mostly behind the footboard | `../story-24/keep/f91_f92_frames.png` |
+| F89, lapel patch and chin strip | a pale patch that reads as a buttonhole, and a pale strip under the chin | `../story-24/keep/f89_kneeling_now.png` |
 
 ## Not covered (needs a second pass)
 
