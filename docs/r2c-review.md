@@ -905,3 +905,14 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       - LMY-89, sheets: Body1 (`room_018`) and 15SHEET1 smoothed with a 17 px opening and 2 px erosion and
         plate-filled; 15PBUTT (`room_033`, hidden) smoothed only.
       - F89: small separate pieces and dark pixels above the kneeling head removed in 22 frames.
+    - Recheck after 00809ed (commit 384095a): F91, F92 and the sheets down to "only when looked for"; new F93; F89's
+      dark bar unchanged.
+      - F93: the trimmed strip of 15SHEET1 was filled with the bare room plate (dark wall) where the covered bodies
+        lie behind it. The fill source is now the plate with Body1 and Body2 drawn on it.
+      - F89: the dark bar above the kneeling head is the 1996 frame's hair showing where the override is
+        transparent (as for the background shapes). The 40 knighting frames are filled with the plate inside the
+        1996 outline (placed at the cAnim position plus each frame's offset); simulated, the bar is gone.
+      - Accepted (low, provisional): LMY-89's soft sheet edges and pale ticks under the room 53 cot, F91's smear and
+        dotted lines on Mycroft's papers, F92's strands at his trousers and blanket, and F89's lapel patch (reads as
+        a buttonhole) and chin strip. The play-through rates each "only when looked for" at play size; removing
+        them would mean repainting frames by hand. Listed in LMY-161 for the user's look at the build.
