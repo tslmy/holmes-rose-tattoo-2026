@@ -944,8 +944,8 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F90. Open after commit 74aa06a: **F84** and **LMY-89**, plus
-small remains of **F89** (see "Fifth recheck of the audit fixes"). F74 was
+its rechecks F78-F92. Open after commit e294e7a: **F91**, **F92**, low remains
+of **LMY-89** and **F89** (see "Sixth recheck of the audit fixes"). F74 was
 intermittent: its fix passed one replay but the fault was not triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
@@ -1146,6 +1146,28 @@ looked at. Evidence is in `work/playtest/story-22/keep/`.
 | F84 | **still visible**: the notch and the paper hole are undone, but a rectangular blue-grey block remains beside the left shoulder and another right of the pillow, and the lower paper keeps its dotted lines | medium | `f84_bed_before_after.png` (left before, right now) |
 | LMY-89, cot | **better, still visible**: the scalloped band is gone; the new lower line is ragged, with a few light blocks hanging from it and dark spikes beside the hanging arm and the right leg | low | `lmy89_cot_before_after.png`, `lmy89_cot_zoom.png`, `lmy89_drug2_override.png` |
 | LMY-89, sheets | **still visible**, practically unchanged on screen. The grey stair-step rim along the top of the left body is in `scene_015/room_017` (object `Body2`/`Body1`), which this fix did not touch; the lower edge of `15SHEET1` (`room_031`) also still steps | medium | `lmy89_sheets_before_after.png`, `lmy89_sheet_screen_plate_1996.png` (screen, plate, 1996), `lmy89_body_sheet_room017.png`, `lmy89_room_031_override.png` |
+
+## Sixth recheck of the audit fixes (2026-12-05, pack after commit e294e7a, engine `scummvm-phase5-fin`)
+
+Rooms 77, 15 and 53 (scene jumps, viewing only), and the finale replayed from
+`p16_den` up to the sickroom talk in 77. The knighting was not replayed: its
+files (`canim_007`) and the cot (`room_008`) have not changed since the fifth
+recheck, so its dumps were reused. "Play size" means the 1280x960 frame viewed
+without enlargement. Evidence is in `work/playtest/story-23/keep/`.
+
+| # | Result | Sev | Evidence |
+|---|---|---|---|
+| F84 | **fixed**: no blue-grey blocks, no notch, no dotted paper lines (new faults F91, F92 from the regeneration) | | `f84_bed_before_after.png` |
+| LMY-89, sheets | **mostly fixed**: the stair rim along the top of the left body is gone. The lower edge of the front sheet still steps and the right body's sheet is still ragged; at play size both show if looked for | low | `lmy89_sheets_before_after.png`, `lmy89_body_sheet_zoom.png`, `s15_playsize.png` |
+| LMY-89, cot | **unchanged**. At play size: a thin broken row of pale ticks and two short dark points under the left cot, in a dim corner; barely noticeable unless looked for | low | `remains_playsize_1to1.png` (first panel), `s53_playsize.png` |
+| F89 remains | **unchanged**. At play size: the black fragments above the head (a short dark bar, and a broken piece beside the sword in some frames) are noticeable because the eye is on the kneeling head; the lapel patch reads like a white buttonhole and the chin strip is barely visible | low | `remains_playsize_1to1.png` (second and third panels) |
+
+New (both in the regenerated `77MTALK`, `scene_077/room_024`):
+
+| # | Room | What is wrong | Sev | Evidence |
+|---|---|---|---|---|
+| F91 | 77 | Brown holes through the papers Mycroft holds (the headboard shows through, with a red spot on the lower sheet) in many frames, among them the finale talk; plain at play size | medium | `f91_finale_sickroom.png`, `f91_f92_frames_brightened.png` (25, 45, 60, 105), `f84_bed_zoom.png` |
+| F92 | 77 | Mycroft sits on a chair on top of the bed: chair seat and legs and a hanging red cloth are in the frames. The footboard hides most of it, but a dark chair leg shows below the pillow. He also looks dimmer than before the regeneration | medium | `f91_frame000.png` (the override: magenta is transparent), `m77_playsize.png` |
 
 ## Not covered (needs a second pass)
 
