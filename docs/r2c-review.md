@@ -921,3 +921,12 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       above the kneeling head. Redrawing it as a fitted line or recolouring it automatically damaged the head
       and jacket, so it is kept as it is and accepted provisionally (it reads as the sword; a clean blade would
       need hand repainting of 40 frames). It is listed in LMY-161 with the other accepted remains.
+    - The user looked at a contact sheet of the accepted remains; the morgue's right-hand body (15PBUTT,
+      `scene_015/room_033`, the body with the rose tattoo) was still the flat, overexposed 1996 sprite. It is
+      redrawn on the PC (`obj15_body`: the same pose, a textured linen sheet with natural shading, the red rose
+      tattoo kept on the shoulder), its colour matched to the left-hand sheets, and its alpha built from the
+      smoothed 1996 outline minus only backdrop-coloured regions touching the outside (the first version, keyed,
+      left a grey wedge and a shredded lower edge: F94). The hem at the frame's bottom fades over 10 px.
+    - The "floating" Holmes in the sickroom still was an artefact of the play-test's post-load scene jump (the hero
+      keeps room 53's coordinates, which in room 77 are on the bed head); played naturally he enters on the floor
+      at the left, as in 1996, and the bed is where the 1996 bed is.
