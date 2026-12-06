@@ -944,10 +944,10 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F93. Open after commit db16d3f: only the **F89** dark bar above
-the kneeling head. The items listed as accepted in "Eighth recheck of the audit
-fixes" are accepted provisionally. F74 was intermittent: its fix passed one
-replay but the fault was not triggered again.
+its rechecks F78-F93. **No fault is open.** The items listed as accepted in the
+"Eighth recheck" and "Ninth check" sections are accepted provisionally (the user
+has not yet confirmed them). F74 was intermittent: its fix passed one replay but
+the fault was not triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1217,6 +1217,28 @@ LMY-161 for the user's look at the build):
 | F91 | soft smear round Mycroft's left hand and the papers, and dotted lines on the sheets; the smear shows if you look at the papers | `../story-24/keep/f92_finale_sickroom.png` |
 | F92 | ragged strands along the trouser legs and the blanket, mostly behind the footboard | `../story-24/keep/f91_f92_frames.png` |
 | F89, lapel patch and chin strip | a pale patch that reads as a buttonhole, and a pale strip under the chin | `../story-24/keep/f89_kneeling_now.png` |
+
+## Ninth check: knighting reverted, F89 accepted (2026-12-05, pack after commit b2a8cab)
+
+The knighting frames (`scene_056/canim_007`) were restored to the `db16d3f` state.
+The dark bar above the kneeling head is the old blocky blade of the Queen's
+sword, which the redraw keeps; automatic redraws damaged the head, so the sword
+is left as it is (`docs/r2c-review.md`, LMY-161). **F89 is accepted
+(provisional)**: the bar is a small dark piece over the kneeling head that shows
+plainly while that head is on screen, but removing it needs hand repainting. This
+is the main thread's decision recorded at its request, not yet confirmed by the
+user. The open-fault table is empty.
+
+Check that nothing else changed in room 56: the finale was replayed from
+`p16_den` with the same dense dumps and compared with the eighth recheck's
+(`work/playtest/story-25` against `story-26`). In the head area of d010-d019 the
+frames equal the earlier ones and the bar is still there
+(`d012_before_after.png`: left eighth recheck, right now). The only other
+differences are the Queen's outline from a one-frame timing shift in her
+animation and a thin sliver of about 300 pixels at a door seam of the wardrobe at
+the left, constant from d000 on. The room 56 plate was rewritten at 20:15, after
+the eighth recheck's replay, so the sliver comes from the plate; it is not
+visible without a side-by-side. Evidence: `work/playtest/story-26/`.
 
 ## Not covered (needs a second pass)
 
