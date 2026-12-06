@@ -945,8 +945,8 @@ Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
 its rechecks F78-F93. After the ninth check the open-fault table was empty; the
-redraw of the right-hand morgue body then added **F94**, fixed in the "Eleventh
-check", which leaves **F95**. The items listed as accepted in the
+redraw of the right-hand morgue body then added **F94** and **F95**, both fixed
+in the "Twelfth check", which leaves the low **F96**. The items listed as accepted in the
 "Eighth recheck" and "Ninth check" sections are accepted provisionally (the user
 has not yet confirmed them). F74 was intermittent: its fix passed one replay but
 the fault was not triggered again.
@@ -1298,6 +1298,28 @@ in the 1280x960 frame). It is plain at play size, is not in the 1996 frame
 (`f94_bottom_right_pack_vs_1996.png`: pack left, 1996 right) and was already
 there in the tenth check ("ragged diagonal on the right"). Which object draws it
 is not identified; it is not part of the new body.
+
+## Twelfth check: morgue shadow shape (2026-12-05, pack after commit 3ca86aa, engine `scummvm-phase5-fin`)
+
+`p16_bak5.000` with the scene jump to 15 (viewing only), at play size and
+enlarged. Evidence is in `work/playtest/story-29/keep/`.
+
+| # | Result | Evidence |
+|---|---|---|
+| F95 | **fixed**: the black diagonal beside the right table leg (x 755-810, y 785-850) is gone; the plate's light and shadow run through there cleanly | `f95_before_now_1996.png` (before, now, 1996) |
+| Shadows under the tables | **fine**: the soft floor shadows under both tables follow the plate and have no hard edges | `shadows_pack_vs_1996.png` (pack above, 1996 below), `s15_playsize.png` |
+
+**F96 (new, low):** beside the right leg of the left table (about x 345-360,
+y 800-880) the floor-tile joint now steps in a light staircase right of the leg;
+it was a smooth line before this change (`leftleg_before_now_1996.png`: before,
+now, 1996). Faintly visible at play size; it shows when looked for.
+
+Seen, not filed: a dark caster or bracket shape under the right-hand table at
+about x 735-770, y 845-900 is in the pack before and after this change and not
+in the 1996 frame (`wheel_before_now_1996.png`); its source was not looked at.
+
+**Open list after this check:** F96 (low). F95 and F94 are fixed. The accepted
+items remain those of the "Eighth recheck" and "Ninth check".
 
 ## Not covered (needs a second pass)
 
