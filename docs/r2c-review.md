@@ -933,3 +933,12 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
     - F95: the black stair-stepped diagonal by the morgue table leg was the shadow shape 15TSHDWC
       (`scene_015/room_008`, an `active_bg_shape`) carrying blocky dark pieces; the plate already paints the
       shadow, so the object now shows only the plate inside its 1996 outline.
+    - F96: filling the whole 15TSHDWC outline with the plate stepped a floor-tile joint beside the left table leg.
+      The shadow frames are back to their redraw, with only the near-black pieces (luminance < 35, grown by 2 px)
+      replaced by the plate.
+    - The user played and found Watson bare-headed drawn in 1996 pixels in scene 56: `nohat`, `jt*` and `htuprigh`
+      are ambiguous VGS names (different bytes in VGS.LIB and WALK.LIB), which the engine only looks up under
+      `sprites/<res>/variants/<md5>-s0a0/`. Both variants of each now hold the redraw and a graded sidecar (two
+      WALK.LIB variants resized to their slightly different frame sizes). Not yet checked in game.
+    - Also from the user: the outro Watson 82WPIPEC is a blocky mix; its redraw was prepared but not run before the
+      project was shelved (see `docs/shelved-2026-12.md`).
