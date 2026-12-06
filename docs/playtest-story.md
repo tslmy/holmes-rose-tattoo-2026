@@ -944,10 +944,10 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F89. Open after commit ba039e9: **F84** (in part), **F85**,
-**F87-F89** and **LMY-89** (see "Third recheck of the audit fixes"). F74 was
-intermittent: its fix passed one replay but the fault was not triggered
-again.
+its rechecks F78-F90. Open after commit 92dfe93: **F84** and **F89** (in
+part), small remains of **F88**, **F90** and **LMY-89** (see "Fourth recheck of
+the audit fixes"). F74 was intermittent: its fix passed one replay but the fault
+was not triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1112,6 +1112,27 @@ New:
 | F87 | 53 | A tan stair-step strip along the far edge of the foreground cot, not there before this fix | low | `f87_foreground_cot_before_after.png` |
 | F88 | evening dress (`tux_vgs`) | Light grey backdrop left between arm and body in several back views, and between the legs in frame 88 (the grey-gap cleanup is now off) | medium | `f88_tux_grey_slivers.png` |
 | F89 | 56 | During the knighting Holmes is drawn as a different man (dark, bearded, white buttonhole) with grey fringes round head and shoulders; all 40 frames of `scene_056/canim_007`. The kneeling frames before and after show Holmes. Older art, missed in earlier passes | high | `f89_kneeling_face.png` (d012, d019 wrong), `f89_canim007.png`, `f85_dense.png` |
+
+## Fourth recheck of the audit fixes (2026-12-05, pack after commit 92dfe93, engine `scummvm-phase5-fin`)
+
+Same method as the third recheck (rooms 53, 15 and 77; finale replay from
+`p16_den` with dense dumps in room 56; frames for the bow, the knighting and the
+evening dress). Evidence is in `work/playtest/story-21/keep/`.
+
+| # | Result | Evidence |
+|---|---|---|
+| F85 | **fixed**: Holmes bows, turns and stands with a normal face, hands and shirt | `f85_after_bow_now.png`, `f85_f89_dense.png` (d087-d095), `f85_room024_now.png` |
+| F87 | **fixed**: no tan strip on the foreground cot | `f87_cot_strip_before_after.png` |
+| F88 | **mostly fixed**: most slivers gone; a light grey sliver remains between arm and body in `tux_vgs` 88 and a thinner one in 36 | `f88_tux_zoom.png`, `f88_tux_now.png` |
+| F89 | **partly**: the kneeling head is Holmes, but it is bleached cream-white next to the kneeling frames before and after, with a white patch on the lapel, a pale strip under the chin and black fragments near the head in some dumps | `f89_kneeling_now.png` (d012, d019 against d007, d023), `f89_canim007_now.png`, `f89_head_and_fill_zoom.png` (left) |
+| F84 | **still visible, and a new cut**: most of the slate patch at the left is gone, but the cut left a square-edged notch in Mycroft's left shoulder and a hole in the paper he holds; smaller slate pieces remain above the shoulder and right of the pillow, and dotted lines on the lower paper | `f84_bed_before_after.png` (left before, right now) |
+| LMY-89 | **still visible**, practically unchanged on screen (under 1% of pixels differ in each crop). The scalloped edge with a pale fringe under the room 53 cot is in the `53DRUG2` redraw's own pixels, and the stair steps of the morgue sheets are in their redraws, so filling around them with plate cannot remove either; the edges themselves need repainting or trimming along a smooth line | `lmy89_cot_before_after.png`, `lmy89_sheets_before_after.png`, `lmy89_drug2_override.png` (magenta is transparent), `lmy89_cot_screen_vs_plate.png` |
+
+New:
+
+| # | Room | What is wrong | Sev | Evidence |
+|---|---|---|---|---|
+| F90 | 56 | Behind the standing Holmes the window bars have small notches and jogs where the plate fill of `56HBOW` ends | low | `f89_head_and_fill_zoom.png` (right), `f85_after_bow_now.png` |
 
 ## Not covered (needs a second pass)
 
