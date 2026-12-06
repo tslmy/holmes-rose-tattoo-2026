@@ -823,3 +823,24 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       cycles to 4k+1 frames (Wiggins's 10- and 11-frame cycles). Gates: 71 of 74 ranges pass; `ctdownri`,
       `tux` 036 and 060 are at crawl 3.2-3.5 after a second seed and look steady. Stills in
       `work/gaming-pc-walksets/gifs/`; backups in `work/r2c7-walkset-backup/`. Toby gets a sidecar only.
+    - Final recheck of the above (commit 62dcfe9) found F78-F83 and four partial leftovers; fixed the same day:
+      - F78 (LMY-186): `walkset.py` took its pack from `lib.PACK`, which is r2c6, so the 29 redrawn walk sets went
+        into r2c6. r2c6 is restored from those backups (`work/r2c6-walkset-originals/`), the redraws are copied
+        into r2c7 with sidecars (r2c7 originals in `work/r2c7-walkset-backup/`), and the script now names r2c7.
+      - F79: the grey-gap cleanup also took the boy's grey socks; for the boy it now stops at 60% of the height.
+      - F80: the evening dress had a white waistcoat and white patches on the back. Re-cast with a black waistcoat
+        and a back-view costume of plain black cloth; all 13 ranges regenerated.
+      - F81: Mycroft's red pocket square showed on his back; back views use a costume without it (four ranges).
+      - F82: the capman's red jumper showing at the hip is recoloured to the jacket below the waist.
+      - F83: Mycroft sitting up in bed (77MTALK) was kept as r2c7 with 1996 pixels for the man; re-run through the
+        room-object route with an explicit bed description (the first run had turned the bed into an armchair).
+      - LMY-81: the remaining sky strips and the partial sign were the 1996 cloud sprites (`91CLD*`, `91FLCLD*`,
+        rooms 003-011) drawn over the smoothed sky; they are now transparent.
+      - LMY-82: the light-blue arched bridge, a red and white motor launch and a speedboat on the eastern reach
+        (`map_east1`), and modern cars and a railcar (`map_east2`), redrawn as Victorian.
+      - LMY-89: the jagged edge under the room 53 cot is in the drugged man's sprite 53DRUG2 (`room_008`, 84
+        frames), which carries the cot's lower edge; its alpha is extended to a smoothed bottom line (70th
+        percentile over 25 px, at most 12 px, only where the redraw has colour). The morgue sheets get the same on
+        their bottom and right edges.
+      - LMY-137: the green squares were the whole of 23TABLE (`scene_023/room_014`, an earlier cut had left only
+        four felt squares in each frame); the object is now transparent.
