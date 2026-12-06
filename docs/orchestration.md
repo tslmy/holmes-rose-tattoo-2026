@@ -477,7 +477,7 @@ Next, in order:
   37-38). F56-F59, F61, F65-F67 and F69-F74 are fixed; F62 is accepted. Four were engine fixes: the darts board
   (F59), the credits asserts (F70, F73) and a stale talk flag at a scene change (F74). The engine is now
   `scummvm-phase5-fin`.
-- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`; again after the gaming-PC fixes, `work/r2c7/final8/report.json`).
+- **Full smoke test:** 80 of 80 with engine `scummvm-phase5-fin` (`work/r2c7/fin/report.json`; again after the gaming-PC fixes, `work/r2c7/final9/report.json`).
 - **Natural play-through:** played from a new game to the 221B epilogue (`docs/playtest-story.md`, eighteenth
   pass and "Result of the natural play-through"); the credits run to "FIN" and the game stays on the final 221B scene with no abort
   (`work/playtest/story-10/finfix`).
@@ -493,3 +493,6 @@ Next, in order:
   and pedal boxes, jagged cots and sheets, billiard felt, Diogenes Club light, room 31 blanket, title sky, map river
   traffic and bridge). The NPC and hero-costume walk and turn sets (29 sets, LMY-186) are redrawn and loaded via
   sidecars. Details in `docs/r2c-review.md`.
+- **Accepted provisionally (low, only visible when looked for at play size):** soft morgue sheet edges, pale
+  ticks under a cot in room 53, a smear and dotted lines on Mycroft's papers and strands at his trousers (77), and
+  the old blocky sword and a pale lapel patch in the knighting (56). Listed in LMY-161 for the user.

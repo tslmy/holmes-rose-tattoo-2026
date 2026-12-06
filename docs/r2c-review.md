@@ -916,3 +916,8 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         dotted lines on Mycroft's papers, F92's strands at his trousers and blanket, and F89's lapel patch (reads as
         a buttonhole) and chin strip. The play-through rates each "only when looked for" at play size; removing
         them would mean repainting frames by hand. Listed in LMY-161 for the user's look at the build.
+    - Recheck after db16d3f (commit 42b1ed0): F93 confirmed; the low remains recorded as accepted (provisional).
+      F89's "dark bar" is the knighting sword itself: the blade of the old r2c7 frames, blocky and black, ending
+      above the kneeling head. Redrawing it as a fitted line or recolouring it automatically damaged the head
+      and jacket, so it is kept as it is and accepted provisionally (it reads as the sword; a clean blade would
+      need hand repainting of 40 frames). It is listed in LMY-161 with the other accepted remains.
