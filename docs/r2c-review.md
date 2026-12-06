@@ -876,3 +876,16 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       - F89: the knighting (`scene_056/canim_007`, 56QKNIGT) had been cast as an anonymous man. A rerun as Holmes made
         the Queen a man too, so only the kneeling head (the right 28% of each frame, blended over 6%) is taken from
         the rerun; the Queen stays as before. Backup `work/r2c7-room-people-backup2/scene_056/`.
+    - Recheck after 92dfe93 (commit d20f028): F85 and F87 confirmed; F84, F88, F89 partly; new F90; LMY-89 open.
+      - F90 and the plate fill in general: the fill is only needed for `active_bg_shape` objects, whose 1996 shape
+        the engine draws into the scene. 56HBOW is a hidden (animated) object, so it now uses the plain redraw; the
+        fill's slight misregistration had notched the window bars. 15SHEET2 is hidden too.
+      - LMY-89: the steps are in the redraws' own pixels. The sheets' alpha is smoothed with an 11 px elliptical
+        opening (15SHEET1 then plate-filled, 15SHEET2 not); 53DRUG2's scalloped apron is painted solid in its own
+        dark colour down to a smoothed line (the plate holds a different, pale cot there, so plate fill showed it),
+        and the pale fringe below is painted as shadow.
+      - F84: the cut zone that notched Mycroft's shoulder and holed the paper is dropped; only blue-grey studio
+        pixels above the left shoulder and right of the pillow are cut.
+      - F88: `tux_vgs` 36 and 88: grey slivers below 38% of the height removed.
+      - F89: the new head's colours are matched to the old head region frame by frame (mean and spread, 65%), which
+        removes the cream bleach.
