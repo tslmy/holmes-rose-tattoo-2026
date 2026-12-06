@@ -944,7 +944,9 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F93. **No fault is open.** The items listed as accepted in the
+its rechecks F78-F93. After the ninth check the open-fault table was empty; the
+uncommitted redraw of the right-hand morgue body then added **F94** (see "Tenth
+check"). The items listed as accepted in the
 "Eighth recheck" and "Ninth check" sections are accepted provisionally (the user
 has not yet confirmed them). F74 was intermittent: its fix passed one replay but
 the fault was not triggered again.
@@ -1239,6 +1241,43 @@ animation and a thin sliver of about 300 pixels at a door seam of the wardrobe a
 the left, constant from d000 on. The room 56 plate was rewritten at 20:15, after
 the eighth recheck's replay, so the sliver comes from the plate; it is not
 visible without a side-by-side. Evidence: `work/playtest/story-26/`.
+
+## Tenth check: morgue right-hand body, and Holmes in the sickroom (2026-12-05, working pack, not yet committed; engine `scummvm-phase5-fin`)
+
+Evidence is in `work/playtest/story-27/keep/`. Play size is the 1280x960 frame.
+
+**1. Morgue (15), the right-hand body `15PBUTT` (room_033), redrawn.** Seen from
+`p16_bak5.000` with the post-load scene jump to 15 (viewing only), at play size
+and enlarged (`s15_playsize.png`, `f94_right_body_zoom.png`).
+
+| Point | Result |
+|---|---|
+| Rose tattoo | **reads**: a small red rose with a green leaf on the right shoulder blade, clearly a red spot at play size |
+| Sheet texture and shading | much better than before: folds and shading read as cloth |
+| F94 (new): grey patch to the right | **plainly visible** at play size: a flat blue-grey wedge to the right of the back, between the body and the Holmes figure's cape, with no sheet or table behind it |
+| F94: lower edge | **off**: the lower edge is shredded into torn strips with dark gaps that show the table legs, ends in a hard straight horizontal cut across the sheet, and a ragged diagonal on the right. Orange and blue specks run along the right edge of the sheet. The back's skin is softer than the sheet (low resolution) |
+
+Sev: medium. Open until redone.
+
+**2. Sickroom (77): is Holmes floating above Mycroft?** No: that was an artefact of
+my scene jump, not the game's placement.
+
+- The m77 still came from `p16_den.000` with `SCUMMVM_SHERLOCK_TATTOO_POSTLOAD_SCENE=77`
+  (the same still without `--pack` is the right-hand panel). A post-load jump
+  keeps the hero's coordinates from the previous room; the save is in room 53
+  with Holmes at (308, 285), which in room 77 is the top of the bed head, and the
+  save has him still in the sailor disguise. Both the pack and the 1996 data
+  draw him at that same spot (`f95_sickroom_jump_pack_vs_1996.png`), so the
+  redraw did not move him.
+- Played naturally (the finale from `p16_den.000`: look at Scarrett, then
+  click through the dialogue, `story-10/fin4.txt` cut after its `f05` dump,
+  frames `story-25/fin` and `story-27/fin_orig`), scene 77 starts with Holmes
+  at (182, 347) on the floor at the left, in his cape, in both the pack and
+  1996 (`f95_sickroom_natural_pack_vs_1996.png`). He is not in disguise there
+  and does not float.
+- Bed and wall: in both versions the headboard stands against the wall with no
+  floor visible behind it. The pack's bed is placed where the 1996 bed is; the
+  redraw does not push it closer to the wall.
 
 ## Not covered (needs a second pass)
 
