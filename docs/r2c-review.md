@@ -897,3 +897,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       - LMY-89, sheets: the stair rim was in `Body2` (`scene_015/room_017`, the covered body, an `active_bg_shape`):
         its alpha is smoothed (13 px opening, 2 px erosion to drop the grey fringe) and plate-filled.
       - LMY-89, cot: the lower line of the painted apron band is left slightly ragged (low).
+    - Recheck after e294e7a (commit 1cbf835): F84 confirmed; new F91 (holes through Mycroft's papers) and F92 (a
+      chair under him, dimmer); low remains of LMY-89 and F89.
+      - F91 and F92: in 77MTALK, dark non-red pixels between 60% and 88% of the height (the chair's seat and legs)
+        are cut; gaps in the paper zone are closed (61 px) and inpainted, enclosed holes filled; brightness x1.2;
+        then installed over the plate as before.
+      - LMY-89, sheets: Body1 (`room_018`) and 15SHEET1 smoothed with a 17 px opening and 2 px erosion and
+        plate-filled; 15PBUTT (`room_033`, hidden) smoothed only.
+      - F89: small separate pieces and dark pixels above the kneeling head removed in 22 frames.
