@@ -844,3 +844,19 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
         their bottom and right edges.
       - LMY-137: the green squares were the whole of 23TABLE (`scene_023/room_014`, an earlier cut had left only
         four felt squares in each frame); the object is now transparent.
+    - Recheck after 6cb8fdf (commit 400ee70): F78-F83, LMY-81 and LMY-137 confirmed fixed; new F84-F86, LMY-82 and
+      LMY-89 partly open. Fixed the same day:
+      - LMY-89: the jagged edges were 1996 pixels, not alpha: these objects' 1996 shapes are drawn into the scene,
+        so wherever the override is transparent inside the old outline the 1996 pixels show. 53DRUG2 (84 frames),
+        53COT1, 53COT2 and the two morgue sheets are now opaque over the whole 1996 outline (missing colour
+        inpainted). Simulated by drawing the 1996 frame under the override; the staircase under the cot is gone.
+      - F84: the same mechanism round the redrawn Mycroft in bed (77MTALK): each frame is now the room plate at
+        that spot, with the new figure on top (grey studio patches cut left of the head and beside the pillow,
+        small holes such as the one in the papers inpainted), opaque over the 1996 outline.
+      - F85: 56HBOW (Holmes's bow in evening dress) went grey mid-turn (frames 13-19): face and hands are tinted with
+        the skin colour of the good frames, the shirt front lightened and grey gaps cut. Backup
+        `work/r2c7-room-people-backup2/scene_056/room_024/`.
+      - F86: the evening dress now has a black bow tie (as the scene 56 cutscenes) and no grey-gap cleanup, which
+        had cut holes at the white pocket square and collar.
+      - LMY-82: the white railcar (`map_rail`) and the motor boats in the small canal (`map_canal`), located by
+        template match from the recheck's crops.
