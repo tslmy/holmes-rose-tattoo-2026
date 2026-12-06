@@ -889,3 +889,11 @@ right-click the scarf on the railing, Remove: 01HSCARF plays with the new Holmes
       - F88: `tux_vgs` 36 and 88: grey slivers below 38% of the height removed.
       - F89: the new head's colours are matched to the old head region frame by frame (mean and spread, 65%), which
         removes the cream bleach.
+    - Recheck after 74aa06a (commit e2ad37a): F88 and F90 confirmed; F84, LMY-89 and small F89 remains open.
+      - F84: patching the scenery run kept leaving blue-grey blocks, so 77MTALK was regenerated without scenery
+        (`scenery: false`: only the man on studio grey, a red blanket over his legs, pillow, forehead bandage,
+        papers); the person matte is clean and the room plate (bed, headboard) and 77BEDEND frame him. Installed
+        over the plate inside the 1996 outline. Gates pass (crawl 1.24).
+      - LMY-89, sheets: the stair rim was in `Body2` (`scene_015/room_017`, the covered body, an `active_bg_shape`):
+        its alpha is smoothed (13 px opening, 2 px erosion to drop the grey fringe) and plate-filled.
+      - LMY-89, cot: the lower line of the painted apron band is left slightly ragged (low).
