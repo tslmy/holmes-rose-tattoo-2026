@@ -944,10 +944,9 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F90. Open after commit 92dfe93: **F84** and **F89** (in
-part), small remains of **F88**, **F90** and **LMY-89** (see "Fourth recheck of
-the audit fixes"). F74 was intermittent: its fix passed one replay but the fault
-was not triggered again.
+its rechecks F78-F90. Open after commit 74aa06a: **F84** and **LMY-89**, plus
+small remains of **F89** (see "Fifth recheck of the audit fixes"). F74 was
+intermittent: its fix passed one replay but the fault was not triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1133,6 +1132,20 @@ New:
 | # | Room | What is wrong | Sev | Evidence |
 |---|---|---|---|---|
 | F90 | 56 | Behind the standing Holmes the window bars have small notches and jogs where the plate fill of `56HBOW` ends | low | `f89_head_and_fill_zoom.png` (right), `f85_after_bow_now.png` |
+
+## Fifth recheck of the audit fixes (2026-12-05, pack after commit 74aa06a, engine `scummvm-phase5-fin`)
+
+Same method as the fourth recheck. Scene 93's blit error in the smoke run was not
+looked at. Evidence is in `work/playtest/story-22/keep/`.
+
+| # | Result | Sev now | Evidence |
+|---|---|---|---|
+| F90 | **fixed**: the window bars behind Holmes are straight through the bow and turn | | `f90_after_bow_now.png`, `f89_f90_zoom.png` (right) |
+| F88 | **fixed** apart from a few light pixels at the elbow in `tux_vgs` 88 and 36 | | `f88_tux_zoom.png` |
+| F89 | **mostly fixed**: the head is no longer bleached and matches the neighbouring kneeling frames closely. Left over: a pale patch on the lapel, a pale strip under the chin, a pinkish shirt front, and black fragments above the head in some dumps | low | `f89_kneeling_now.png` (d010-d019 against d007, d023), `f89_f90_dense.png` |
+| F84 | **still visible**: the notch and the paper hole are undone, but a rectangular blue-grey block remains beside the left shoulder and another right of the pillow, and the lower paper keeps its dotted lines | medium | `f84_bed_before_after.png` (left before, right now) |
+| LMY-89, cot | **better, still visible**: the scalloped band is gone; the new lower line is ragged, with a few light blocks hanging from it and dark spikes beside the hanging arm and the right leg | low | `lmy89_cot_before_after.png`, `lmy89_cot_zoom.png`, `lmy89_drug2_override.png` |
+| LMY-89, sheets | **still visible**, practically unchanged on screen. The grey stair-step rim along the top of the left body is in `scene_015/room_017` (object `Body2`/`Body1`), which this fix did not touch; the lower edge of `15SHEET1` (`room_031`) also still steps | medium | `lmy89_sheets_before_after.png`, `lmy89_sheet_screen_plate_1996.png` (screen, plate, 1996), `lmy89_body_sheet_room017.png`, `lmy89_room_031_override.png` |
 
 ## Not covered (needs a second pass)
 
