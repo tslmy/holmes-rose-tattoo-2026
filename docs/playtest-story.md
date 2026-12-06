@@ -944,9 +944,10 @@ object was tried, and side stops on the walkthrough that the game never required
 Open play-through faults from passes 16-18 (third re-check, 2026-12-05, after
 commit 2beb42f with `scummvm-phase5-fin`): none from those passes; F58-F61 and
 F63-F76 are fixed, F62 is accepted. The older-issue audit below found F77, and
-its rechecks F78-F92. Open after commit e294e7a: **F91**, **F92**, low remains
-of **LMY-89** and **F89** (see "Sixth recheck of the audit fixes"). F74 was
-intermittent: its fix passed one replay but the fault was not triggered again.
+its rechecks F78-F93. Open after commit 00809ed: **F93** (new, morgue seam), and
+low remains of **F89**, **F91**, **F92** and **LMY-89** (see "Seventh recheck of
+the audit fixes"). F74 was intermittent: its fix passed one replay but the fault
+was not triggered again.
 
 Older art issues from passes 1-15 are audited below; the rest of those passes'
 fault tables was not re-audited beyond the 2026-12-04 re-walk above.
@@ -1168,6 +1169,22 @@ New (both in the regenerated `77MTALK`, `scene_077/room_024`):
 |---|---|---|---|---|
 | F91 | 77 | Brown holes through the papers Mycroft holds (the headboard shows through, with a red spot on the lower sheet) in many frames, among them the finale talk; plain at play size | medium | `f91_finale_sickroom.png`, `f91_f92_frames_brightened.png` (25, 45, 60, 105), `f84_bed_zoom.png` |
 | F92 | 77 | Mycroft sits on a chair on top of the bed: chair seat and legs and a hanging red cloth are in the frames. The footboard hides most of it, but a dark chair leg shows below the pillow. He also looks dimmer than before the regeneration | medium | `f91_frame000.png` (the override: magenta is transparent), `m77_playsize.png` |
+
+## Seventh recheck of the audit fixes (2026-12-05, pack after commit 00809ed, engine `scummvm-phase5-fin`)
+
+Rooms 77, 15 and 53 (scene jumps, viewing only) and the finale replayed from
+`p16_den` through the audience. "Play size" is the 1280x960 frame viewed without
+enlargement. Evidence is in `work/playtest/story-24/keep/`.
+
+| # | Result | At play size | Sev | Evidence |
+|---|---|---|---|---|
+| F93 (new) | A black stair-step line now runs along the top edge of the front morgue sheet, across the sheet of the body behind it. It came with this fix: the trimmed strip inside the 1996 outline is filled with room plate (dark wall) although another sheet lies behind there | **plain to see** | medium | `lmy89_left_sheet_zoom.png` (left before, right now), `s15_playsize.png` |
+| LMY-89, sheets | The stair steps on the lower edge of the front sheet and the ragged right-hand sheet are smoothed. Apart from F93 nothing stands out | only when looked for (slightly soft edges) | low | `lmy89_sheets_before_after.png` |
+| LMY-89, cot | Unchanged since the fifth recheck (pale ticks under the left cot) | only when looked for | low | `../story-23/keep/remains_playsize_1to1.png` |
+| F91 | The brown holes are filled. The fill left a soft smear round Mycroft's left hand and the papers, and dotted lines on the sheets | the smear shows when looking at the papers; the dotted lines only when looked for | low | `f92_finale_sickroom.png`, `f91_all_papers.png` |
+| F92 | The chair is gone and he is a little brighter, still dim. The cut left ragged strands along the trouser legs and at the blanket | only when looked for; the footboard hides most of it | low | `f92_bed_before_after.png`, `f91_f92_frames.png`, `m77_playsize.png` |
+| F89, black fragments | **Unchanged on screen**: the dumps d010-d019 are pixel-identical to the fifth recheck round the head. The override frames themselves are clean there, so the fragments are probably 1996 pixels showing where the override is transparent (inferred, not proved) | noticeable but minor: a short dark bar above the kneeling head | low | `f89_kneeling_now.png`, `f89_playsize_1to1.png`, `f89_canim007_frame012_head.png` (magenta is transparent) |
+| F89, lapel patch and chin strip | Unchanged | the patch reads as a white buttonhole; the strip only when looked for | low | `f89_playsize_1to1.png` |
 
 ## Not covered (needs a second pass)
 
