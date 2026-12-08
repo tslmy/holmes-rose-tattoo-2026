@@ -5,7 +5,7 @@
 | **Status** | Draft for design review |
 | **Author** | Claude (for Ming) |
 | **Date** | 2026-12-08 |
-| **Describes** | `claude/integration` at `585d123` (the local main checkout; 398 commits ahead of `origin/main`), plus the git-ignored scripts under `work/` that built pack r2c7 |
+| **Describes** | `585d123` (the shelving hand-over), plus the git-ignored scripts under `work/` that built pack r2c7. The second prune (`ec3ddba`) removed some scripts named here; those link to their last version |
 | **Supersedes** | The "Target pipeline" section of the Linear document *Remaster plan* (2026-11-22). The plan's design decisions 1-11 stand unless this doc says otherwise. |
 | **Related work** | Art-consistency study (shared per-character identity), codebase cleanup (removing obsolete code), journey article |
 
@@ -305,7 +305,7 @@ artifacts out.
 | `identity` | catalog costume, selected native frames, recipe | `identity_source` artifacts (reference sets, LoRAs, 3D models) | `canim.py refs`, `npc_cast.py`, `backcast.py`, `stillsheet.py` |
 | `generate` | controls, identity sources, recipe | `raw` artifacts (frames or sequences, unmatted) | `pc_gen.py gen`, `imagegen.py`, `stages/redraw_bg.py`, ESRGAN, the 3D pilot |
 | `post` | raw, controls, catalog | `final` artifacts: matted, colour-matched, graded master, contact shadow, `frames.json` fragment | `lib.gen_figure`, `lib.held`, `lib.colour_match`, `contact_shadow.py`, `matte_layer.py`, `rematte.py` |
-| `gate` | any artifact plus its references | `gate_result` records attached to the artifact | `sprite_test.py` metrics, `lib.gates`, `stages/qa.py`, `occlusion_gate.py`, `sprite_halo_audit.py` |
+| `gate` | any artifact plus its references | `gate_result` records attached to the artifact | `sprite_test.py` metrics, `lib.gates`, `stages/qa.py`, [`occlusion_gate.py`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/tools/occlusion_gate.py), [`sprite_halo_audit.py`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/tools/sprite_halo_audit.py) (both removed in the prune; to be restored as gates) |
 | `select` | candidates with gate results, review answers | updates to `pack.lock` (proposed, then committed) | `release_picks.py`, review queue |
 | `pack` | `pack.lock`, artifact store | immutable pack folder plus manifest v2 | `layer_pack.py`, `stages/assemble.py`, `build_remaster_pack.py`, `typeset.py` |
 | `conform` | pack, engine contract | conformance report (what the engine will draw, per frame) | `sidecars.py`, `work/audit/audit_fallback.py` |
@@ -485,14 +485,14 @@ ratios in `lib.gates` already are: ratio to the upscaled 1996 sequence).
 | frame | `frame_size`, `origin_caps` | engine size and extent rules (sidecar v1 caps) | exists in `sidecars.py`, `layer_pack.py` |
 | frame | `pose` | silhouette/keypoint agreement with the 1996 frame | partial (`sprite_test.py`) |
 | frame | `view` | back/front matches the annotation | new (was the reason for `BACK_KEYS`) |
-| frame | `halo`, `held_objects` | matte edges, held objects kept | exists (`sprite_halo_audit.py`, LMY-140) |
+| frame | `halo`, `held_objects` | matte edges, held objects kept | existed ([`sprite_halo_audit.py`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/tools/sprite_halo_audit.py), removed in the prune; LMY-140 held-object rule is in `stages/assemble.py`) |
 | sequence | `flicker`, `crawl` | temporal delta and warped high-frequency error vs the 1996 sequence | exists (`sprite_test.py`, `lib.gates`) |
 | sequence | `loop_seam` | first vs last frame of cyclic walks | new (walks padded to 4k+1 in `pc_gen.py`) |
 | identity | `face_similarity` | face embedding vs identity source, per frame and across resources | new, needed for level 2 |
 | identity | `costume_palette` | dominant costume colours vs the costume target | new |
 | identity | `cross_resource` | the same costume compared across all its accepted resources (the "line-up" check) | new; also produces the line-up contact sheet for review |
 | scene | `objects`, `order`, `warp`, `protected`, `vlm`, `floor` | background gates | exists (`stages/qa.py`) |
-| scene | `occlusion` | walk-behind order in engine captures | exists (`occlusion_gate.py`) |
+| scene | `occlusion` | walk-behind order in engine captures | existed ([`occlusion_gate.py`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/tools/occlusion_gate.py), removed in the prune) |
 | scene | `story` | story-guide truths, as VLM questions generated from annotations | partial |
 | pack | `conformance` | every slot loads and is drawn as an override (no silent 1996 fallback) | exists as a one-off (`work/audit/audit_fallback.py`); becomes standard |
 | pack | `smoke` | 80/80 scene starts | exists |
