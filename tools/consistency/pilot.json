@@ -80,6 +80,13 @@
   "locked": "work/consistency-pilot/variants/locked/{name}",
   "regen": "work/consistency-pilot/variants/regen/{name}",
   "regen_locked": "work/consistency-pilot/variants/regen_locked/{name}",
-  "animate2": "work/consistency-pilot/variants/animate2/{name}"
+  "animate2": "work/consistency-pilot/variants/animate2/{name}",
+  "regen2": "work/consistency-pilot/variants/regen2/{name}",
+  "regen2_locked": "work/consistency-pilot/variants/regen2_locked/{name}",
+  "lum": "work/consistency-pilot/variants/lum/{name}",
+  "lum_locked": "work/consistency-pilot/variants/lum_locked/{name}",
+  "lora_lum": "work/consistency-pilot/variants/lora_lum/{name}",
+  "lora_lum_locked": "work/consistency-pilot/variants/lora_lum_locked/{name}",
+  "animate2_locked": "work/consistency-pilot/variants/animate2_locked/{name}"
  }
 }

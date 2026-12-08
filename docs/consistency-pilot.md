@@ -136,10 +136,94 @@ What round 1 shows:
    identity bottleneck is the model's reference adherence, not the number of reference pictures.
 3. **Depth-only control is the root of the front/back flip**; neither a better reference nor the locks fix it.
 
-## Round 2
+## Round 2 and 2b
 
-(Pending: scarf wording, luminance control for 01HTOSS, Wan-Animate-2 on the Holmes assets.)
+Same canonical-sheet setup, three changes tested (log: `regen/LOG.md`, rounds 2 and 2b):
+
+- **Luminance control instead of depth (VACE).** The control video is the de-dithered lightness of the 1996
+  frames on grey, on the same canvas as the depth drive. Lightness carries what depth lacks: which side is the
+  face, where garments change, front versus back. In 01HTOSS Holmes now turns his back from frame 6 as in 1996.
+  Variant `lum` / `lum_locked`, all 7 assets.
+- **Watson's scarf.** Without "tweed" in the prompt the checks and fringe go, but the scarf stays cream and too
+  long. Adding a de-dithered crop of the 1996 scarf as a third Qwen-edit picture gets the colour and the length
+  right; in some views it still comes out two-tone.
+- **Wan-Animate-2** (Apache-2.0, distilled Q3_K_M GGUF, 9.85 GB downloaded, 12 GB card, 143-174 s per asset): the
+  walks move well and the coat and cap look good, but the figure does not follow the 1996 silhouette (IoU 0.73
+  and 0.83 against 0.94-0.96 for VACE), and 01HTOSS breaks (horn-like hat flaps, collapsed crouch frames, blur).
+  It is built to retarget motion onto a new body, which is the wrong goal when the 1996 silhouette has to hold.
+
+Luminance control, after the locks (`lum_locked`), all 7 assets:
+
+| Measure | lum_locked | depth + locks (best of rounds 1-2) |
+| --- | --- | --- |
+| structure | 0.96-0.99 on every asset | 0.51-0.96 |
+| lowpass dE | 1.45-3.73 | 2.94-12.3 |
+| crawl | 0.43-0.74 (all under the 1.5 gate, most under the 1996 floor) | 1.11-2.28 |
+| Holmes identity (head / body) | **0.400 / 0.198** | 0.383 / 0.238 |
+| Watson identity (head / body) | 0.383 / 0.383 | 0.357 / 0.337 |
+
+By eye: all four Holmes assets look right (01HTOSS turns away, 01HSHOW keeps the paper; raw coats read olive and
+the lock makes them grey). Watson's walk scarves are short, brown and speckled, close to 1996. Two faults: in
+Watson walk 48 a pale bag-like shape appears at his left hand from frame 3, and **01WLOOK fails** (no bowler, a
+blurred face, an orange scarf in the raw frames, and a chair-like object read out of 1996 shading). Luminance
+control makes the model take the 1996 shading literally, so a dark or pale patch of the old art can turn into an
+object. That needs a per-asset check, which `structure` alone does not give (it scored 01WLOOK high).
+
+Crawl under 1.0 means the new frames move more smoothly than the 1996 frames. Part of that is real (the 1996
+dither crawls). Part of it may be lost fine detail, so judge sharpness on the sheets as well.
+
+## Round 3: an identity LoRA for Holmes
+
+A Wan 2.1 T2V 14B LoRA (musubi-tuner, rank 32, fp8 base, 20 blocks swapped, 2000 steps, 4 h on the 12 GB card,
+peak 11.9 GB). It was trained on the five canonical views plus 21 hand-checked `regen2_locked` frames and tested
+inside the VACE graph with luminance control (strength 0.8 on four assets, 1.0 on one).
+
+| Holmes, after locks | structure | lowpass dE (walk 24 / walk 48 / 01HTOSS / 01HSHOW) | crawl | identity head / body |
+| --- | --- | --- | --- | --- |
+| lum_locked | 0.964-0.992 | 1.45 / 1.72 / 2.05 / 2.11 | 0.52-0.72 | 0.400 / 0.198 |
+| lora_lum_locked | 0.966-0.993 | 1.39 / 1.67 / 2.07 / 2.17 | 0.55-0.71 | 0.389 / 0.198 |
+
+By eye the LoRA frames are near copies of the luminance-only frames, and the raw cutscene coat still reads
+olive. With luminance control and one canonical reference set, the look is already pinned. The LoRA was also
+trained on the plain T2V model and applied to the Q4 VACE model under a 6-step distillation, which probably
+dilutes it. **Not worth adding now.** Revisit it only if a base model without strong structural control is used
+(for example free-form NPC cutscenes), and then train it on that model itself.
 
 ## Recommendation
 
-(Filled in after round 2.)
+Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
+and gate every asset automatically:
+
+1. **Costume canon from the 1996 sprite, once per character and costume.** A five-view sheet (back, back34,
+   side, front34, front), made with Qwen-Image-Edit-2511 from the 1996 standing frames. One fixed costume
+   sentence, plus a de-dithered 1996 crop of any garment whose colour or pattern matters (the scarf) as an extra
+   input. Ming approves each sheet. It is the only identity source: no per-asset reference pictures and no
+   per-asset costume wording (prop notes stay).
+2. **Video: Wan 2.1 VACE (current Q4 + lightx2v setup) with luminance control.** The control video is the
+   de-dithered 1996 lightness, not depth. The reference is the canonical view matching the asset's first frame,
+   with one seed per costume. Loops keep the 3-cycle trick. Long cAnims keep the 81-frame windows.
+3. **Locks after matting:** `palette_lock` (per-part colour to the 1996 frame) then `detail_pin`, then the
+   existing room grade and contact shadow. The locks also apply on their own to art already in the pack, so
+   every r2c7 hero and NPC animation improves before any regeneration.
+4. **Gates per asset** from `tools/consistency`: silhouette IoU >= 0.93, structure >= 0.9, part dE max <= 12,
+   crawl <= 1.0, part flicker excess <= 2. Per character, head/body spread at most 0.1 above the 1996 spread.
+   A failure is retried with another seed, then queued for review. Add a by-eye check for objects invented out
+   of 1996 shading (01WLOOK's chair, the pale shape at Watson's hand in walk 48), which no metric here catches.
+5. **Not adopted:** a per-character LoRA (no gain, see round 3); Wan-Animate-2 (good motion, but it does not
+   hold the 1996 silhouette); 3D re-projection for people (Ming judged it stiff in November; still right for
+   rigid props); per-frame image edits (crawl 2-5x).
+
+Order of work, cheapest first:
+
+- **Step A (CPU only, about an hour for the whole pack):** run the locks over every existing character
+  animation in r2c7 and gate the result. Keep the locked frames where the gates improve, and the old frames
+  elsewhere.
+- **Step B:** canonical sheets for Holmes (coat, gown, evening dress) and Watson (street, indoor); Ming reviews.
+  Settle LMY-189 (scarf) first.
+- **Step C:** regenerate Holmes's and Watson's walks, turns and cAnims with luminance control + locks. That is
+  about 2 minutes per asset on the PC, so roughly 25 hours for the ~700 hero assets; run it overnight in batches.
+- **Step D:** NPCs, one canonical sheet per recurring NPC (LMY-144), same route.
+
+Open problems before Step C: Watson's 01WLOOK (no bowler, blurred face, an invented chair) and the shape at his
+hand in walk 48. Both show that luminance control reads 1996 shading as objects in some poses. Try a blend of
+luminance and depth control, or a lower control strength, on those assets first.
