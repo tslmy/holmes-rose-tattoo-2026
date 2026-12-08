@@ -247,6 +247,17 @@ boards are in `work/consistency-pilot/illustrations/round5/` (strip, faces close
 
 Open: a face-only detail pass, so that faces reach today's crispness without per-frame drift.
 
+## Round 6: a face-only pass (not adopted)
+
+Each head was cut out in a tracked window, upscaled to 480 px tall and run through VACE again. The control was
+the plain 1996 lightness and the reference was the canonical head. The new heads were then pasted back into
+the 5b frames. At strength 1.0 the model copies the blurred control: head detail 0.51 / 0.43 / 0.55x, no better
+than 5b. At 0.8 it drops the pose: 01HTOSS turns his face to the camera where 1996 shows the back of his head.
+Making the head window bigger does not help while the head's control is blurred lightness.
+
+Next to try: a head control without the blur (edges or pose), or a still-image face model run frame by frame
+with a check that frames stay consistent.
+
 ## Recommendation
 
 Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
