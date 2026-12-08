@@ -258,6 +258,35 @@ Making the head window bigger does not help while the head's control is blurred 
 Next to try: a head control without the blur (edges or pose), or a still-image face model run frame by frame
 with a check that frames stay consistent.
 
+## Round 7: a head pass guided by pose
+
+The face pass from round 6 again, but the head's control is now a face-landmark map, not blurred lightness.
+DWPose finds all 68 face points even on the tiny 1996 faces (score 0.93-0.98 on the walks). The map is drawn on
+black, over a dim silhouette of the head's outline and large shapes.
+
+- A pose map mixed into a lightness picture gets painted onto the face (white dot rings, coloured brows).
+  Pose and lightness must stay apart.
+- Jaw points drawn as dots leave a dotted jaw, and without the jaw the mouth points read as a grin. What works
+  is a jaw drawn as one thin dim line, no inner-mouth points (DWPose face 60-67) and "neutral expression, mouth
+  closed" in the prompt.
+- Back views: the model draws a face even when the map has no face points. A low DWPose face score (0.52-0.66)
+  marks back-of-head frames. Those frames keep the round 5b head, with a crossfade over 2 frames. A separate back
+  pass (canonical back view, "seen from behind" prompt) shows more hair detail but fits the outline loosely
+  (structure .87).
+
+Picks, after the locks (structure / part dE max / crawl / detail of the head alone vs today's pack):
+
+| Asset | Pick | Result |
+| --- | --- | --- |
+| Holmes walk 48 | r7i | .950 / 4.3 / .96 / .75x (5b: .59x) |
+| 01HTOSS | r7d: pose pass on frames 0-16, 5b head on 17-39 | .905 / 7.9 / 1.13 |
+| Watson walk 48 | r7d | .945 / 22.3 / .95 / .78x (5b: .61x) |
+
+By eye, faces are crisp and natural, the same in every frame, and they face the way 1996 does. Head detail is
+not 1.0x because today's pack sharpens skin texture the 1996 frames never had. The cost is structure (.99 to
+.95) and crawl (.78 to .96 on Holmes's walk). Code and boards: `regen/r7.py`, `regen/pose7.py`,
+`illustrations/round7h/best_so_far.jpg` on the Mac.
+
 ## Recommendation
 
 Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
