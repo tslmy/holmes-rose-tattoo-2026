@@ -279,13 +279,19 @@ Picks, after the locks (structure / part dE max / crawl / detail of the head alo
 | Asset | Pick | Result |
 | --- | --- | --- |
 | Holmes walk 48 | r7i | .950 / 4.3 / .96 / .75x (5b: .59x) |
-| 01HTOSS | r7d: pose pass on frames 0-16, 5b head on 17-39 | .905 / 7.9 / 1.13 |
+| 01HTOSS | r7k: the 5b head on all 40 frames (= r5b) | .963 / 7.8 / 1.01 |
 | Watson walk 48 | r7d | .945 / 22.3 / .95 / .78x (5b: .61x) |
 
 By eye, faces are crisp and natural, the same in every frame, and they face the way 1996 does. Head detail is
 not 1.0x because today's pack sharpens skin texture the 1996 frames never had. The cost is structure (.99 to
 .95) and crawl (.78 to .96 on Holmes's walk). Code and boards: `regen/r7.py`, `regen/pose7.py`,
 `illustrations/round7h/best_so_far.jpg` on the Mac.
+
+Ming rejected the first 01HTOSS pick (r7d), because frames 0-16 drew a profile face. In 1996 those frames are
+a rear three-quarter view, turning into a stoop with the head down. A back pass on all frames (canonical back34
+and back views, a "face turned away" prompt, silhouette-only control) still drew eye, nose and mouth while he
+stoops. So 01HTOSS keeps the face-free 5b head throughout. Rule: run the head pass only on frames where the 1996
+frame shows a face.
 
 ## Recommendation
 
