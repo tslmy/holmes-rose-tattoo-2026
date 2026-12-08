@@ -1,0 +1,85 @@
+{
+ "assets": [
+  {
+   "name": "holmes_walk_24",
+   "character": "holmes_cape",
+   "resource": "svgawalk_vgs",
+   "old_dir": "extracted/sprites/svgawalk_vgs",
+   "indices": [
+    24,
+    35
+   ],
+   "loop": true
+  },
+  {
+   "name": "holmes_walk_48",
+   "character": "holmes_cape",
+   "resource": "svgawalk_vgs",
+   "old_dir": "extracted/sprites/svgawalk_vgs",
+   "indices": [
+    48,
+    59
+   ],
+   "loop": true
+  },
+  {
+   "name": "holmes_01HTOSS",
+   "character": "holmes_cape",
+   "resource": "scene_001/canim_002",
+   "old_dir": "work/extract/canimations/scene_001/canim_002",
+   "indices": [
+    0,
+    39
+   ]
+  },
+  {
+   "name": "holmes_01HSHOW",
+   "character": "holmes_cape",
+   "resource": "scene_001/canim_012",
+   "old_dir": "work/extract/canimations/scene_001/canim_012",
+   "indices": [
+    0,
+    99
+   ]
+  },
+  {
+   "name": "watson_walk_24",
+   "character": "watson_street",
+   "resource": "watson_vgs",
+   "old_dir": "extracted/sprites/watson_vgs",
+   "indices": [
+    24,
+    35
+   ],
+   "loop": true
+  },
+  {
+   "name": "watson_walk_48",
+   "character": "watson_street",
+   "resource": "watson_vgs",
+   "old_dir": "extracted/sprites/watson_vgs",
+   "indices": [
+    48,
+    59
+   ],
+   "loop": true
+  },
+  {
+   "name": "watson_01WLOOK",
+   "character": "watson_street",
+   "resource": "scene_001/canim_014",
+   "old_dir": "work/extract/canimations/scene_001/canim_014",
+   "indices": [
+    0,
+    99
+   ]
+  }
+ ],
+ "variants": {
+  "current": "generated/playable-overrides-2x-sprites-r2c7/sprites/{resource}",
+  "locked": "work/consistency-pilot/variants/locked/{name}",
+  "regen": "work/consistency-pilot/variants/regen/{name}",
+  "regen_locked": "work/consistency-pilot/variants/regen_locked/{name}",
+  "animate2": "work/consistency-pilot/variants/animate2/{name}"
+ }
+}
