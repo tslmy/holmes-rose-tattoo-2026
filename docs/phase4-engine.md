@@ -1,5 +1,8 @@
 # Phase 4 (engine): results
 
+> **Note (2026-12-08):** some scripts this page runs were removed from the repository; see
+> [`code-archive.md`](code-archive.md) for what each did and the commit that still has it.
+
 Engine branch: fork `scummvm-src`, branch `claude/sherlock-engine-phase4`, cut from
 `claude/sherlock-playtest-input` (`c39feceb8`). Not pushed; `claude/sherlock-playtest-input` is
 unchanged. Build: `./configure --disable-all-engines --enable-engine=sherlock --enable-freetype2

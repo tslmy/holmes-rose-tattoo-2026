@@ -144,7 +144,8 @@ steps or strength field, so the server's defaults apply. Profiled on
 2026-11-15 with `REMASTER_IMAGE_API_KEY=... uv run python -m
 remaster.remote_profile` (same 1024x768 scene-26 input, prompt and seed as
 the local smoke; three runs each; the first includes the model load).
-Records are in `work/smoke/remote/profile.json`.
+Records are in `work/smoke/remote/profile.json`. (`remote_profile.py` and `mflux_smoke.py` were removed on
+2026-12-08; see [`code-archive.md`](code-archive.md).)
 
 | Model | Text-to-image first / warm | Edit first / warm | What the edit showed |
 | --- | ---: | ---: | --- |
@@ -164,5 +165,5 @@ fastest backend, edits as well as the 9B, and is Apache-2.0. Phase 1's
 bake-off can still change it.
 
 All four load and produce an image on this machine. These are single
-smoke images, not a bake-off: choosing a backend is Phase 1's job. Run one
-again with `uv run python -m remaster.mflux_smoke <backend> [--extra ...]`.
+smoke images, not a bake-off: choosing a backend is Phase 1's job. The smoke script
+(`remaster.mflux_smoke`) was removed on 2026-12-08; see [`code-archive.md`](code-archive.md).

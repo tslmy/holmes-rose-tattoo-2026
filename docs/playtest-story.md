@@ -1,5 +1,8 @@
 # Story play-test, first pass (LMY-80)
 
+> **Note (2026-12-08):** some scripts this page runs were removed from the repository; see
+> [`code-archive.md`](code-archive.md) for what each did and the commit that still has it.
+
 Headless run of the remastered game by scripted input. Engine
 `work/engine/p4-tests/frozen/scummvm-phase4-haze2`; pack = it12 backgrounds plus
 the p3c6 sprite layers (built into `work/playtest/story-setup/pack`: it12 clone,

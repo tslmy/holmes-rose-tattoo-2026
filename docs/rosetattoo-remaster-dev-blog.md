@@ -159,6 +159,6 @@ There was also an earlier live window freeze that I had to force-quit. Headless 
 
 I want to play through the game by entering rooms naturally, paying particular attention to clues, transitions, animations, and saves. Intermediate palette effects and the five native haze fallbacks also remain open engineering work. And before this can be a reproducible release, the combined ScummVM changes need a stable parent-repository reference.
 
-The project is intended to provide tools for use with a legally obtained copy of the game. I won't distribute extracted or enhanced game artwork without the appropriate rights. For a closer look at the checks, see the [contour audit](sprite-contour-audit.md) and [sprite remaster workflow](sprite-remaster.md).
+The project is intended to provide tools for use with a legally obtained copy of the game. I won't distribute extracted or enhanced game artwork without the appropriate rights. For a closer look at the checks, see the [contour audit](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/docs/sprite-contour-audit.md) and [sprite remaster workflow](sprite-remaster.md).
 
 For now, it's encouraging to walk around Victorian London in the candidate build and still recognize the game underneath. Holmes may have a few more pixels to work with, but I would like to leave the deductions to him.

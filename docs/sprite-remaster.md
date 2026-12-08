@@ -1,5 +1,8 @@
 # Scene-sprite remaster workflow
 
+> **Note (2026-12-08):** some scripts this page runs were removed from the repository; see
+> [`code-archive.md`](code-archive.md) for what each did and the commit that still has it.
+
 This is the non-diffusion workflow for the room foregrounds and scripted
 animations, in addition to the pre-existing background and shared-sprite
 pipeline. Generated game-derived assets belong in ignored local directories;
@@ -310,7 +313,7 @@ its broader sprite and animation validation is still in progress.
 
 For source-backed contour and topology checks, install the optional audit
 dependencies with `uv sync --extra esrgan --extra contour-audit`; see
-[`sprite-contour-audit.md`](sprite-contour-audit.md). Include both extras when
+[`sprite-contour-audit.md`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/docs/sprite-contour-audit.md). Include both extras when
 you need the model and the audit in the same project environment.
 
 In the local staged run, a source-backed geometry audit compared all 18,380

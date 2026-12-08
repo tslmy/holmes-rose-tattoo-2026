@@ -26,8 +26,8 @@ Sizes are from `du -sh` on 2026-11-14.
    small pilots on scene 26 to settle alpha, palette and contour handling,
    ending in the assembled candidate
    `mods/rosetattoo-contour-candidate-20261031`.
-   ([`sprite-remaster.md`](sprite-remaster.md), [`sprite-contour-audit.md`](sprite-contour-audit.md),
-   [`contour-selection-plan.md`](contour-selection-plan.md),
+   ([`sprite-remaster.md`](sprite-remaster.md), [`sprite-contour-audit.md`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/docs/sprite-contour-audit.md),
+   [`contour-selection-plan.md`](https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/docs/contour-selection-plan.md),
    [`scene-start-smoke-test.md`](scene-start-smoke-test.md).)
 
 Iteration 2's design answers both: diffusion is allowed to move things, but a

@@ -198,6 +198,6 @@ A TrueType font at `<pack>/fonts/hires_font.ttf` overrides the engine's default
 - ESRGAN: [`esrgan-setup.md`](esrgan-setup.md); image backends and LLMs: [`local-models.md`](local-models.md)
 - Smoke test: [`scene-start-smoke-test.md`](scene-start-smoke-test.md); engine: [`phase4-engine.md`](phase4-engine.md)
 - Earlier pipelines (SDXL, FLUX.1, Z-Image): [`pilot-lessons.md`](pilot-lessons.md),
-  [`flux-setup.md`](flux-setup.md), [`z-image-setup.md`](z-image-setup.md)
+  [`z-image-setup.md`](z-image-setup.md); the FLUX.1 setup page was removed (see [`code-archive.md`](code-archive.md))
 - The August version of this page, including the animation-interpolation investigation:
   `git show 9bd0c6b:docs/reproducing.md`

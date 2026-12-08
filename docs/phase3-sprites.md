@@ -1,5 +1,8 @@
 # Phase 3: Sprites
 
+> **Note (2026-12-08):** some scripts this page runs were removed from the repository; see
+> [`code-archive.md`](code-archive.md) for what each did and the commit that still has it.
+
 Results and decisions for Phase 3 (Linear milestone "Phase 3: Sprites"). The plan is the Linear document
 "Remaster plan"; this file holds the numbers. Earlier sprite work: `bakeoff-results.md` ("Sprite test",
 Phase 1b item 8), `pack-archive.md` (August `sprites-lifelike*`, October SR/contour trees), and the research

@@ -3,7 +3,7 @@
 The hero frames' alpha came from GrabCut seeded by the 1996 silhouette. Where the redrawn figure is
 narrower than that silhouette, GrabCut kept studio grey inside the alpha, and with `alpha: own` the engine
 draws it: a pale ghost beside the legs (39 of 95 Watson frames, 7 of 95 Holmes frames by
-tools/sprite_halo_audit.py). Colour or flood rules cannot fix it from the final PNGs (Holmes's grey coat
+the former tools/sprite_halo_audit.py, now `halo_share` below). Colour or flood rules cannot fix it from the final PNGs (Holmes's grey coat
 matches the studio grey). Here GrabCut is rerun on the stored full canvas redraw with better seeds:
 
   sure background   pixels far (> far_px) from the 1996 silhouette
@@ -59,7 +59,7 @@ def regrabcut(rgb: np.ndarray, seed: np.ndarray, *, far_px: int = 20, sigma: flo
 
 
 def halo_share(rgba: np.ndarray) -> float:
-    """tools/sprite_halo_audit.py's heuristic: pale unsaturated opaque pixels in the bottom 55%, as a share of
+    """The former tools/sprite_halo_audit.py's heuristic: pale unsaturated opaque pixels in the bottom 55%, as a share of
     the opaque pixels there (a frame is flagged above 0.04)."""
     im = rgba.astype(np.float32) / 255
     sub = im[int(im.shape[0] * 0.45):]

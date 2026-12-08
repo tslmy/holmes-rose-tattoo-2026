@@ -1,5 +1,8 @@
 # Phase 1 bake-off results
 
+> **Note (2026-12-08):** some scripts this page runs were removed from the repository; see
+> [`code-archive.md`](code-archive.md) for what each did and the commit that still has it.
+
 ## Iteration 18: Baker Street lamp head, pack it21 (2026-11-27, side session, LMY-84)
 
 - **Trace:** the plate has a clean lit lantern; the junk was the animated sprite `01LIGHT` (room image 44, three

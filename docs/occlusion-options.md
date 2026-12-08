@@ -1,5 +1,8 @@
 # Occlusion, cut-outs and hotspots after picture-space redraws (LMY-89)
 
+> **Note (2026-12-08):** some scripts this page runs were removed from the repository; see
+> [`code-archive.md`](code-archive.md) for what each did and the commit that still has it.
+
 Report: in the St Bart's morgue (scene 15) Watson's legs are cut wrongly and the body table's leg is cut
 off; "almost all screenshots" show it. Pack `work/playtest/story-setup/pack` (it12 backgrounds + p3c7
 sprites), engine `work/engine/p4-tests/frozen/scummvm-phase4-haze2`. Local evidence (game-derived, not

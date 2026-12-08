@@ -1,6 +1,6 @@
 # Code archive: what each removed script did, and where to get it back
 
-On 2026-11-22, after Phase 2 closed, the scripts in `tools/` were checked against the current pipeline
+Two prunes so far. On 2026-11-22, after Phase 2 closed, the scripts in `tools/` were checked against the current pipeline
 (Linear LMY-57). This is the code counterpart of [`pack-archive.md`](pack-archive.md), which covers the
 art packs these scripts produced. A script was removed only when nothing used it: not the `remaster` CLI
 (`tools/remaster/`), not `remaster.toml`, not a test under `tools/tests/`, not another kept script, and no
@@ -14,7 +14,7 @@ Every removed file is still in `origin/main` at `3426470` (the last commit befor
 git show 3426470:tools/flux_redraw_rosetattoo_backgrounds.py > tools/flux_redraw_rosetattoo_backgrounds.py
 ```
 
-## Removed
+## First prune (2026-11-22): removed
 
 | Script | Lines | Last change | What it did | Method / pack |
 | --- | ---: | --- | --- | --- |
@@ -31,42 +31,54 @@ git show 3426470:tools/flux_redraw_rosetattoo_backgrounds.py > tools/flux_redraw
 9 files, 2,075 lines. The docs that ran these scripts (`tools/README.md`, `reproducing.md`,
 `flux-setup.md`, `.github/copilot-instructions.md`) now point here instead.
 
-## Kept, and why
+## Second prune (2026-12-08): removed
 
-Used by the pipeline or its tests:
+After the project was shelved ([`shelved-2026-12.md`](shelved-2026-12.md)), the tree was checked again: every
+tracked reference (code, `remaster.toml`, `profiles/release/`, tests, delegate task specs, docs) plus imports from
+the git-ignored r2c7 pipelines under `work/` (`gaming-pc-canims/`, `r2c7/`, `mattes/`, `audit/`). Those scripts
+import `remaster.contact_shadow`, `remaster.rematte` and `remaster.stages.sprite_test`, and importing any stage
+loads every stage, so the `remaster` package stays whole apart from two standalone benchmarks.
 
-- Extractors driven by the `extract` stage: `extract_rosetattoo_assets.py`, `extract_rosetattoo_sprites.py`,
-  `extract_rosetattoo_room_sprites.py`, `extract_rosetattoo_canimations.py`, and the extraction audit
-  `audit_rosetattoo_extraction.py`.
-- `upscale_rosetattoo_sprites.py` (ESRGAN; `baseline` stage, `remaster.toml`) and `smoke_rosetattoo_scenes.py`
-  (smoke stage).
-- `build_remaster_pack.py` (builds the playable pack; tested), which calls
-  `assemble_rosetattoo_playable_pack.py`, and `redraw_rosetattoo_map.py` (the redrawn map, `--map`).
-- `sprite_metadata.py`: shared helper imported by the sprite scripts and tests.
-- `tools/opencode/`: used by `remaster delegate`.
+Every file below is in `585d123` (`585d1239c034a7a4ac6b7881900e193058090a77`, the shelving hand-over, the last commit before this prune). Permalink:
+`https://github.com/tslmy/holmes-rose-tattoo-2026/blob/585d1239c034a7a4ac6b7881900e193058090a77/<path>`. To restore one:
 
-Needed to rebuild trees we keep, or tested, or referred to by current docs:
+```sh
+git show 585d123:tools/occlusion_gate.py > tools/occlusion_gate.py
+```
 
-- The October sprite work that made the kept `enhanced/*-remaster-20261031` baselines and the contour
-  trees: `temporal_upscale_rosetattoo_sprites.py` (`enhanced/sprites-temporal`, which every pack ships),
-  `prepare_rosetattoo_shared_sprites.py`, `extract_rosetattoo_palette_walks.py`,
-  `extract_rosetattoo_vgs_variants.py`, `refine_rosetattoo_sprite_alpha.py`, and their audits
-  `audit_rosetattoo_palette_walks.py`, `audit_rosetattoo_sprite_contours.py`, `audit_rosetattoo_pack.py`,
-  `validate_rosetattoo_contour_plan.py`, `assemble_rosetattoo_modernized.py`. Each has a test; Phase 3
-  compares against these baselines.
-- `upscale_rosetattoo_backgrounds.py`: made `enhanced/esrgan-hires-backgrounds` (kept; `--method external`).
-- `prepare_animation_redraw.py`: made `generated/animation-redraws`, which `build_remaster_pack.py` still
-  passes to every pack.
-- `playtest_rosetattoo.py`, `playtest_ui_suite.py`, `playtest_canim_suite.py`, `tools/playtest_scripts/`:
-  the Phase 6 play-test tooling (`playtest-input-script.md`).
-- `run_rosetattoo_validation.py`: the ScummVM launcher (tested; root README).
-- `polish_rosetattoo_prompts.py` and `profiles/neural/prompt-briefs/`: the prompt briefs, read by
-  `tools/img2img/common.py`; `local-models.md` documents the current invocation.
-- `generate_rosetattoo_state_masks.py`: story-flag masks mirroring the engine's object rule. Unused now,
-  but kept because the Phase 3/4 story-state work (objects from other states, `01WLLCVR`) may need it.
-- `tools/img2img/` (`common.py`, `sdxl_controlnet.py`, `z_image*.py`, `download_zimage_cuda_models.py`):
-  not used by the pipeline, but `common.py`, `sdxl_controlnet.py` and `z_image_controlnet_cuda.py` had
-  uncommitted edits from another session on 2026-11-22, so they were left alone. Candidates for the next
-  prune once that work lands or is dropped.
-- `thor-package/`: a Flatpak ScummVM launcher and `.desktop` entry for a Linux machine (stock ScummVM,
-  no overrides). Not part of the pipeline, but 24 lines and the only record of that setup.
+| Files | Lines | Last change | What it did | Why removed |
+| --- | ---: | --- | --- | --- |
+| `tools/occlusion_audit.py`, `tools/occlusion_gate.py`, `tools/occlusion_recut.py` | 667 | `711fdaa`, `97b52c6` | LMY-89 investigation of actors cut wrongly after picture-space redraws: resampled the redraw into logic space and compared outlines (audit), a GrabCut re-cut prototype (recut), and an engine render-test gate that walked the hero behind objects with and without hires occluders (gate). See [`occlusion-options.md`](occlusion-options.md). | The re-cut went into the pipeline as `tools/remaster/recut.py` (`167f314`); the gate was a one-off measurement. |
+| `tools/recut_overlays.py` | 124 | `167f314` | Overlay sheets (1996 outline red, re-cut cyan) to review the LMY-89 re-cuts by eye. | Review done, re-cuts shipped. |
+| `tools/remaster/mflux_smoke.py`, `tools/remaster/remote_profile.py` | 203 | `575723a`, `a0785c9` | Time and peak-memory smoke tests of each mflux backend, and timing of the remote image server's models ([`local-models.md`](local-models.md)). | Benchmarks only; generation moved to ComfyUI on the gaming PC. The backends themselves (`imagegen.py`) stay. |
+| `tools/upscale_rosetattoo_backgrounds.py` | 363 | `b94d847` | August Lanczos or external-command background upscaler; wrote `enhanced/esrgan-hires-backgrounds` and 2x override trees. | Backgrounds are redrawn, not upscaled; no config or pack reads that tree. |
+| `tools/generate_rosetattoo_state_masks.py` | 189 | `f49b9fc` | Per-story-flag geometry masks using the engine's `checkSceneFlags()` rule. | Never wired in; story-gated objects are handled by `tools/remaster/gated.py` (`71a3d48`). |
+| October contour-selection pipeline: `assemble_rosetattoo_modernized.py`, `validate_rosetattoo_contour_plan.py`, `audit_rosetattoo_sprite_contours.py`, `refine_rosetattoo_sprite_alpha.py`, `audit_rosetattoo_pack.py`, their five tests, and `docs/contour-selection-plan.md`, `docs/sprite-contour-audit.md` | 1,921 | `c671d2b`, `c0c84eb`, `b61c4ed`, `6083b40`, `3a6f043` | Codex's October sprite packs: contour-smoothed alpha, a root-manifest plan validator, a fingerprinted contour audit and the modernized pack assembler ([`sprite-remaster.md`](sprite-remaster.md)). | Kept in the first prune only as Phase 3 baselines; Phase 3 closed 2026-11-26 and r2c7's sprites are video redraws. The `enhanced/*-20261031` trees stay on disk. |
+| `tools/warp_exit_sweep.py` | 80 | `c555af9` | LMY-104: how much of each exit zone still takes the click through a room warp. | The engine fix landed (exits take the unwarped click). |
+| `tools/sprite_halo_audit.py` | 34 | `711fdaa` | Counted pale grey matte ghosts on redrawn hero frames. | The same heuristic is `halo_share` in `tools/remaster/rematte.py`. |
+| `tools/playtest_exits.py`, `tools/playtest_sheet.py`, `tools/playtest_story_gen.py` | 34 | `af601d0`, `8ab4add` | Helpers from the first story play-test passes: print exit zones, contact sheet, talk/save macro builders. | One-offs; later passes used `playtest_story.py` and the play-test scripts. |
+| `docs/flux-setup.md` | 167 | `9d4a24e` | FLUX.1 + diffusers setup, already marked archived after the first prune. | Nothing runs it. |
+
+About 3,600 lines of code, 1,350 of tests (`test_modernized_assembly.py`, `test_contour_selection_plan.py`,
+`test_sprite_contour_audit.py`, `test_sprite_alpha_refinement.py`, `test_pack_audit.py`) and 480 of docs. Docs
+that describe past runs keep their text and carry a note pointing here; links to the two removed docs now go to
+their permalinks.
+
+## Kept, and why (as of 2026-12-08)
+
+- The release build: `build_release_pack.py`, `build_remaster_pack.py`, `assemble_rosetattoo_playable_pack.py`,
+  `release_picks.py`, `build_engine.py`, `redraw_rosetattoo_map.py`, `profiles/release/`.
+- Extractors and their audits, including `extract_rosetattoo_vgs_variants.py` (the md5s the engine uses for the
+  five ambiguous VGS names) and `extract_rosetattoo_palette_walks.py`.
+- `upscale_rosetattoo_sprites.py` (ESRGAN, `baseline` stage), `temporal_upscale_rosetattoo_sprites.py`
+  (`enhanced/sprites-temporal`, shipped by every pack), `prepare_rosetattoo_shared_sprites.py`,
+  `prepare_animation_redraw.py`, `sprite_metadata.py`.
+- The whole `tools/remaster/` package and its tests (see above), `layer_pack.py` and `matte_layer.py` (r2c7 layers),
+  `tools/opencode/` and `tools/remaster/delegate_tasks/` (the record of each delegation).
+- `tools/img2img/` and `tools/remaster/zimage_stage1.py`: generation tooling the art-consistency work may reuse;
+  three img2img files had uncommitted edits in the working tree on 2026-12-08.
+- Smoke and play-test tooling: `smoke_rosetattoo_scenes.py`, `playtest_rosetattoo.py`, `playtest_story.py`,
+  `playtest_talk.py`, `playtest_ui_suite.py`, `playtest_canim_suite.py`, `tools/playtest_scripts/`,
+  `run_rosetattoo_validation.py`.
+- `polish_rosetattoo_prompts.py` and `profiles/neural/prompt-briefs/`, `site/`, `thor-package/`, and every
+  phase and review doc (the project's history).

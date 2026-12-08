@@ -78,53 +78,16 @@ boundary-reference rasters `walk_zones_mask.png`, `hotspots_mask.png`,
 `structure_control.png` (both overlaid), and `protect_mask.png` (solid-filled
 union of walk zones + hotspots, used by the liberal-art masked pass below).
 
-To enumerate story-flag configurations without running ScummVM:
-
-```sh
-python3 tools/generate_rosetattoo_state_masks.py \
-  --input-dir extracted/rosetattoo
-```
-
-This writes `scene_NNN/state_masks.json` and per-configuration masks under
-`scene_NNN/states/`. It uses the same two-required-flag/all-must-pass rule,
-including negative flag literals, as `Scene::checkSceneFlags()` in the engine.
-The masks are useful for image
-editing experiments, but the flag values in a player's save game still need to
-be selected by the caller; the ordinary union mask remains the safe default.
+The story-flag mask generator (`generate_rosetattoo_state_masks.py`) was removed on 2026-12-08; story-gated
+objects are handled by `remaster/gated.py`. See [`docs/code-archive.md`](../docs/code-archive.md).
 
 The optional GPT Image cloud pass (`openai_image_rosetattoo_pass.py`) was removed; see
 [`docs/code-archive.md`](../docs/code-archive.md).
 
-### 2. Baseline (non-neural) upscaling
+### 2. Baseline (non-neural) background upscaling (removed)
 
-Create deterministic enhanced outputs with Pillow's Lanczos resampler:
-
-```sh
-python3 tools/upscale_rosetattoo_backgrounds.py \
-  --input-dir extracted/rosetattoo \
-  --output-dir enhanced/rosetattoo \
-  --scale 4 \
-  --method lanczos
-```
-
-The upscaler can also call an external model runner with `--method external`
-and an `--external-command` template.
-
-Create ScummVM-ready high-resolution background overrides:
-
-```sh
-python3 tools/upscale_rosetattoo_backgrounds.py \
-  --input-dir extracted/rosetattoo \
-  --output-dir enhanced/rosetattoo-2x \
-  --scenes 2 18 36 \
-  --scale 2 \
-  --method lanczos \
-  --scummvm-overrides generated/overrides-2x
-```
-
-This writes normal enhancement outputs under `enhanced/` and copies validated
-runtime assets to `generated/overrides-2x/scene_NNN/background@2x.png`, along
-with prompt and metadata sidecars.
+The August Lanczos / external-model background upscaler (`upscale_rosetattoo_backgrounds.py`) was removed on
+2026-12-08: backgrounds are redrawn, not upscaled. See [`docs/code-archive.md`](../docs/code-archive.md).
 
 ### 3. Candidate review sheets (removed)
 
@@ -135,7 +98,7 @@ review sheet is `uv run remaster review`.
 ### 4. Prompt briefs
 
 The August FLUX.1 redraw script (`flux_redraw_rosetattoo_backgrounds.py`) was removed; see
-[`docs/code-archive.md`](../docs/code-archive.md) and [`docs/flux-setup.md`](../docs/flux-setup.md). Its calibration lesson is kept
+[`docs/code-archive.md`](../docs/code-archive.md). Its calibration lesson is kept
 under *Calibration notes* below.
 
 For LLM-polished prompts (recommended — every scene gets one, with no
@@ -444,6 +407,4 @@ python3 tools/run_rosetattoo_validation.py \
   Silicon.
 
 See [`docs/reproducing.md`](../docs/reproducing.md) for the end-to-end,
-from-scratch reproduction guide, and
-[`docs/flux-setup.md`](../docs/flux-setup.md) for the FLUX.1 + diffusers
-pipeline setup this project depends on.
+from-scratch reproduction guide.
