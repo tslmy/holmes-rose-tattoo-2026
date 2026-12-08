@@ -303,15 +303,20 @@ and gate every asset automatically:
    clip. The control video is the
    de-dithered 1996 lightness, not depth. The reference is the canonical view matching the asset's first frame,
    with one seed per costume. Loops keep the 3-cycle trick. Long cAnims keep the 81-frame windows.
-3. **Locks after matting:** `palette_lock` (per-part colour to the 1996 frame) then `detail_pin`, then the
+3. **Head pass (adopted by Ming 2026-12-08, round 7):** the head runs through VACE again in a tracked
+   window. The control is the DWPose face landmarks on black over a dim head silhouette, with the jaw drawn as
+   a thin line, no inner-mouth points, and the prompt "neutral expression, mouth closed". Faces are drawn
+   only where the 1996 frame shows one. Turned-away and back views (a low DWPose face score, checked by eye)
+   keep the face-free head. The direction a character faces must match 1996 in every frame.
+4. **Locks after matting:** `palette_lock` (per-part colour to the 1996 frame) then `detail_pin`, then the
    existing room grade and contact shadow. The locks also apply on their own to art already in the pack, so
    every r2c7 hero and NPC animation improves before any regeneration.
-4. **Gates per asset** from `tools/consistency`: silhouette IoU >= 0.93, structure >= 0.9, part dE max <= 12,
+5. **Gates per asset** from `tools/consistency`: silhouette IoU >= 0.93, structure >= 0.9, part dE max <= 12,
    crawl <= 1.0, part flicker excess <= 2, detail >= 0.85x the current pack (none of the pilot picks pass this
    yet; see round 5). Per character, head/body spread at most 0.1 above the 1996 spread.
    A failure is retried with another seed, then queued for review. Add a by-eye check for objects invented out
    of 1996 shading (01WLOOK's chair, the pale shape at Watson's hand in walk 48), which no metric here catches.
-5. **Not adopted:** a per-character LoRA (no gain, see round 3); Wan-Animate-2 (good motion, but it does not
+6. **Not adopted:** a per-character LoRA (no gain, see round 3); Wan-Animate-2 (good motion, but it does not
    hold the 1996 silhouette); 3D re-projection for people (Ming judged it stiff in November; still right for
    rigid props); per-frame image edits (crawl 2-5x).
 
