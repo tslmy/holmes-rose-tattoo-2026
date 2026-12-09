@@ -311,6 +311,42 @@ r2c7's 2.1-2.5. In game, Holmes's coat gets a tweed weave close to r2c7, though 
 crisper. Watson's dark suit barely changes. Two edit settings fail: at 0.65 the edit draws radial pleats, and
 with grain at 0.75 it draws a dotted check. On Watson's scarf, s1 copies r2c7's stripe edges as faint bands.
 
+## Final1: the full recipe on all 7 pilot assets
+
+The steps, in order:
+
+1. Body from the luminance or blend control pick.
+2. Head pass only where 1996 shows a face. On Watson, the overlay is cut at the jaw line so the scarf and collar
+   stay as they were.
+3. Body texture: s2+s1, plus keyframe fold propagation (f1, then f2).
+4. Locks, then removal of the orange outline left by the old cut-out edges.
+5. A room-grade entry for each cAnim.
+
+All 7 assets played in ScummVM.
+
+| Asset | Structure | Part dE max | Crawl (current) | Body detail vs r2c7 |
+| --- | --- | --- | --- | --- |
+| holmes_walk_24 | .939 | 14.3* | 1.41 (1.95) | 1.00x |
+| holmes_walk_48 | .943 | 4.4 | 1.20 (2.11) | .92x |
+| holmes_01HTOSS | .917 | 10.9 | 1.48 (2.48) | 1.14x |
+| holmes_01HSHOW | .954 | 5.4 | 1.08 (1.65) | .95x |
+| watson_walk_24 | .865 | 3.5 | 1.15 (1.82) | .91x |
+| watson_walk_48 | .944 | 22.3* | 1.26 (2.29) | .72x |
+| watson_01WLOOK | .914 | 11.9 | 1.18 (1.53) | .69x |
+
+\* One 8-px patch each; the largest real part is 4.3 and 7.5.
+
+watson_walk_24's structure drop comes from the new face (the body alone scores .97). The face is kept because
+it matches 1996. Watson's low detail comes from the plain 1996 scarf replacing the invented striped one.
+
+By eye, five issues remain, all being fixed in final2:
+
+- the cap on holmes_walk_48 is reddish-brown;
+- Watson's skin in 01WLOOK is too warm;
+- the paper in 01HSHOW looks glassy;
+- holmes_walk_48 f8 has an extra pleat;
+- the cape folds in 01HTOSS change from frame to frame.
+
 ## Recommendation
 
 Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
