@@ -347,6 +347,25 @@ By eye, five issues remain, all being fixed in final2:
 - holmes_walk_48 f8 has an extra pleat;
 - the cape folds in 01HTOSS change from frame to frame.
 
+## Final2: fixes, and the recipe for the whole game
+
+What final2 fixed, and why each went wrong:
+
+- **Cap colour.** The orange-outline removal pulled thin parts (the cap, the bowler's rim) toward the colour
+  inside them. It now only removes colour, never adds it.
+- **Skin tones.** Skin is now matched to the 1996 skin at the same pixels; skin dE is 0.2-3.3 on all assets.
+- **01HSHOW paper.** The sheet uses smoothed 1996 shading and the 1996 paper colour.
+- **walk_48 f8 pleat.** Removed.
+- **Cape folds.** The added texture layer is averaged over ±4 frames along the motion, so the folds hold steady.
+
+The gate results are the same as in final1. Watson's two-tone scarf (01WLOOK) is still open and is better fixed
+at generation time.
+
+The ordered recipe, its settings, gates, by-eye checks, grade entries and batch plan are in
+`work/consistency-pilot/RECIPE.md` on the Mac. The whole game is 669 cAnims (29,287 frames). That is about
+60-80 h of PC time with keyframe texture, or about 245 h with every frame. The output is a new pack beside
+r2c7, assembled scene by scene from scenes that pass.
+
 ## Recommendation
 
 Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
