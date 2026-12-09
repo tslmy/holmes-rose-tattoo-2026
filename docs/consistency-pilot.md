@@ -298,6 +298,19 @@ head. In r2c7, scene_001/canim_002 is marked "graded": false and has no entry in
 plays without the room grade that the walk gets. Copying the walk's grade (R x1.15, G x1.11, B x0.90) fixes it.
 Every regenerated cAnim needs a grade entry, and Step A should look for cAnims that are missing one.
 
+## Sharp1: body texture
+
+The heads stay as picked. On the body only:
+
+- **s1:** copy the high frequencies of r2c7, flow-warped, where the structure agrees.
+- **s2:** a per-frame Qwen-Image-Edit-2511 pass at 0.6 on crops with light grain added, then `detail_pin`.
+
+s2 followed by s1 gives body detail of 1.11x / 0.91x / 0.72x the current pack for 01HTOSS / Holmes walk /
+Watson walk, up from 0.81 / 0.72 / 0.58. Structure holds (.92-.95). Crawl rises to 1.3-1.6 but stays under
+r2c7's 2.1-2.5. In game, Holmes's coat gets a tweed weave close to r2c7, though r2c7's fold edges are still
+crisper. Watson's dark suit barely changes. Two edit settings fail: at 0.65 the edit draws radial pleats, and
+with grain at 0.75 it draws a dotted check. On Watson's scarf, s1 copies r2c7's stripe edges as faint bands.
+
 ## Recommendation
 
 Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
