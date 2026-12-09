@@ -293,6 +293,11 @@ and back views, a "face turned away" prompt, silhouette-only control) still drew
 stoops. So 01HTOSS keeps the face-free 5b head throughout. Rule: run the head pass only on frames where the 1996
 frame shows a face.
 
+Seen in the game (ScummVM screenshots, save holmes_street.000), the cool coat stood out more than the soft
+head. In r2c7, scene_001/canim_002 is marked "graded": false and has no entry in the scene's grade.json, so it
+plays without the room grade that the walk gets. Copying the walk's grade (R x1.15, G x1.11, B x0.90) fixes it.
+Every regenerated cAnim needs a grade entry, and Step A should look for cAnims that are missing one.
+
 ## Recommendation
 
 Adopt the **"locked identity" pipeline** for every animated character asset, regenerate one character at a time,
