@@ -132,6 +132,26 @@ over a clean plate. Animated.*
 - Files: `work/3d-pilot/fan/` (`fan_blender.py`, `r2/comp_*.png`, `r2_compare.gif`, `r2_metric.json`),
   `work/3d-pilot/fan_fit3.py`, `fan_fit.json`, `fan_plate_s8.png`.
 
+### Fan follow-up: image and video models on the same fan (2026-12-08)
+
+Asked in the article review. Same input (the 1996 fan pasted on the clean plate, in the redraw's room), scored
+against the 1996 upscale with the gate's crawl metric. Details, method and pictures: `work/fan-models/README.md`
+(`out/compare.gif`, `out/compare_strip.jpg`, `out/compare_hub_zoom.jpg`, `out/metrics.json`).
+
+| Route | Crawl (gate 1.5) | Wall change | Blade IoU vs fitted rotation |
+| --- | ---: | ---: | ---: |
+| 3D render | **0.76** | **0.0** | 0.75 (self) |
+| Qwen-Image-Edit 2511, per frame | 3.82 | 13.3 | 0.15 |
+| Qwen, chained + anchored (sprite route) | 4.95 | 19.0 | 0.14 |
+| Wan 2.1 VACE, depth control | 2.40 | 4.7 | 0.13 |
+| Wan 2.1 VACE, frames as control | 1.95 | 5.4 | 0.18 |
+
+The image model paints one good-looking fan and repeats it (no rotation, a blade drawn up in front of the
+housing in every frame); chaining is worse because optical flow cannot follow thin blades turning 12 degrees a
+frame. VACE moves the blades but changes their count and shape every frame and swaps front/back at the hub; with
+raw frames as control it falls back to the 1996 look. FLUX.2 klein was not run (its server was offline).
+Conclusion unchanged: rigid rotating props go to 3D.
+
 ## Shippable rigid props (2026-11-27)
 
 Follow-up to the user's review: build the rigid props for real and hand over a candidate override layer. Layer:

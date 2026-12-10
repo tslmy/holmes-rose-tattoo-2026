@@ -1,0 +1,393 @@
+<!-- Body of the how-to guide. site/build.py wraps it in template.html, like the
+     article: <hero> goes above the column, <sn>...</sn> become side notes, {{P}} is a
+     GitHub permalink base pinned to 585d123, {{A}} is docs/architecture.md on main.
+     The guide is organised by task, not by date, and states the target pipeline of
+     docs/architecture.md as the way to do it. Every picture is one the project
+     already had; site/make_assets.py cuts them from local, git-ignored files. -->
+<hero>
+<div class="hero-in">
+  <div class="kicker">A field guide · companion to “The Case of the Rose Tattoo, Redrawn”</div>
+  <h1>How to Remaster a Point-and-Click</h1>
+  <p class="dek">Eight jobs, in the order you do them, for redrawing a 1990s adventure game with modern image models without breaking the game, the story or the actors. At each step: what to do, and what happens when you pick the other tool.</p>
+  <figure data-compare>
+    <div class="compare" style="--split:50%">
+      <img class="before" src="img/s57-1996.webp" alt="Scene 57 as drawn in 1996" width="1200" height="900">
+      <img class="after" src="img/s57-r2c7.webp" alt="Scene 57 in the last remaster build" width="1200" height="900">
+      <input type="range" min="0" max="100" value="50" aria-label="Move the divider between the 1996 street and the remaster">
+      <span class="handle"></span>
+      <span class="tag l">1996</span><span class="tag r">Remastered</span>
+    </div>
+  </figure>
+  <p class="byline">Drag across the picture. The worked example throughout is <em>The Lost Files of Sherlock Holmes: The Case of the Rose Tattoo</em> (1996) on a ScummVM fork. Want the story of how we learned this? Read <a href="index.html">the journey article</a>.</p>
+</div>
+</hero>
+
+<p class="lede">A remaster is not a picture problem. It is a continuity problem, the same one a film crew has: the set must match the script, the actor must look like himself in every scene, and nothing may jump between frames. Image models are superb at making one good picture and indifferent to all three of those. So the craft is in the scaffolding around the model, not the prompt.</p>
+
+<p>This guide gives that scaffolding as eight jobs. Each one says what to do, shows the alternatives side by side on the same game art, and names the check that has to pass before the result goes into the pack. The pipeline described is the one in the project's <a href="{{A}}">architecture document</a>; the small label under each heading says how much of it is already built.</p>
+
+<ol class="toc">
+  <li><a href="#rules">Before you start: five rules</a></li>
+  <li><a href="#extract">Extract and catalogue every asset</a></li>
+  <li><a href="#backgrounds">Redraw the backgrounds</a></li>
+  <li><a href="#sprites">Animate the sprites</a></li>
+  <li><a href="#identity">Keep each character the same person</a></li>
+  <li><a href="#matting">Cut figures and occluders cleanly</a></li>
+  <li><a href="#gates">Gate everything</a></li>
+  <li><a href="#engine">Teach the engine</a></li>
+  <li><a href="#packaging">Build the pack from a lock</a></li>
+  <li><a href="#cheatsheet">Cheat sheet: which tool for which asset</a></li>
+</ol>
+
+<h2 id="rules"><span class="num">Step 0</span>Before you start: five rules</h2>
+
+<p>Every later decision follows from these. Each was paid for at least once, and the journey article tells where.</p>
+
+<div class="routes rules">
+  <div class="route"><span class="when">Rule 1</span><h4>Logic space is sacred</h4>Hotspots, walk zones, exits and frame counts stay the game's own, in 640×480 coordinates. The art may move; the game must not notice. If a redraw shifts the furniture, the engine maps every sprite and every click through a per-room warp. Never edit the room data to match the picture.</div>
+  <div class="route"><span class="when">Rule 2</span><h4>Story truths are requirements</h4>Darkness that is a puzzle, damage that is the plot, who is present, clue objects and legible writing are facts, not style. Write them down per room before anyone redraws anything (ours live in <a href="story-guide.html">the story guide</a>).</div>
+  <div class="route"><span class="when">Rule 3</span><h4>Consistency has three levels</h4>Fidelity to the original, the same character across separate assets, and no drift from frame to frame. Each needs its own measurement. Fixing one does not fix the others.</div>
+  <div class="route"><span class="when">Rule 4</span><h4>Every output is an artifact</h4>Store each candidate by content hash with the inputs, model, seed and recipe that made it. Never edit a pack in place; build it from a list of chosen artifacts.</div>
+  <div class="route"><span class="when">Rule 5</span><h4>The fallback is a feature</h4>An upscale of the original is always a valid answer for any slot. A redraw goes into the pack only when it beats that baseline on every gate, and a slot that keeps the fallback says why in writing.</div>
+</div>
+
+<h2 id="extract"><span class="num">Step 1</span>Extract and catalogue every asset</h2>
+<p class="status built">Built: extractors and variants · Planned: the catalog</p>
+
+<p><b>Do this:</b> pull every resource out of the game's own archives, by type, with its native size, origin, palette and frame count. Do not work from screenshots. A screenshot is the engine's composite of a background, dozens of objects and an actor, and none of those layers can be put back once flattened.</p>
+
+<p>For a game of this era expect four layers, each with its own format: <b>backgrounds</b> (80 rooms), <b>room objects</b> (32,697 frames of chairs, lamps and standing people), <b>cutscene animations</b> (33,189 frames, each carrying a patch of the room behind the figure) and <b>walk sets</b> (18,380 frames).<sn>Extractors at the pinned commit: <a href="{{P}}tools/extract_rosetattoo_room_sprites.py">room sprites</a>, <a href="{{P}}tools/extract_rosetattoo_canimations.py">cutscenes</a>, <a href="{{P}}tools/extract_rosetattoo_palette_walks.py">palette walks</a>, <a href="{{P}}tools/extract_rosetattoo_vgs_variants.py">VGS variants</a>; the pipeline stage is <a href="{{P}}tools/remaster/stages/extract.py">stages/extract.py</a>.</sn> Two traps wait in the walk sets.</p>
+
+<figure class="plate">
+  <div class="fig-label">Figure 1 · one walk frame, several palettes</div>
+  <div class="lineup six">
+    <div><img src="img/palette-holmes-0.webp" alt="" loading="lazy"></div>
+    <div><img src="img/palette-holmes-1.webp" alt="" loading="lazy"></div>
+    <div><img src="img/palette-holmes-2.webp" alt="" loading="lazy"></div>
+    <div><img src="img/palette-holmes-3.webp" alt="" loading="lazy"></div>
+    <div><img src="img/palette-holmes-4.webp" alt="" loading="lazy"></div>
+    <div><img src="img/palette-holmes-5.webp" alt="" loading="lazy"></div>
+  </div>
+  <figcaption>Holmes, walk frame 30, as the same palette indices look in different rooms. A walk sprite stores indices, not colours, so most rooms shift him subtly and at least one turns his coat beige. Export one PNG from one room and he is wrong everywhere else.</figcaption>
+</figure>
+
+<ul>
+  <li><b>Palettes.</b> Group rooms by the colours a walk actually uses and write one projection per group (496 for this game), or have the engine grade one neutral master into each room. The second is the target: one master per frame, one grade per room.</li>
+  <li><b>Same name, different bytes.</b> Five walk resources exist under one name in two archives with different contents. Key them by a hash of the decompressed stream, not by filename, or your redraw will land in a folder the engine never reads.<sn>We found this one in December, when Watson bare-headed still looked like 1996 after his redraw. See <a href="vgs-variants.html">vgs-variants</a>.</sn></li>
+</ul>
+
+<p><b>Then catalogue it.</b> Give every resource a stable id (<code>bg:051</code>, <code>canim:001:008</code>, <code>vgs:nohat@3f2a…</code>) and record who and what it shows: <em>characters</em>, their <em>costumes</em>, and which resources show which costume. This is the step most projects skip and the one that matters most later. Nothing in a folder of PNGs knows that a scarf pick-up, a rock throw and a walk cycle are all <i>Holmes in his cape</i>, and without that link there is no way to generate them consistently or to ask which of them still has no redraw.<sn>The catalog design: <a href="{{A}}#6-asset-model">architecture §6</a>. Hand-written facts (costumes, view notes such as “frame 0 is a back view”, objects whose colour must not change, story truths) go in TOML in git; extracted facts stay local.</sn></p>
+
+<blockquote>Rule of thumb: if a question about the game's art can only be answered by an audit script, the catalog is missing a column.</blockquote>
+
+<h2 id="backgrounds"><span class="num">Step 2</span>Redraw the backgrounds</h2>
+<p class="status built">Built and proven: 65 of 80 rooms redrawn by the gated pipeline</p>
+
+<p><b>Do this,</b> per room:</p>
+
+<ol class="recipe">
+  <li><b>Make a clean plate.</b> Remove every person and movable object from the original frame first. They are sprites the engine draws on top; if they stay in the picture, the model paints them in and the game draws them a second time.<sn><a href="{{P}}tools/remaster/plates.py">plates.py</a>, <a href="{{P}}tools/remaster/stages/clean_plates.py">stages/clean_plates.py</a>.</sn></li>
+  <li><b>Redraw it as a reference edit,</b> not image-to-image at a strength: “this room, as a photograph of a built set”, with the plate as the reference. Generate several seeds.</li>
+  <li><b>Fit the warp.</b> Fit a smooth per-room grid that maps the original 640×480 layout onto the redraw, from feature matches, optical flow and detected object anchors (<a href="index.html#mapping">how these work</a>). The picture is not bent back. The engine draws each sprite at its mapped position and sends each click back through the inverse, so the model may move the door and the door still opens.<sn><a href="{{P}}tools/remaster/warp.py">warp.py</a> (<code>fit_grid_warp</code>), <a href="{{P}}tools/remaster/stages/geometry.py">stages/geometry.py</a>.</sn></li>
+  <li><b>Gate it</b> (Step 6), pick the best passing seed, and re-cut every room object against the new picture (Step 5).</li>
+  <li><b>Typeset the signs.</b> Re-set the original wording in period type, warped into the sign's perspective. Do not ask any model to letter.<sn><a href="{{P}}tools/remaster/typeset.py">typeset.py</a>; survey of the 17 signs in <a href="typeset-signs.html">typeset-signs</a>.</sn></li>
+</ol>
+
+<p>Here is why each alternative is worse, on one room.</p>
+
+<figure class="plate wide" data-compare>
+  <div class="fig-label">Figure 2 · the billiard room, every route</div>
+  <div class="pick" role="group" aria-label="Choose the route">
+    <button data-after="img/s26-esrgan.webp" data-tag="Upscaler">Upscaler
+      <template><b>Faithful, and still 1996.</b> <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a>, a neural upscaler, at 2× keeps every object exactly in place and invents nothing. Dither becomes a smooth texture and the lighting stays flat. Use it as the baseline and the fallback, never as the remaster.</template></button>
+    <button data-after="img/s26-sdxl.webp" data-tag="Img2img + ControlNet">Img2img + edges
+      <template><b>Close, but not yours.</b> <a href="https://arxiv.org/abs/2307.01952">SDXL</a> with a Canny <a href="https://arxiv.org/abs/2302.05543">ControlNet</a> keeps the composition and adds real wood grain, and edges still wander a few pixels everywhere. At a strength high enough to look modern, every model in the trial rewrote signs.</template></button>
+    <button data-after="img/s26-flux.webp" data-tag="Img2img, high strength">Img2img, high strength
+      <template><b>A different room.</b> <a href="https://github.com/black-forest-labs/flux">FLUX.1</a> at high strength moves the camera, adds a ceiling, an armchair and new signs, and slides the table. Beautiful, and every hotspot now points at the wrong thing. Strength is not a fidelity dial.</template></button>
+    <button data-after="img/s26-it1.webp" data-tag="Edit without a plate">Edit, no clean plate
+      <template><b>The people got painted in.</b> The right model (a reference edit) on the wrong input: the 1996 frame still had its standing figures, so the redraw has a player and a barman baked into the wall, and a lit fire. In game the engine draws its own figures on top of their painted twins.</template></button>
+    <button aria-pressed="true" data-after="img/s26-it8.webp" data-tag="Plate, edit, warp, gates">The recipe
+      <template><b>The right way.</b> Clean plate, reference edit, warp, gates, best passing seed. The room is a photograph and every object is where the game believes it is. The last build then darkened it toward the 1996 mood.</template></button>
+  </div>
+  <div class="compare">
+    <img class="before" src="img/s26-1996.webp" alt="Scene 26 in 1996" width="1200" height="900" loading="lazy">
+    <img class="after" src="img/s26-it8.webp" alt="Scene 26 redrawn" width="1200" height="900" loading="lazy">
+    <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    <span class="handle"></span>
+    <span class="tag l">1996</span><span class="tag r">Plate, edit, warp, gates</span>
+  </div>
+  <div class="verdict"></div>
+</figure>
+
+<p>Two routes from the toolbox do not appear above. <b>Video models</b> have nothing to add to a still room. <b>3D pre-render</b> would mean rebuilding 80 sets by hand for a result the edit route already reaches; keep it for props (Step 3).</p>
+
+<p><b>Check the story, not only the geometry.</b> A redraw can pass every layout gate and still lie. The bombed Diogenes Club must stay bombed:</p>
+
+<figure class="plate wide scrub">
+  <div class="fig-label">Figure 3 · a room whose damage is the plot (scene 6)</div>
+  <div class="stage">
+    <img data-stage="1996" src="img/s06-1996.webp" alt="1996" width="1200" height="900" loading="lazy">
+    <img data-stage="it1" src="img/s06-it1.webp" alt="Early redraw" width="1200" height="900" loading="lazy">
+    <img data-stage="r2c7" src="img/s06-r2c7.webp" alt="Last build redraw" width="1200" height="900" loading="lazy">
+  </div>
+  <div class="steps" style="--n:3">
+    <button aria-pressed="true"><b>1996</b>the original<template>Scorched stone, blown-out windows, smouldering debris. The player is meant to read that a bomb went off here.</template></button>
+    <button><b>Gates only</b>passes layout checks<template>Every geometry gate passed, and the fire damage is gone: the model tidied the building. Nothing asked about story state.</template></button>
+    <button><b>Gates + story check</b>last build<template>Story truth restored. The fix is a per-room list of what must stay true, turned into questions a vision model answers and play-testers check.</template></button>
+  </div>
+  <div class="verdict"></div>
+</figure>
+
+<figure class="plate">
+  <div class="fig-label">Figure 4 · signs: no model letters reliably</div>
+  <div class="crops">
+    <div><img src="img/sign-1996.webp" alt="1996 sign" loading="lazy">1996</div>
+    <div><img src="img/sign-sdxl.webp" alt="Img2img sign" loading="lazy">Img2img + edges</div>
+    <div><img src="img/sign-flux.webp" alt="High-strength sign" loading="lazy">Img2img, high strength</div>
+    <div><img src="img/sign-it1.webp" alt="Reference edit sign" loading="lazy">Reference edit</div>
+    <div><img src="img/sign-r2c7.webp" alt="Typeset sign" loading="lazy">Typeset</div>
+  </div>
+  <figcaption>The sign over Scotland Yard is a clue. Set it in type.</figcaption>
+</figure>
+
+<h2 id="sprites"><span class="num">Step 3</span>Animate the sprites</h2>
+<p class="status built">Built: video route for heroes and cast, 3D for rigid props · Being rebuilt as recipes</p>
+
+<p><b>Do this:</b> choose the <em>unit of work</em> before the model. A model that draws one frame at a time cannot keep cloth still between frames, however it is prompted. Route each asset by what it is:</p>
+
+<div class="routes">
+  <div class="route"><span class="when">Alive</span><h4>Video generation, one sequence per job</h4>Walks, talks and cutscenes go to an image-to-video model driven by the original motion: a matte of the 1996 figure as the motion signal, a reference sheet of the character for the look. <a href="https://github.com/ali-vilab/VACE">Wan 2.1 VACE</a> (14B) in <a href="https://github.com/comfyanonymous/ComfyUI">ComfyUI</a> did this for 621 of 629 hero cutscenes.</div>
+  <div class="route"><span class="when">Rigid</span><h4>3D pre-render</h4>Fans, pedals, clockwork: model it, fit the camera to the 1996 frames, render. A rigid mesh cannot flicker by construction; the rendered fan's frame-to-frame warp error sits below the 1996 floor.</div>
+  <div class="route"><span class="when">Still</span><h4>Image edit, one frame</h4>Inventory items, single close-ups and fixes. One frame has no neighbours to disagree with, and in a trial, six inventory items in 3D all lost to plain image edits.</div>
+  <div class="route"><span class="when">Otherwise</span><h4>Upscale and say why</h4>Where both fail (the lab-table hand close-ups, for now), use the 2× upscale and record the reason in the pack lock.</div>
+</div>
+
+<p>Compare the three ways to redraw a walk cycle. Switch to <b>Difference</b> and look inside the coat, not at the legs: legs are supposed to move.<sn>The production scripts were in <code>work/</code> (git-ignored) and are being brought under git as recipes; see <a href="{{A}}#82-units-of-work-and-why-group-matters">architecture §8.2</a>. The first image-edit walk stage is <a href="{{P}}tools/remaster/stages/hero_walks.py">hero_walks.py</a>.</sn></p>
+
+<figure class="plate wide player" data-strip="walk-holmes" data-fps="8">
+  <div class="fig-label">Figure 5 · one walk cycle, three units of work</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="230" height="396"></canvas><b>Original</b>256-colour digitised actor<div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r1"><canvas width="230" height="396"></canvas><b>Unit: frame</b>image edit per frame<div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r2c7"><canvas width="230" height="396"></canvas><b>Unit: sequence</b>video model per cycle<div class="meter"><i></i></div><small></small></div>
+  </div>
+  <figcaption>Per-frame edits re-invent the coat's folds twelve times a second (“texture crawl”). Chaining each frame to the last, anchoring to frame one and seed picking each narrowed the crawl; none got it under the gate. The video model draws the whole cycle at once and the cloth holds.</figcaption>
+</figure>
+
+<figure class="plate chart" data-label="Texture crawl per walk cycle, per-frame image edits" data-hbars='{"series":["Holmes","Watson"],"gate":1.5,"max":6,"ticks":[0,1.5,3,4.5,6],"rows":[["walk 0–11",5.13,7.97],["walk 12–23",4.26,3.01],["walk 24–35",2.48,2.90],["walk 36–47",2.30,2.75],["walk 48–59",2.87,3.10],["stop 60–66",5.31,10.31],["stop 67–73",3.97,7.72],["stop 74–80",2.09,5.22],["stop 81–87",2.44,3.52],["stop 88–94",2.40,3.46]]}'>
+  <div class="fig-label">Figure 6 · why “frame” is the wrong unit for anything alive</div>
+  <div class="legend"><span><i style="background:var(--rose)"></i>Holmes</span><span><i style="background:var(--blue)"></i>Watson</span><span>dashed line: the 1.5× gate</span></div>
+  <div class="plot"></div>
+  <figcaption>Crawl is the warped high-frequency error between consecutive frames, as a multiple of what the 1996 frames themselves show. Not one cycle of the per-frame route passed. Bars past 6× are clipped (▸).</figcaption>
+</figure>
+
+<div class="stack">
+  <figure class="plate wide">
+    <div class="fig-label">Figure 7 · 3D wins on rigid props</div>
+    <img src="img/fan3d.webp" alt="The ceiling fan in room 44: 1996 against the 3D render" loading="lazy">
+    <figcaption>The ceiling fan in room 44, 1996 against the render. The render replaced the original in the last build.</figcaption>
+  </figure>
+  <figure class="plate wide">
+    <div class="fig-label">Figure 8 · and loses on people</div>
+    <img src="img/walk3d.webp" alt="Holmes walking away: 1996 upscale, video, three 3D variants" loading="lazy">
+    <figcaption>The metrics preferred 3D for Holmes walking away (crawl 0.37 against 0.92 for video). Eyes did not: the coat hem balloons and the gait is stiff. When a metric and a play-tester disagree about a person, the play-tester wins.</figcaption>
+  </figure>
+</div>
+
+<p><b>Prompt from annotations, not from memory.</b> A video model happily animates Holmes picking up a different object than the one the puzzle needs, or turns a back view to face the camera. Name the held object and its original colour, and the view, in every prompt, from the catalog's annotations. That fixed five of seven clue-object failures in one pass.</p>
+
+<h2 id="identity"><span class="num">Step 4</span>Keep each character the same person</h2>
+<p class="status planned">Provisional: the consistency study is still running</p>
+
+<div class="provisional">
+  <b>This section is a placeholder for a result we do not have yet.</b> A study of how to lock one identity per character is in progress in the project. What follows is the problem, the two strategies the architecture is built to support, and how the answer will be judged. The recommended strategy, settings and numbers will be filled in from that study, not guessed here.
+</div>
+
+<p>Video generation fixes the third level of consistency, frame to frame. It does nothing for the second. Every walk, talk pose and cutscene that is generated on its own, from its own reference picture, gives you a plausible man in a coat, and a different one each time.</p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 9 · the problem: one Holmes, one Watson?</div>
+  <div class="row-label">Holmes, from four separately generated assets</div>
+  <div class="lineup">
+    <div><img src="img/lineup-holmes-0.webp" alt="" loading="lazy">cast sheet</div>
+    <div><img src="img/lineup-holmes-1.webp" alt="" loading="lazy">image-edit walk</div>
+    <div><img src="img/lineup-holmes-2.webp" alt="" loading="lazy">video walk</div>
+    <div><img src="img/lineup-holmes-3.webp" alt="" loading="lazy">video talk pose</div>
+  </div>
+  <div class="row-label">Watson</div>
+  <div class="lineup">
+    <div><img src="img/lineup-watson-0.webp" alt="" loading="lazy">1996</div>
+    <div><img src="img/lineup-watson-1.webp" alt="" loading="lazy">image-edit walk</div>
+    <div><img src="img/lineup-watson-2.webp" alt="" loading="lazy">video walk</div>
+    <div><img src="img/lineup-watson-3.webp" alt="" loading="lazy">video talk pose</div>
+  </div>
+  <figcaption>Cousins, not one man. The player sees a walk and a talk pose back to back every time Holmes stops to speak. Note Watson's scarf, too: the 1996 beige tweed became orange and blue stripes in the redraws.</figcaption>
+</figure>
+
+<p><b>What is settled:</b> generation is planned <em>by costume, not by room or by script</em>. Every resource the catalog links to <code>holmes/cape</code> is made from the same versioned <em>identity source</em>, colour-matched to one costume target before the room grade, and judged together. The identity source itself must be checked against the 1996 actor first, or every asset inherits its drift.</p>
+
+<div class="routes">
+  <div class="route"><span class="when">Strategy A</span><h4>Shared identity source, independent jobs</h4>One approved reference set (or a small fine-tuned adapter) per costume, consumed by every job for that costume, plus an identity gate against it. Cheap, parallel, works with any backend that takes references.</div>
+  <div class="route"><span class="when">Strategy B</span><h4>Group generation</h4>One job makes every resource of a costume: one 3D model rendered into every pose, or a reference-locked batch with shared keyframes. The strongest guarantee, and more coupling.</div>
+  <div class="route"><span class="when">To be decided</span><h4>Which one, per character</h4>The study's pilot will compare them on the same assets. Until it reports, treat either as unproven.</div>
+</div>
+
+<p><b>How the answer will be judged:</b> three new gates, run across resources rather than inside one: face similarity against the identity source, costume palette against the costume target, and a cross-resource <em>line-up</em> sheet like Figure 9 that a person signs off once per costume.<sn>Design: <a href="{{A}}#92-catalogue-of-gates">architecture §9.2</a> (identity level) and §9.3 on line-up review.</sn></p>
+
+<h2 id="matting"><span class="num">Step 5</span>Cut figures and occluders cleanly</h2>
+<p class="status built">Built: segmentation mattes, occluder re-cut, occlusion gate</p>
+
+<p>Two cutting jobs hide in every redraw, and both decide whether the result looks pasted on.</p>
+
+<h3>Figures: segment, then matte</h3>
+
+<p><b>Do this:</b> find and track the figure with a segmentation model (<a href="https://github.com/facebookresearch/sam2">SAM 2.1</a>), then refine its soft edge with a matting model (<a href="https://github.com/hustvl/ViTMatte">ViTMatte</a>). Do not cut a figure out by differencing it against the background: wherever the coat is close in colour to the door behind it, the difference is zero and the cut-out gets holes.<sn>Mattes for 766 of 767 cutscenes and 430 of 533 room-object people. Assembly into packs: <a href="{{P}}tools/matte_layer.py">matte_layer.py</a>, <a href="{{P}}tools/remaster/rematte.py">rematte.py</a>.</sn></p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 10 · the same cutscene, three cut-outs</div>
+  <img src="img/matte10.webp" alt="Holmes and a man at a door: 1996, pixel-difference cut, segmentation matte" loading="lazy">
+  <figcaption>Left to right: 1996; a pixel-difference cut on the redrawn room, with brass flecks of the old door left on both coats; a segmentation matte, clean. Flicker relative to the upscaled original fell from 1.21 to 1.01. Clean mattes also make better driving input for the video model.</figcaption>
+</figure>
+
+<figure class="plate">
+  <div class="fig-label">Figure 11 · a room object: original shape, difference outline, matte</div>
+  <img src="img/matte46.webp" alt="A camera on a tripod: 1996 shape, difference outline, new matte" loading="lazy" style="max-width:360px;margin:0 auto">
+  <figcaption>The camera in room 46. The difference outline (middle) lost the tripod's legs; the matte (right) has them back.</figcaption>
+</figure>
+
+<h3>Occluders: keep the draw order, re-cut the shape</h3>
+
+<p>Most adventure engines of the era have no depth mask. What covers an actor is a room object drawn later, with its own 1996 outline. After a redraw, the table in the picture no longer has the 1996 table's outline, so the actor is cut along a line that is not there, or drawn over furniture that should hide him.</p>
+
+<p><b>Do this:</b> keep the engine's draw order and every object's logic position, and re-cut each static occluder's alpha from the redraw, using the 1996 outline as the prior. Store it as an own-alpha frame with an origin; the sidecar format already allows that, so no engine change is needed.<sn><a href="{{P}}tools/occlusion_recut.py">occlusion_recut.py</a>. The four options weighed (engine depth mask, re-cut, regenerate hotspots from the new art, hybrid) are in <a href="occlusion-options.html">occlusion-options</a>.</sn></p>
+
+<figure class="plate wide" data-compare>
+  <div class="fig-label">Figure 12 · the morgue, before and after the re-cut</div>
+  <div class="compare">
+    <img class="before" src="img/occ15-before.webp" alt="Morgue with 1996 occluder outlines" width="700" height="460" loading="lazy">
+    <img class="after" src="img/occ15-after.webp" alt="Morgue with occluders re-cut from the redraw" width="700" height="460" loading="lazy">
+    <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    <span class="handle"></span>
+    <span class="tag l">1996 outlines</span><span class="tag r">Re-cut</span>
+  </div>
+  <figcaption>Left: the body table's legs are cut off and a slab of bench hides Watson's side, both along 1996 outlines the redraw no longer has. Right: the occluders follow the redrawn furniture.</figcaption>
+</figure>
+
+<p>Do not regenerate hotspots and walk zones from the new art. That changes gameplay data to fix a picture, which Rule 1 forbids, and the re-cut makes it unnecessary.</p>
+
+<h2 id="gates"><span class="num">Step 6</span>Gate everything</h2>
+<p class="status built">Built: background, temporal and pack gates · Planned: one gate interface, identity gates</p>
+
+<p><b>Do this:</b> no candidate enters the pack because it looks good in a thumbnail. Every artifact passes a list of gates set in its recipe, each producing a stored result with a score, a threshold and a verdict, and the selection step only picks among passes. An unknown result (a vision model timed out) is never a pass.</p>
+
+<table>
+  <thead><tr><th>Level</th><th>Gate</th><th>Fails when…</th></tr></thead>
+  <tbody>
+    <tr><td>Scene</td><td>warp</td><td>the redraw cannot be mapped to the original layout without folds or heavy stretch</td></tr>
+    <tr><td>Scene</td><td>objects, people</td><td>an original object is missing, or a vision model sees people added or removed</td></tr>
+    <tr><td>Scene</td><td>floor, order</td><td>new furniture stands on a walk zone, or left and right are swapped</td></tr>
+    <tr><td>Scene</td><td>text, story</td><td>legible writing changed; a story truth from the guide no longer holds</td></tr>
+    <tr><td>Scene</td><td>min change</td><td>the redraw barely changed the picture</td></tr>
+    <tr><td>Scene</td><td>occlusion</td><td>an actor placed behind furniture is cut along a line that is not an edge in the room</td></tr>
+    <tr><td>Frame</td><td>pose, view, halo, held objects</td><td>silhouette disagrees with 1996, a back view faces front, a ghost edge, a clue object lost</td></tr>
+    <tr><td>Sequence</td><td>flicker, crawl, loop seam</td><td>temporal error exceeds the upscaled original's by the recipe's ratio</td></tr>
+    <tr><td>Identity</td><td>face, costume palette, line-up</td><td>the character drifts from its identity source (Step 4)</td></tr>
+    <tr><td>Pack</td><td>conformance, smoke, play-test</td><td>the engine would silently draw 1996 pixels; a scene fails to start; a play-through finds a fault</td></tr>
+  </tbody>
+</table>
+
+<p>The <b>min change</b> gate deserves its own sentence. In the first background bake-off, the top-scoring backend returned the input almost unchanged. It passed every geometry gate, and the vision judge rated the 1996 renders as nearly photoreal, so nothing objected. Every fidelity gate needs a partner that fails a no-op.<sn>Bake-off details: <a href="bakeoff-results.html">bakeoff-results</a>. Gates at the pinned commit: <a href="{{P}}tools/remaster/stages/qa.py">stages/qa.py</a>, <a href="{{P}}tools/remaster/textcheck.py">textcheck.py</a>, <a href="{{P}}tools/remaster/stages/sprite_test.py">sprite_test.py</a>, <a href="{{P}}tools/occlusion_gate.py">occlusion_gate.py</a>, <a href="{{P}}tools/sprite_halo_audit.py">sprite_halo_audit.py</a>.</sn></p>
+
+<figure class="plate chart" data-label="Gates failed on the first whole-game run" data-bars='{"unit":"rooms","ticks":[0,20,40,60],"values":[["VLM",51,"people added or removed"],["objects",51,"an original object not found"],["floor",51,"walk zone under furniture"],["obstacles",45,"new object on the walkable floor"],["warp",14,"could not be warped back"],["order",6,"left-right swap"],["text",3,"writing changed"]]}'>
+  <div class="fig-label">Figure 13 · what the gates catch on a first run</div>
+  <div class="plot"></div>
+  <figcaption>The first whole-game run, before clean plates: 66 of 80 rooms kept the fallback, each failing at least one gate. Expect your first run to look like this. The gates are doing their job.</figcaption>
+</figure>
+
+<figure class="plate">
+  <div class="fig-label">Figure 14 · the occlusion gate's evidence</div>
+  <img src="img/occgate.webp" alt="Watson behind the instrument table, with hidden pixels in green and the cut line in magenta" loading="lazy">
+  <figcaption>The gate places the hero's feet at sampled spots behind furniture, renders the room twice (with and without occluders) and checks that the cut (magenta) runs along a real edge. Here a cut under the table top does not: one of the two morgue failures left after the re-cut.</figcaption>
+</figure>
+
+<p><b>Use provenance, not pixels, for audits.</b> We tried to find never-restyled cutscenes by statistics and failed: a colour-matched video restyle of a dark suit scores like an upscale on both a colour test and a detail test. The artifact record says what made each frame. Ask it.</p>
+
+<p><b>Play-test by the real story.</b> A scripted runner that walks the game in story order, saves, reloads and dumps frames found faults no metric did: a painted-in pair of boots, a hat lost in one cutscene, a clue object recoloured. Treat its fault log like a bug tracker; every entry is fixed or explicitly accepted.<sn><a href="{{P}}tools/playtest_story.py">playtest_story.py</a> and <a href="{{P}}tools/smoke_rosetattoo_scenes.py">smoke_rosetattoo_scenes.py</a> (every scene reaches its first frame, every build). The log: <a href="playtest-story.html">playtest-story</a>.</sn></p>
+
+<h2 id="engine"><span class="num">Step 7</span>Teach the engine</h2>
+<p class="status built">Built: replacement-art compositor in a ScummVM fork · Planned: the contract as a tested spec</p>
+
+<p><b>Do this:</b> replace art, not code. The engine keeps running the original game logic at native resolution, and a compositor draws high-resolution replacements in the original draw order, so Holmes still walks behind the same pillar. Every replacement is optional: if it is missing or invalid, the engine draws the original pixels.</p>
+
+<p>Write the rules for “invalid” down as a versioned spec, with fixtures, and implement them twice: in the engine, and in a Python resolver that runs over a pack and reports, per frame, what the engine will draw. Ours were learned the hard way, by reading <code>screen.cpp</code> after art silently failed to appear:<sn>Format: <a href="sidecar-format.html">sidecar-format</a>; validator <a href="{{P}}tools/remaster/sidecars.py">sidecars.py</a>; resolution rules in <a href="shelved-2026-12.html">the shelving hand-over</a>; plan in <a href="{{A}}#10-engine-contract">architecture §10</a>.</sn></p>
+
+<table>
+  <thead><tr><th>The engine draws 1996 pixels when…</th><th>So the pack must…</th></tr></thead>
+  <tbody>
+    <tr><td>the file is missing</td><td>list every slot explicitly, even the ones that keep the fallback</td></tr>
+    <tr><td>the frame is the wrong size</td><td>be exactly 2× native, or carry a per-frame entry (origin, size) in <code>frames.json</code></td></tr>
+    <tr><td>a person sprite is not marked as graded</td><td>set <code>"graded": true</code> on neutral masters, or provide per-palette variants</td></tr>
+    <tr><td>a resource name is ambiguous</td><td>write the hash-keyed variant folders, not the bare name</td></tr>
+  </tbody>
+</table>
+
+<p>And one rule that works for you: transparent pixels inside an override show the high-resolution plate, not 1996 pixels. So cutting an object tightly to its shape is always safe.</p>
+
+<p><b>Smooth the motion.</b> The original advances animation about eight times a second. That reads as a slideshow once the actor is photographic. Keep the last two steps and interpolate position between them at the display rate. Do not cross-fade frames: faces and scarves double mid-blend.</p>
+
+<figure class="plate toy-fig">
+  <div class="fig-label">Figure 15 · smooth movement, on and off</div>
+  <div class="ctl">
+    <button data-lerp="off">Original stepping</button><button data-lerp="on" aria-pressed="true">Smooth movement</button>
+    <label>Time</label><button data-slow="1" aria-pressed="true">Real</button><button data-slow="0.25">¼ speed</button>
+  </div>
+  <div class="toy"><canvas></canvas></div>
+  <figcaption>Same frames, same 130 ms game steps. Interpolation costs up to one step of delay and lets planted feet slide slightly, since the frames still change at the old rate.</figcaption>
+</figure>
+
+<h2 id="packaging"><span class="num">Step 8</span>Build the pack from a lock</h2>
+<p class="status planned">Planned: lock files and the artifact store · Today: layered packs</p>
+
+<p><b>Do this:</b> a pack is a build output, never a working folder. Keep a lock file in git that names, for every slot the catalog knows, the artifact that fills it, and build the pack from the lock and the content-addressed store. Building twice gives the same bytes. Changing a character is a reviewable diff (“these 41 slots change artifact”), and a slot that keeps the original says why on the next line.</p>
+
+<pre><code># packs/r3.lock.toml: ids and hashes only, no pixels
+base_contract = 1
+scale = 2
+engine = "scummvm-fork@fe2615c73"
+
+[slots]
+"bg:051"        = "a3f9…"      # artifact id in the store
+"canim:001:008" = "7c01…"
+"canim:092:*"   = "native-2x"  # upscaled original, on purpose
+
+[reasons]
+"canim:092:*" = "lab close-ups not yet restyled"</code></pre>
+
+<p>Then run, in order: <b>conformance</b> (the Python resolver predicts zero unexplained fallbacks), <b>smoke</b> (every scene reaches its first frame), and a <b>play-through</b>. A release bundles the pack, the engine build id, the lock and the reports.<sn>Design: <a href="{{A}}#73-pack-lock-and-build">architecture §7.3</a>. Today packs are layered by <a href="{{P}}tools/layer_pack.py">layer_pack.py</a> and released by <a href="{{P}}tools/build_release_pack.py">build_release_pack.py</a>; the lock replaces the first, and the backup folders that stood in for history.</sn></p>
+
+<p><b>Share the tools, not the art.</b> Every pixel in a pack is derived from the original game's copyrighted data. Distribute the engine fork and the pipeline; each player builds the pack from their own legally obtained copy. Keep game files and derived images out of the repository, the issue tracker and anything public.</p>
+
+<h2 id="cheatsheet"><span class="num">Appendix</span>Cheat sheet: which tool for which asset</h2>
+
+<div class="scroll" style="overflow-x:auto"><table class="matrix">
+  <thead><tr><th>Asset</th><th>Upscaler</th><th>Image edit</th><th>Video</th><th>3D pre-render</th><th>Do this</th></tr></thead>
+  <tbody>
+    <tr><td>Backgrounds</td><td class="fb">fallback</td><td class="go">primary</td><td class="no">nothing to add</td><td class="no">too costly</td><td>Plate, reference edit, warp, gates</td></tr>
+    <tr><td>Signs and lettering</td><td class="fb">fallback</td><td class="no">garbles text</td><td class="no">—</td><td class="no">—</td><td>Typeset the original wording</td></tr>
+    <tr><td>Rigid moving props</td><td class="fb">fallback</td><td class="ok">second choice</td><td class="no">—</td><td class="go">primary</td><td>Model, fit camera, render</td></tr>
+    <tr><td>Inventory items, stills</td><td class="fb">fallback</td><td class="go">primary</td><td class="no">—</td><td class="no">lost 6 of 6</td><td>One edit per frame</td></tr>
+    <tr><td>Walks, talks, cutscenes</td><td class="fb">fallback</td><td class="no">crawls</td><td class="go">primary</td><td class="no">stiff on people</td><td>Sequence per job, shared identity source</td></tr>
+    <tr><td>Identity sources</td><td class="no">—</td><td class="go">makes them</td><td class="no">—</td><td class="ok">candidate</td><td>Provisional, pending the study</td></tr>
+    <tr><td>Hand close-ups</td><td class="fb">in use today</td><td class="ok">untested</td><td class="ok">untested</td><td class="no">—</td><td>Upscale, with the reason in the lock</td></tr>
+  </tbody>
+</table></div>
+
+<hr class="orn">
+
+<p class="note">This guide states one way of working as if it were settled; the <a href="index.html">journey article</a> shows the dead ends that settled it, and the <a href="{{A}}">architecture document</a> has the interfaces, the migration plan and the open questions. Code links are pinned to commit <a href="{{C}}"><code>585d123</code></a>. The identity section will be rewritten when the consistency study reports.</p>

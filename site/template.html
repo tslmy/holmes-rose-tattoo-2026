@@ -4,31 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
+<meta name="claude:search" content="An illustrated long-read on remastering a 1996 point-and-click detective game with AI. Readers drag before-and-after sliders, step rooms through pipeline iterations and play sprite animations side by side with a frame-difference view. Styled like a Victorian casebook in parchment, oxblood and brass. A tech blog post-mortem.">
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='4.2' stroke='%23b3402a' stroke-width='1.6' fill='none'/%3E%3Cpath d='M9.6 9.6l4.6 4.6' stroke='%23b3402a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6c5 0 8 3 8 7s-3 8-8 8-8-4-8-8 3-7 8-7z' fill='%239b2335'/%3E%3Cpath d='M16 21v8M16 25l-4-2M16 26l4-3' stroke='%233f5a2a' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="{{KIND}}">
 <header class="site">
-  <a class="home" href="index.html">The Rose Tattoo remaster</a>
+  <a class="home" href="index.html"><span class="rose" aria-hidden="true"></span>The Rose Tattoo, redrawn</a>
   <details class="pages">
-    <summary>All pages</summary>
+    <summary>Working documents</summary>
     <ol>
 {{NAV}}
     </ol>
   </details>
 </header>
+{{HERO}}
+<main>
 <article>
-<h1>{{TITLE}}</h1>
 {{EXTRA}}
 <div class="prose">
 {{BODY}}
 </div>
 </article>
+</main>
 <footer class="site">
-  <a href="https://github.com/tslmy/holmes-rose-tattoo-2026">Source on GitHub</a> ·
-  Screenshots and redraws are of <em>The Lost Files of Sherlock Holmes: The Case of the Rose Tattoo</em> (Mythos Software / Electronic Arts, 1996), shown downscaled for commentary. The game's data is not included in the repository.
+  <p><a href="https://github.com/tslmy/holmes-rose-tattoo-2026">Source on GitHub</a>. Pictures are of
+  <em>The Lost Files of Sherlock Holmes: The Case of the Rose Tattoo</em> (Mythos Software / Electronic Arts, 1996)
+  and of this project's redraws of it, shown downscaled for commentary. The game's data is not in the repository;
+  the tools work only with a legally obtained copy.</p>
 </footer>
 <script src="assets/app.js" defer></script>
 </body>

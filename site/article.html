@@ -1,301 +1,716 @@
-<!-- Body of the walk-through. site/build.py wraps it in template.html and turns
-     <sn>…</sn> into side notes. Numbers come from docs/*.md and the Linear plan;
-     image files are built locally from work/pack-archive (never committed). -->
-<p class="lede"><em>Four months of trying to remaster a 1996 Sherlock Holmes adventure with AI: what an image model will and will not keep, why a detective game is harder than a screenshot, and how 65 of 80 rooms got redrawn without moving a single clue.</em></p>
+<!-- Body of the article. site/build.py wraps it in template.html: <hero> goes above
+     the column, <sn>...</sn> become side notes, {{P}} is a GitHub permalink base pinned
+     to a commit, so links keep working after files are deleted from the branch.
+     Numbers come from docs/*.md at that commit; images are built by site/make_assets.py
+     from local, git-ignored game data. Revised 2026-12-08 and 2026-12-09 after Ming's review comments. -->
+<hero>
+<div class="hero-in">
+  <div class="kicker">A remaster post-mortem</div>
+  <h1>The Case of the Rose Tattoo, Redrawn</h1>
+  <p class="dek">Five ways to remaster a 1996 point-and-click with AI, and the one problem none of them solved: making Holmes look like the same man twice.</p>
+  <figure data-compare>
+    <div class="compare" style="--split:50%">
+      <img class="before" src="img/s26-1996.webp" alt="The billiard room as drawn in 1996" width="1200" height="900">
+      <img class="after" src="img/s26-r2c7.webp" alt="The billiard room in the last remaster build" width="1200" height="900">
+      <input type="range" min="0" max="100" value="50" aria-label="Move the divider between the 1996 room and the remaster">
+      <span class="handle"></span>
+      <span class="tag l">1996</span><span class="tag r">Last build</span>
+    </div>
+  </figure>
+  <p class="byline">Drag across the picture. Scene 26, the billiard room. Every figure below is live: sliders, scrubbers and players that run the actual frames.</p>
+</div>
+</hero>
 
-<p class="reading-guide">The boxed figures are live. Drag across a picture to compare it with the 1996 original, and click the buttons above it to swap in another attempt. Numbered notes open on tap. Every number comes from the project's working documents, which are on this site too (<em>All pages</em>, top left).</p>
+<p class="lede"><em>The Lost Files of Sherlock Holmes: The Case of the Rose Tattoo</em> came out in 1996. Its 80 rooms are pre-rendered 3D scenes at 640×480 in 256 colours, with digitised actors walking through them. It turned thirty this year, and I wanted to see it with modern eyes: sharper rooms, characters that look like people, nothing that reads as a 1996 pixel grid.</p>
 
-<p><em>The Lost Files of Sherlock Holmes: The Case of the Rose Tattoo</em> came out in 1996. Its 80 rooms are pre-rendered 3D scenes at 640×480 in 256 colours, with hand-placed characters walking through them. This project runs the game on a modified <a href="https://www.scummvm.org/">ScummVM</a> that can load replacement art from a folder, and tries to fill that folder with something better.<sn>The engine work lives in a fork of ScummVM. The override contract is an environment variable, <code>SCUMMVM_SHERLOCK_TATTOO_ASSET_OVERRIDES</code>, that points the engine at a folder of <code>@2x</code> PNGs keyed by scene, resource and frame.</sn></p>
+<p>The plan sounded like a weekend: hand each screenshot to an image model, ask for a photograph, done. It took five different families of technique, 638 commits and a small fleet of AI agents. The game runs on a fork of <a href="https://www.scummvm.org/">ScummVM</a> that swaps in replacement art from a folder, and by now that folder holds a redrawn version of nearly every room, object and animation. It plays from the first scene to the credits. It is not finished.</p>
 
-<p>“Something better” turned out to be the hard part. This page walks through every method tried so far, roughly in order, with the art each one produced.</p>
+<p>This is the story of what we tried, grouped by the problem each attempt was tackling: first the rooms, then the things that move in them, then the plumbing every route needed. For the same ground organised as a recipe, read <a href="guide.html">the how-to guide</a>.</p>
 
-<nav class="toc" aria-label="Contents">
-<h2>Contents</h2>
-<ol>
-<li><a href="#problem">Why a detective game is hard to redraw</a></li>
-<li><a href="#timeline">Three bursts of work</a></li>
-<li><a href="#august">August: ask a diffusion model nicely</a></li>
-<li><a href="#lifelike">August: lifelike characters</a></li>
-<li><a href="#october">October: enlarge, don't redraw</a></li>
-<li><a href="#plan">November: a plan built around the failures</a></li>
-<li><a href="#bakeoff">Phase 1: the bake-off</a></li>
-<li><a href="#phase2">Phase 2: eight iterations to 65 rooms</a></li>
-<li><a href="#failures">What failed, and why</a></li>
-<li><a href="#who">Who did the work</a></li>
-<li><a href="#next">What is next</a></li>
+<ol class="toc">
+  <li><a href="#case">Why a detective game resists a redraw</a></li>
+  <li class="part">Part one · The rooms
+    <ol>
+      <li><a href="#diffusion">Ask a diffusion model nicely</a></li>
+      <li><a href="#esrgan">Enlarge, don't redraw</a></li>
+      <li><a href="#pipeline">A pipeline built around the failures</a></li>
+    </ol></li>
+  <li class="part">Part two · The things that move
+    <ol>
+      <li><a href="#edits">Redraw the actors frame by frame</a></li>
+      <li><a href="#video">Let a video model act it out</a></li>
+      <li><a href="#threed">Build it in 3D first</a></li>
+    </ol></li>
+  <li class="part">Part three · Under the hood
+    <ol>
+      <li><a href="#engine">Plumbing every route needs</a></li>
+    </ol></li>
+  <li><a href="#fleet">Who did the work</a></li>
+  <li><a href="#open">Shelved, and the open problem</a></li>
 </ol>
-</nav>
 
-<section id="problem">
-<h2>1. Why a detective game is hard to redraw</h2>
+<h2 id="case"><span class="num">Chapter 1</span>Why a detective game resists a redraw</h2>
 
-<p>The first idea anyone has is to hand each screenshot to an image model and ask for a photograph. The trouble is that this is an adventure game. A door has to stay where the door is, because the player clicks on it. A sign has to say what it says, because it is a clue. If the model helpfully adds a second door, Holmes looks better while solving a different case.</p>
+<p>A door has to stay where the door is, because the player clicks on it. A sign has to say what it says, because it is a clue. If a model helpfully adds a second door, Holmes looks better while solving a different case. Click targets and walk zones are stored in the room data, in the original 640×480 coordinates, so new art has to stay compatible with that data: however the picture changes, a click on the door must still reach the door, and Holmes must still walk on the floor rather than through the table.<sn>The engine hit-tests clicks against each object's rectangle and the room's walk polygons. None of that is derived from the pictures, which is both the danger (a moved chair is a broken puzzle) and the opportunity (the pictures can change as long as the game can find its way around them).</sn></p>
 
-<p>Worse, a room is not one picture. What you see on screen is assembled at run time:</p>
+<p>Worse, a room is not one picture. What you see on screen is assembled at run time from layers, each with its own resource format:</p>
 
-<div class="tw"><table>
-<thead><tr><th>Layer</th><th>What it is</th><th>How many</th></tr></thead>
-<tbody>
-<tr><td>Background</td><td>The empty room, one image per scene (some scroll)</td><td>80</td></tr>
-<tr><td>Room objects</td><td>Chairs, busts, lamps, people standing still; drawn as sprites, some animated</td><td>32,697 frames</td></tr>
-<tr><td>Cutscene animations (cAnims)</td><td>Holmes picking something up, a door opening; each frame copies part of the room behind the figure</td><td>767 animations, 33,189 frames</td></tr>
-<tr><td>Walk sprites</td><td>Holmes, Watson and the cast, re-projected into each room's 256-colour palette</td><td>18,380 palette-qualified frames</td></tr>
-</tbody></table></div>
+<table>
+  <thead><tr><th>Layer</th><th>What it is</th><th class="n">Frames</th></tr></thead>
+  <tbody>
+    <tr><td>Backgrounds</td><td>The room itself, one per scene (a few scroll)</td><td class="n">80</td></tr>
+    <tr><td>Room objects</td><td>Chairs, tables, busts, lamps, people standing still; some animated</td><td class="n">32,697</td></tr>
+    <tr><td>Cutscenes (cAnims)</td><td>Holmes picking something up, a door opening; each frame carries a patch of the room behind the figure</td><td class="n">33,189</td></tr>
+    <tr><td>Walks</td><td>Holmes, Watson and the cast, re-coloured into each room's 256-colour palette</td><td class="n">18,380</td></tr>
+  </tbody>
+</table>
 
-<p>Clicks are tested against rectangles and walk zones stored in the room data, in the original 640×480 coordinates.<sn>From the plan: <code>TattooScene::findBgShape</code> hit-tests with <code>getNewBounds().contains(pt)</code>. Gameplay geometry depends on each frame's canvas size and offset, not on its alpha.</sn> So a redrawn background must keep its furniture where the game thinks it is, the sprites drawn over it must match its new look, and nothing the story depends on may appear, vanish or change its words.</p>
-</section>
-
-<section id="timeline">
-<h2>2. Three bursts of work</h2>
-
-<p>The repository has 249 commits, in three clusters. Click one to see what it was.</p>
-
-<figure class="widget" data-tabs>
-<figcaption><strong>Commits per week, August to November 2026.</strong> Highlighted weeks belong to the selected burst.</figcaption>
-<div class="tl">
-<button type="button" data-key="aug" data-range="0-1" aria-pressed="true"><b>August</b><small>ChatGPT / Codex · 98 commits</small><template>
-<h4>8-13 August: the diffusion lab</h4>
-<p>Built with ChatGPT and Codex. A patched ScummVM that loads hi-res backgrounds and a true-colour compositor; a hi-res text and dialog renderer; then a run of diffusion redraw pipelines (SDXL with ControlNet on a remote PC, FLUX.1-schnell on this Mac, Z-Image Turbo, a GPT Image pass that never ran) and “lifelike” character sheets. Five playable packs, v2 to v6.</p></template></button>
-<button type="button" data-key="oct" data-range="12-12"><b>October</b><small>Codex · 70 commits</small><template>
-<h4>31 October: super-resolution and sprites</h4>
-<p>Real-ESRGAN 2× on every asset, extraction of every room sprite, cAnim and palette-qualified walk, and a ladder of small pilots on scene 26 that settled alpha, palette and contour handling. Result: a contour candidate pack in which all 80 scenes start.</p></template></button>
-<button type="button" data-key="nov" data-range="14-15"><b>November</b><small>Claude · 81 commits</small><template>
-<h4>14-22 November: the remaster pipeline</h4>
-<p>A written plan, a <code>remaster</code> command with resumable stages, a golden-set bake-off (Phases 0 and 1), then eight whole-game iterations of Phase 2 that took the redrawn rooms from 14 to 65 of 80. Sprites (Phase 3) and engine work (Phase 4) started in parallel sessions.</p></template></button>
-</div>
-<div class="commits" id="commit-hist" data-counts="[19,79,0,0,0,0,0,0,0,0,0,0,70,0,22,61,0]"></div>
-<div class="commits-axis"><span>3 Aug</span><span>Sep</span><span>Oct</span><span>23 Nov</span></div>
-<div class="detail" aria-live="polite"></div>
-</figure>
-</section>
-
-<section id="august">
-<h2>3. August: ask a diffusion model nicely</h2>
-
-<p>The look the project is after came from a conversation with ChatGPT: each scene re-rendered as a photograph of a physical set, with real materials, practical lighting and real-looking people. Those reference images also recompose freely: the camera moves, furniture shifts, figures appear. That is fine for a picture and fatal for a playable room.</p>
-
-<p>The August work tried to get that look while keeping the room. Each method below ran on the same scenes; scene 4, the police station, is the hardest, because its sign is a clue the player must read.</p>
-
-<figure class="widget" data-compare>
-<figcaption><strong>Scene 4, the police station.</strong> Left of the line: the 1996 room. Right: the selected attempt. Drag across the picture.</figcaption>
-<div class="pick" role="group" aria-label="Attempt">
-<button type="button" data-src="img/s04-sdxl-cinematic.webp" data-tag="SDXL cinematic" aria-pressed="true">SDXL + ControlNet<small>denoise 0.4</small><template><p><b>A1111, Juggernaut-XL v9, Canny ControlNet</b> (profile <code>photographic-cinematic</code>, 32 steps, CFG 4.5). The strongest restyle of August: real stone, real light. The sign is rewritten into invented words, and edges drift. All 80 scenes were made this way and fed every v2-v6 playable pack.</p></template></button>
-<button type="button" data-src="img/s04-sdxl-cuda.webp" data-tag="SDXL strength 0.25">SDXL, low strength<small>0.25</small><template><p><b>SDXL + Canny ControlNet on CUDA at strength 0.25</b>, with protect masks over walk zones and hotspots. Geometry survives better, but the picture barely changes, and the remaster plan still records it as rejected for drift.</p></template></button>
-<button type="button" data-src="img/s04-flux1.webp" data-tag="FLUX.1 strength 0.85">FLUX.1-schnell<small>0.85</small><template><p><b>FLUX.1-schnell at strength 0.85</b>, 24 steps. Photographic, and wrong: a “POLICE” sign is added above an unreadable plaque, a hydrant and a carriage appear, a chandelier floats outside. At or below 0.25 FLUX kept geometry and text; at 0.35 and above it garbled signage and invented people and props.</p></template></button>
-</div>
-<div class="compare">
-<img src="img/s04-1996.webp" alt="Scene 4 in 1996: a stone police station with an arched door, a gold sign and two street lamps." width="960" height="720">
-<img class="after" src="img/s04-sdxl-cinematic.webp" alt="" width="960" height="720" loading="lazy">
-<span class="bar"></span><span class="tag l">1996</span><span class="tag r"></span>
-<input type="range" min="0" max="100" value="50" aria-label="Comparison split">
-</div>
-<div class="verdict" aria-live="polite"></div>
+<figure class="plate wide layers">
+  <div class="fig-label">Figure 1 · the billiard room, taken apart</div>
+  <div class="pick" role="group" aria-label="Choose the view">
+    <button data-l="flat">Assembled</button>
+    <button data-l="exploded" aria-pressed="true">Taken apart</button>
+  </div>
+  <div class="l3d">
+    <div class="lyr" style="--i:0"><img src="img/layer-bg.webp" alt="The background picture of the billiard room" width="960" height="720" loading="lazy"><span>Background</span></div>
+    <div class="lyr" style="--i:1"><img src="img/layer-obj.webp" alt="The room objects: the near billiard table, a chair with a jacket, cues and balls" width="960" height="720" loading="lazy"><span>Room objects</span></div>
+    <div class="lyr" style="--i:2"><img src="img/layer-sprite.webp" alt="Holmes, a walk sprite" width="960" height="720" loading="lazy"><span>Walk sprite</span></div>
+    <div class="lyr" style="--i:3"><img src="img/layer-logic.webp" alt="Walk zones in blue and click targets in gold" width="960" height="720" loading="lazy"><span>Room data, never drawn</span></div>
+  </div>
+  <figcaption>Scene 26 as the engine builds it. The background holds most of the room, but the near billiard table, the chair with the jacket, the balls and the cues are eight room objects drawn over it. Holmes is a walk sprite on top. The top layer is never drawn: it is the room data, with walk zones in blue and click targets in gold. A redraw has to keep all four in agreement.</figcaption>
 </figure>
 
-<p>Every model told the same story. Once the strength is high enough to look different, the model drifts the geometry, moves or invents objects, and rewrites signs. Turn it down until text survives (FLUX at <code>--steps 12 --strength 0.25</code>, three real denoising steps) and the result looks like the original.<sn>A FLUX run with a hard “geometry lock” pasted the original's edges back over the redraw. With the lock on, the seams showed. The lock masks are among the kept samples; <a href="pack-archive.html">pack-archive</a> lists them.</sn> A particularly convincing hallucination is still a hallucination.</p>
+<p>So a redrawn background has to agree with the tens of thousands of sprites drawn over it, and nothing the story depends on may appear, vanish, or change its words. Keep that list of constraints in mind. Every attempt below broke at least one of them.</p>
 
-<p>Two more routes were set up and never finished. A Z-Image Turbo spot test worked at low strength, but compositing the original mask back over it damaged the picture. A paid GPT Image pass with protect masks was scripted and never run through.<sn>Its folder holds one scene's edit mask and nothing else. The script is described in <a href="code-archive.html">code-archive</a>, with the commit that still has it.</sn></p>
-</section>
+<h2 id="part-rooms" class="part"><span class="num">Part one</span>The rooms</h2>
 
-<section id="lifelike">
-<h2>4. August: lifelike characters</h2>
+<p class="part-dek">Eighty backgrounds, each a single picture: the obvious place to start, and the part where the rules of the whole project were learned.</p>
 
-<p>Rooms were only half the problem. Holmes and Watson are sprites about 180 pixels tall, animated frame by frame. The August idea was to generate one photoreal <em>character sheet</em> per character, ten poses on a green screen, and composite the nearest pose onto each walk frame.</p>
+<h2 id="diffusion"><span class="num">Chapter 2</span>Ask a diffusion model nicely</h2>
 
-<figure class="widget pic">
-<figcaption><strong>Holmes, walk frame 24</strong>, the same frame through each method, at the same 2× height. The sheet on the right is what the lifelike frames were cut from.</figcaption>
-<div class="strip">
-<figure><img class="pixel" src="img/holmes-1996.webp" alt="The 1996 Holmes sprite, walking right in a grey Inverness cape and deerstalker." width="186" height="368">1996 (2× nearest)</figure>
-<figure><img src="img/holmes-esrgan.webp" alt="The same frame enlarged by Real-ESRGAN: smooth, the same pose." width="186" height="368" loading="lazy">ESRGAN 2×</figure>
-<figure><img src="img/holmes-lifelike.webp" alt="The lifelike frame: a photographic Holmes seen from behind, though the frame walks to the right." width="186" height="368" loading="lazy">Lifelike sheet</figure>
-<figure><img class="sheet" src="img/holmes-sheet.webp" alt="A ten-pose photographic character sheet of Holmes on green." width="800" height="493" loading="lazy">The ten-pose sheet</figure>
-</div>
+<p>The look I wanted came from a chat with ChatGPT. I gave it in-game screenshots and asked it to “render this as a realistic photo”. It came back with exactly the mood I had in mind: real stone, practical lighting, people who look like actors on a built set.</p>
+
+<figure class="plate wide" data-compare>
+  <div class="fig-label">Figure 2 · the idea: a screenshot, re-imagined as a photograph</div>
+  <div class="pick" role="group" aria-label="Choose the room">
+    <button aria-pressed="true" data-before="img/cg1-1996.webp" data-tagl="1996 screenshot" data-after="img/cg1-gpt.webp" data-tag="ChatGPT">Mycroft's flat
+      <template>Close, and not the same room: the camera pulls back and up, the ceiling grows, the foreground table changes colour and shape, the teapot moves. Fine for a picture, fatal for a room where clicks land on fixed rectangles.</template></button>
+    <button data-before="img/cg2-1996.webp" data-tagl="1996 screenshot" data-after="img/cg2-gpt.webp" data-tag="ChatGPT">The bombed Diogenes Club
+      <template>The wreckage, the constable and the fire wagon survive. The doorway's painting becomes a brass plaque and the debris is rearranged: each change small, all of them unasked for.</template></button>
+    <button data-before="img/cg3-1996.webp" data-tagl="1996 screenshot" data-after="img/cg3-gpt.webp" data-tag="ChatGPT">221B, the bedroom
+      <template>The most faithful of the three, and the clearest picture of the goal: the same room, lit like a film set.</template></button>
+  </div>
+  <div class="compare">
+    <img class="before" src="img/cg1-1996.webp" alt="A 1996 screenshot" width="1200" height="900" loading="lazy">
+    <img class="after" src="img/cg1-gpt.webp" alt="ChatGPT's photographic version" width="1200" height="900" loading="lazy">
+    <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    <span class="handle"></span>
+    <span class="tag l">1996 screenshot</span><span class="tag r">ChatGPT</span>
+  </div>
+  <div class="verdict"></div>
 </figure>
 
-<p>The single frames look more like a person. The animation does not. A walk cycle has dozens of distinct poses and a ten-pose sheet has ten, so the nearest pose is often wrong: frame 24 walks to the right, and its lifelike replacement turns its back. Poses snap from frame to frame, and the face changes with them. A generic “Victorian detective” prompt lost who the character was, so each character got its own profile, which helped faces and not motion.</p>
+<p>Those pictures also recomposed freely, a little each time. The first week's work tried to get the look while keeping the room, with open models I could run myself:</p>
 
-<p>The five August playable packs (v2 to v6) put the cinematic rooms and these sprites together. They proved the engine side worked, the override folder, the hi-res compositor, the text renderer, and showed a second problem: photographic rooms with sprite-art people look worse than either alone.</p>
-</section>
-
-<section id="october">
-<h2>5. October: enlarge, don't redraw</h2>
-
-<p>The October work went the other way. Instead of asking a model to redraw a room from a prompt, it used <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a>, a super-resolution model, to enlarge every asset 2× from its own pixels. Nothing gets invented at the scale of a door or a sign, and nothing moves.<sn>The ESRGAN benchmark on this Mac: 20 sprite frames in 4.24 s on Apple's GPU, 1.6 GB peak. The untiled 1280×960 map ran out of memory; overlapping tiles worked.</sn></p>
-
-<p>The hard part was the sprites. Each one has a hard-edged 1-bit mask in 256 colours; enlarged, the edges either stair-step or smear. A ladder of small pilot packs, all on scene 26, the billiard academy, settled it one layer at a time:</p>
-
-<figure class="widget" data-tabs>
-<figcaption><strong>The scene-26 pilot ladder, 31 October.</strong> Each pack is the previous one plus one more layer of sprite handling.</figcaption>
-<div class="pipe">
-<button type="button" data-key="p1" aria-pressed="true">Room sprites<small>first pilot</small><template><h4>Room-sprite pilot</h4><p>128 room-sprite frames, ESRGAN 2×. First ordered replay in the engine: lamp, bartender, bar and patron drew in the right order.</p></template></button>
-<button type="button" data-key="p2">Soft alpha<template><h4>Soft alpha</h4><p>Soft alpha on 194 shared and scene-26 resources. Soft and binary alpha render differently at the edges.</p></template></button>
-<button type="button" data-key="p3">cAnim<template><h4>Cutscene animation</h4><p>The <code>26HEXIT</code> cAnim (18 frames), layered like the native <code>BEHIND</code> order.</p></template></button>
-<button type="button" data-key="p4">Identity<template><h4>Stream identity</h4><p>Five resources differ between <code>VGS.LIB</code> and <code>WALK.LIB</code>. Overrides are keyed by stream hash, so a replacement filed under the wrong name falls back to the native art instead of drawing the wrong thing.</p></template></button>
-<button type="button" data-key="p5">Palettes<template><h4>Palette-qualified walks</h4><p>A walking character is re-projected into each room's palette, so the same frame exists once per palette. Watson in room 26's palette: 343 lookups hit across four fixture walks.</p></template></button>
-<button type="button" data-key="p6">Contours<template><h4>Contours that keep their support</h4><p>Feathered-alpha and thin-guard variants were tried and not adopted. The chosen method, <code>scale4-box</code> with <code>--preserve-support</code>, changes alpha only. The audits found no RGB, support or topology change anywhere except one cAnim frame, whose whole resource falls back to the baseline.</p></template></button>
-</div>
-<div class="detail" aria-live="polite"></div>
-</figure>
-
-<p>The result was the <b>contour candidate</b>: ESRGAN backgrounds plus five audited sprite trees, 3,640 resources and 87,656 frames. In a smoke test, all 80 scenes reached their start marker. It was faithful and clean, and it was the same game, only larger: dither patterns scaled up with everything else. It became the baseline that every later method has to beat, and the fallback for every room that fails.</p>
-</section>
-
-<section id="plan">
-<h2>6. November: a plan built around the failures</h2>
-
-<p>In November the work moved to Claude, starting with a written plan. Its central idea answers the August failure directly: <strong>let the model move things, and move the game's geometry with it.</strong></p>
-
-<p>The game keeps running in its original 640×480 coordinates. Each redrawn room ships a smooth, invertible <em>warp</em> from the original coordinates to the new picture, fitted from feature matches, optical flow and the room's own named objects found again in the redraw. Sprites are drawn through the warp, and the mouse is mapped back through its inverse before any hit test. What a warp cannot express (objects swapping order, appearing, vanishing, or a camera move that folds the mapping) fails a gate. Until the engine side exists (Phase 4), <code>assemble</code> runs the warp the other way, pulling each redraw back onto the 1996 layout.<sn>The warp is m(p) = s·(p + d(p)): a global scale times a smooth displacement on a 40 px grid, fitted from SIFT + MAGSAC, DIS optical flow and OWLv2 object anchors.</sn></p>
-
-<p>The other decisions follow from August too: de-dither before anything else, since both super-resolution and diffusion amplify the dither; redraw a <em>plate</em> (the background with its static objects composited in) once so lighting matches, then cut the objects back out; cast each character once and redraw every frame conditioned on the original pose; and never wait for a human. Anything that needs approval goes into a review queue with a provisional default, and work carries on.</p>
-
-<figure class="widget" data-tabs>
-<figcaption><strong>The pipeline</strong>, one command per stage: <code>uv run remaster &lt;stage&gt;</code>, driven by <code>remaster.toml</code>. Click a stage.</figcaption>
-<div class="pipe">
-<button type="button" data-key="extract" aria-pressed="true">extract<small>originals</small><template><h4>extract</h4><p>The existing extractors plus an extraction audit: backgrounds, room sprites, cAnims, walks, palettes, hotspots and walk zones.</p></template></button>
-<button type="button" data-key="prepare">prepare<small>de-dither, plates</small><template><h4>prepare</h4><p>De-dither, build each room's plate, and make structure and edge control images.</p></template></button>
-<button type="button" data-key="brief">brief<small>local LLM</small><template><h4>brief</h4><p>A local vision LLM writes a per-scene prompt brief from the image: what is there, which signs are legible, what must survive.</p></template></button>
-<button type="button" data-key="redraw">redraw-bg<small>FLUX.2 klein</small><template><h4>redraw-bg</h4><p>The photoreal redraw of each plate, on an image server on a second laptop. Several seeds per room.</p></template></button>
-<button type="button" data-key="geometry">geometry<small>the warp</small><template><h4>geometry</h4><p>Fit the room warp, check it is invertible with bounded stretch, write the geometry sidecar.</p></template></button>
-<button type="button" data-key="qa">qa<small>gates</small><template><h4>qa</h4><p>Deterministic gates and a VLM review: every hotspot object found again in the same order; the warp invertible; walk-zone floor still floor; writing pasted from the baseline; no people added or removed; no new obstacles on walkable floor; no story-changing fire; and the picture must actually change.</p></template></button>
-<button type="button" data-key="assemble">assemble<small>playable pack</small><template><h4>assemble</h4><p>Per room, pick the most ambitious passing redraw, else the ESRGAN baseline; warp it back onto the 1996 layout; re-base room objects and cAnim frames on it; build the pack the engine loads.</p></template></button>
-<button type="button" data-key="smoke">smoke<small>in the engine</small><template><h4>smoke</h4><p>Start every scene in the patched engine and check that it renders. Later joined by scripted-input play-tests of exits, the map, the inventory and cAnims.</p></template></button>
-</div>
-<div class="detail" aria-live="polite"></div>
-</figure>
-
-<p><b>Phase 0</b> (14 November) built that skeleton: the CLI and its config, a local LLM client, the queue runner and review queue, an index of the old pilot trees, and a <em>golden set</em> of seven scenes chosen to cover a street, an interior, a haze room, a clue with writing, a scrolling room and a dark room, plus Holmes and Watson.</p>
-</section>
-
-<section id="bakeoff">
-<h2>7. Phase 1: the bake-off</h2>
-
-<p>Phase 1 ran every candidate backend on the golden rooms at three freedom levels: <b>L0</b> and <b>L1</b> are image-to-image at strength 0.6 and 0.45, with the layout locked; <b>L2</b> is a free reference edit, with the fitted warp absorbing whatever moves.</p>
-
-<figure class="widget" id="bakeoff-chart">
-<figcaption><strong>Phase 1, 15 November: 7 golden rooms per row.</strong> Choose what to plot.</figcaption>
-<div class="row"><span class="lab">Show</span>
-<button type="button" data-metric="passed" aria-pressed="true">Rooms passed</button>
-<button type="button" data-metric="change">Picture change</button>
-<button type="button" data-metric="drift">Geometry drift</button></div>
-<div class="bars"></div>
-<div class="detail" aria-live="polite"></div>
-</figure>
-
-<p>Two results shaped everything after. First, <b>a no-op can win.</b> FLUX.3 at L2 returned the input almost unchanged, so it passed every geometry gate and scored highest; the vision model rated the original 3D renders about as photoreal as a real remaster. A minimum-change gate (mean change of at least 20 of 255) fixed that. Second, <b>image-to-image cannot keep a layout.</b> At strength 0.6 the billiard table grows and the door moves; at 0.45 a second barman appears. L0 and L1 were dropped. FLUX.2 klein 9B at L2 became the backend, on the image server, at about 63 seconds a picture.<sn>Run locally through mflux on this Mac, the same model took 144 s and 23.2 GB peak per image, which is why diffusion moved to the second laptop.</sn></p>
-
-<p>Phase 1 ended with 2 of 7 rooms passing. Then the human looked. In scene 4 the model had put flames behind the police-station windows; in scene 9 it had added table lamps and lit the fire. No gate asked about new light. <b>Phase 1b</b> added light and people checks and re-ran 56 redraws: <b>0 of 7</b>. The model fills empty floor with people on its own (a woman, a man and a dog in scene 2 at every seed), and neither a “keep the figures” instruction nor masking the people out stopped it. <b>Phase 1c</b> relaxed the rule to what matters for the story (new lamps are fine; fire outside a fireplace is not) and tried a ControlNet route: 1 of 7, scene 9, with ControlNet at 0 of 7 and worse than the original.</p>
-
-<p>The sprite test came out better. With a cast sheet passed as a second reference image, both characters passed flicker, identity and pose gates on the 4B model, at 8.5 to 13 seconds a frame. The detail of coat folds and scarf stripes still shifted from frame to frame, which is where Phase 3 starts.</p>
-</section>
-
-<section id="phase2">
-<h2>8. Phase 2: eight iterations to 65 rooms</h2>
-
-<p>On 16 November the plan changed from “perfect the golden set” to “first reach a playable game, then improve it”. Each Phase 2 iteration runs every room through the pipeline, builds a playable pack and plays it. Click a bar.</p>
-
-<figure class="widget" data-tabs>
-<figcaption><strong>Rooms redrawn, of 80</strong>, by iteration (16-21 November). The rest keep the ESRGAN baseline.</figcaption>
-<div class="iters goal">
-<button type="button" data-key="1" style="height:17.5%"><span>14</span><template><h4>Iteration 1 · 14 rooms</h4><p>All 80 rooms at four seeds, about 6 hours unattended. In the game, two surprises: the pack shipped the <em>plate</em>, with people and furniture baked in, and the engine drew them again as sprites, so walkers doubled and a ghost head appeared in scene 9. And the 1996 static objects sat over the new rooms.</p></template></button>
-<button type="button" data-key="2" style="height:17.5%"><span>14</span><template><h4>Iteration 2 · 14 rooms</h4><p>Static-only plates, and 726 room-object overrides cut from the redraw. Now the model's habit showed in full: 347 candidate added people. Animated ambience (lights, a fan) still showed as 1996 rectangles.</p></template></button>
-<button type="button" data-key="3" style="height:27.5%"><span>22</span><template><h4>Iteration 3 · 22 rooms</h4><p>Added people are detected and painted out; animated objects are re-based on the redraw. Patches show where an animation's frames differ from the plate.</p></template></button>
-<button type="button" data-key="4" style="height:68.75%"><span>55</span><template><h4>Iteration 4 · 55 rooms</h4><p>The big jump: the floor and objects gates were made relative to the original (the 1996 room must pass the gate it is judged by), and four more seeds were tried. Haze rooms go back to the baseline, because the engine shows native pixels under the haze.</p></template></button>
-<button type="button" data-key="5" style="height:68.75%"><span>55</span><template><h4>Iteration 5 · 55 rooms</h4><p>767 cutscene animations each copy part of the 1996 room behind the figure; in 47 of 55 redrawn rooms at least one would flash an old-art rectangle. All 33,189 frames were re-based on the redraw. A scripted-input hook in the engine let the play-test open the wardrobe in room 3: 38 distinct cAnims verified, every one clean.</p></template></button>
-<button type="button" data-key="6" style="height:71.25%"><span>57</span><template><h4>Iteration 6 · 57 rooms</h4><p>A repair variant for near-miss rooms: remove what blocks a gate, restore what is missing. Restoring “missing” objects that were only slightly displaced made duplicates, so it is only used for objects the detector cannot see at all.</p></template></button>
-<button type="button" data-key="7" style="height:73.75%"><span>59</span><template><h4>Iteration 7 · 59 rooms</h4><p>Objects-gate calibration: of 924 unmatched detections, 189 accepted as partial matches; a spot check found 11 of 12 right. One room passed QA and was rejected by eye for an invented brass lamp.</p></template></button>
-<button type="button" data-key="8" style="height:81.25%" aria-pressed="true"><span>65</span><template><h4>Iteration 8 · 65 rooms</h4><p>Room-object overrides had never reached the game: the pack put them next to the background, but the engine reads sprites from <code>sprites/</code>. Moving them fixed several “model failures” at once. The map was redrawn in overlapping tiles. The last repair round added one room, under the stopping rule of two, so Phase 2 stopped at <b>65 of 80</b> (pack it9 differs from it8 only in room 2).</p></template></button>
-</div>
-<div class="iters-axis"><span>it1</span><span>it2</span><span>it3</span><span>it4</span><span>it5</span><span>it6</span><span>it7</span><span>it8</span></div>
-<div class="detail" aria-live="polite"></div>
-</figure>
-
-<p>Here is what that looks like. Scene 9 is the dark sitting room, the one golden room that passed in Phase 1c.</p>
-
-<figure class="widget" data-compare>
-<figcaption><strong>Scene 9, the sitting room.</strong> Left: 1996. Right: the selected pack.</figcaption>
-<div class="pick" role="group" aria-label="Pack">
-<button type="button" data-src="img/s09-it9.webp" data-tag="Phase 2 result (it9)" aria-pressed="true">Phase 2 result<small>it9</small><template><p><b>The shipped redraw.</b> Same room, same furniture in the same places, re-lit as a photograph. The lamp and fireplace are new light, which is allowed; the redraw is warped back onto the 1996 layout, so the game's hotspots still land on the chairs, busts and paintings.</p></template></button>
-<button type="button" data-src="img/s09-it1.webp" data-tag="Iteration 1">Iteration 1<small>it1</small><template><p><b>Iteration 1 redrew the plate with its people.</b> The seated man is part of the background here, and the engine draws its own seated man on top: in the game, a ghost head appears behind him. From iteration 2 on, plates are static-only.</p></template></button>
-</div>
-<div class="compare">
-<img src="img/s09-1996.webp" alt="Scene 9 in 1996: a dark red-walled sitting room with armchairs, busts, bookcases and a fireplace." width="960" height="720">
-<img class="after" src="img/s09-it9.webp" alt="" width="960" height="720" loading="lazy">
-<span class="bar"></span><span class="tag l">1996</span><span class="tag r"></span>
-<input type="range" min="0" max="100" value="50" aria-label="Comparison split">
-</div>
-<div class="verdict" aria-live="polite"></div>
-</figure>
-
-<p>Scene 26, the billiard academy, failed every Phase 1 round: the model zoomed in about 1.2×, added bar furniture and removed the dartboard. It passed in Phase 2. Compare it with the August FLUX attempt at the same room.</p>
-
-<figure class="widget" data-compare>
-<figcaption><strong>Scene 26, the billiard academy.</strong> Left: 1996. Right: the selected attempt.</figcaption>
-<div class="pick" role="group" aria-label="Attempt">
-<button type="button" data-src="img/s26-it9.webp" data-tag="Phase 2 result (it9)" aria-pressed="true">Phase 2 result<small>November</small><template><p><b>FLUX.2 klein 9B, reference edit, warped back.</b> The table, the lamps, the dartboard, the doors and the portrait are where the game expects them; the room is re-lit and re-textured. Compare the corner table at bottom right, which the walk zone runs past.</p></template></button>
-<button type="button" data-src="img/s26-flux1.webp" data-tag="FLUX.1, August">FLUX.1-schnell<small>August</small><template><p><b>FLUX.1-schnell img2img, August.</b> A new “PARK HALL” sign, an armchair and a pint glass on the floor, a second set of lamps, a fireplace where the wall was. Plausible, and a different room.</p></template></button>
-</div>
-<div class="compare">
-<img src="img/s26-1996.webp" alt="Scene 26 in 1996: a billiard room with a green table under a row of glass lamps, a bar at the back and a portrait on the left wall." width="960" height="720">
-<img class="after" src="img/s26-it9.webp" alt="" width="960" height="720" loading="lazy">
-<span class="bar"></span><span class="tag l">1996</span><span class="tag r"></span>
-<input type="range" min="0" max="100" value="50" aria-label="Comparison split">
-</div>
-<div class="verdict" aria-live="polite"></div>
-</figure>
-</section>
-
-<section id="failures">
-<h2>9. What failed, and why</h2>
-
-<p>Most of the time went into failures. The useful ones, in the order they were met:</p>
-
-<div class="fail"><h4>Strength is not a safety dial</h4><p>August. Low enough to keep text means too low to change the look. Every model, every setting. The answer was gates that check objects and writing, and a warp that tolerates movement, rather than trusting the model to stay still.</p></div>
-
-<div class="fail"><h4>A pose sheet is not an animation</h4><p>August. Ten poses cannot stand in for each frame of a walk; poses snap and identity drifts. Phase 3 redraws every frame, conditioned on the original frame and a cast sheet.</p></div>
-
-<div class="fail"><h4>The best-scoring redraw changed nothing</h4><p>Phase 1. FLUX.3 returned its input and topped every score. Hence a minimum-change gate.</p></div>
-
-<div class="fail"><h4>The model adds people</h4><p>Phases 1-2, the most common failure. Instructions and masking did not stop it; detecting the added people and painting them out did (iteration 3). Three rooms still fail the vision check after eight seeds and three repairs.</p></div>
-
-<div class="fail"><h4>The gate misjudged the original</h4><p>Iteration 7. In nine baseline rooms the object detector cannot find a lamp or a mail slot in the 1996 room itself, so it could never find it in a redraw. Rule since then: the original must pass the gate it is judged by, and newly passing rooms are checked by eye.</p></div>
-
-<figure class="widget pic">
-<figcaption><strong>Scene 57 in game, iteration 1.</strong> The pack shipped a plate with the street's people painted in, and the engine drew its own walkers on top. This is the capture that found the bug.</figcaption>
-<img src="img/s57-it1-ingame.webp" alt="An in-game capture of a photoreal hotel front at night with a crowd of gentlemen in top hats, some of them duplicated." width="960" height="720" loading="lazy">
-</figure>
-
-<div class="fail"><h4>Not every bug is the model's</h4><p>Iteration 8. Room-object overrides had sat in the wrong folder since iteration 2, so the 1996 railing, bushes and wall cover drew over the redraws. Several rooms that looked like model failures were pack bugs. Likewise, three “engine crashes” in the play-test came from the test's own scene jump.</p></div>
-
-<p>Fifteen rooms keep the ESRGAN baseline, each with a recorded reason:</p>
-<div class="tw"><table>
-<thead><tr><th>Rooms</th><th>Why they stay on the baseline</th></tr></thead>
-<tbody>
-<tr><td>7, 8, 18, 53, 68</td><td>Haze rooms: the engine draws native pixels under the haze. Engine work (Phase 4).</td></tr>
-<tr><td>4, 33, 91</td><td>Still add or remove people after 8 seeds and 3 repairs. Scene 4's sign is also still garbled.</td></tr>
-<tr><td>5, 24, 25, 54, 71</td><td>Still add an object on walkable floor; the 1996 rooms pass that gate.</td></tr>
-<tr><td>2</td><td>Every passing redraw fails by eye: the bearskin rug becomes a live animal, the bullet holes sit in a pasted patch.</td></tr>
-<tr><td>92</td><td>The 1996 close-up is already photographic; faithful redraws change it too little.</td></tr>
-</tbody></table></div>
-</section>
-
-<section id="who">
-<h2>10. Who did the work</h2>
-
-<p>The November plan split the labour. Claude (Opus) wrote specs, interfaces and acceptance tests, reviewed diffs and gate results, and designed the C++ engine changes. Implementation went, where it could, to <a href="https://opencode.ai/">OpenCode</a> running on a local model, qwen3.8-27b on the second laptop, as queued <code>delegate</code> jobs with a spec, a list of files it may change and a test. The same local model wrote every scene brief and judged every vision QA question. Diffusion ran on the second laptop, too.<sn>In Phase 1 about 10% of engineering lines were delegated, plus all briefs and QA judgement; Phase 2 started delegation-first. When the model host went down mid-task in iteration 5, Opus wrote that piece itself and logged why.</sn></p>
-
-<p>The human set the art direction, answered approval questions when convenient, and played the game. Nothing waited for those answers: every decision has a provisional default in the review queue, and an overturned one re-queues exactly the assets it touched.</p>
-</section>
-
-<section id="next">
-<h2>11. What is next</h2>
-
-<ul>
-<li><b>Phase 3, sprites</b> (started). Characters are still the October upscales, so photoreal rooms carry sprite-art people. The plan: research sprite and pose-conditioned models, cast the main characters, redraw walk cycles frame by frame from keyframes plus flow propagation, with a temporal warp error as the gate, then the long tail of cAnims and NPCs, graded per room.</li>
-<li><b>Phase 4, engine</b> (a third done). The room warp for drawing and mouse input, haze effects in true colour so the five haze rooms can be redrawn, palette fades on true-colour art, mixed 2×/4× assets, and the play-test crashes in rooms 33, 36 and 57.</li>
-<li><b>Phase 5, animation.</b> Smoother motion: interpolate positions in the renderer, then offline in-between frames.</li>
-<li><b>Phase 6, validation and release.</b> A natural playthrough from the start of the game, a short reproduction guide, and this write-up.</li>
+<ul class="defs">
+  <li><b><a href="https://arxiv.org/abs/2307.01952">Stable Diffusion XL</a></b> is an open image generator of the diffusion kind: it starts from noise, or from a noised-up copy of an input picture (“image-to-image”), and removes the noise step by step towards what the prompt describes. It was the obvious first choice because it is the most widely used open model, with the largest set of add-ons.</li>
+  <li><b><a href="https://arxiv.org/abs/2302.05543">ControlNet</a></b> is one of those add-ons: a second network that steers a diffusion model with a guide picture. We fed it the room's edge map (Canny edges), hoping walls and furniture would stay on their lines while the surfaces changed.</li>
+  <li><b><a href="https://github.com/black-forest-labs/flux">FLUX.1</a>-schnell</b> is a newer open diffusion model from Black Forest Labs, trimmed to need only a few steps. It follows prompts and renders detail better than SDXL and is fast enough to run all 80 rooms, so it was the stronger candidate for image-to-image.</li>
+  <li><b><a href="https://github.com/Tongyi-MAI/Z-Image">Z-Image Turbo</a></b>, a small, fast open image model from Alibaba's Tongyi lab, got a spot test on a few rooms because it was new and strong on photorealism.</li>
 </ul>
 
-<p>The working documents behind every number here are on this site. Good places to start: <a href="bakeoff-results.html">the bake-off and iteration results</a>, <a href="pilot-lessons.html">the index of old pilot trees</a>, <a href="pack-archive.html">the pack archive</a> and <a href="code-archive.html">the code archive</a>.</p>
-</section>
+<h3 id="scene4">The cruellest test: scene 4</h3>
+
+<p>The police station became the room every method was judged on, because its sign is a clue the player must read. Whatever else a remaster does, “METROPOLITAN POLICE” has to stay “METROPOLITAN POLICE”.</p>
+
+<figure class="plate wide" data-compare>
+  <div class="fig-label">Figure 3 · scene 4, the police station</div>
+  <div class="pick" role="group" aria-label="Choose the attempt">
+    <button aria-pressed="true" data-after="img/s04-sdxl.webp" data-tag="SDXL + ControlNet">SDXL + ControlNet
+      <template><b>Strongest early restyle.</b> Real stone, real light, edges drift, and the sign turns into invented letters. All 80 rooms were made this way and fed five playable packs.</template></button>
+    <button data-after="img/s04-flux.webp" data-tag="FLUX.1 at 0.85">FLUX.1, strength 0.85
+      <template><b>Photographic, and wrong.</b> A new “POLICE” sign over an unreadable plaque, a hydrant, a cart, a chandelier hanging in the street. At strength 0.25 or below FLUX kept the geometry and the text, and also barely changed the picture.</template></button>
+  </div>
+  <div class="compare">
+    <img class="before" src="img/s04-1996.webp" alt="Scene 4 in 1996" width="1200" height="900">
+    <img class="after" src="img/s04-sdxl.webp" alt="Scene 4 redrawn" width="1200" height="900">
+    <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    <span class="handle"></span>
+    <span class="tag l">1996</span><span class="tag r">SDXL + ControlNet</span>
+  </div>
+  <div class="verdict"></div>
+</figure>
+
+<p>Every model told the same story. Once the strength is high enough to look different, the model drifts the geometry, moves or invents objects, and rewrites signs. Turn it down until text survives and the result looks like the original. A run with a hard “geometry lock” pasted the original's edges back over the redraw; with the lock on, the seams showed.<sn>Those scripts were removed later; they are preserved at <a href="{{PA}}tools/flux_redraw_rosetattoo_backgrounds.py">flux_redraw_rosetattoo_backgrounds.py</a> and <a href="{{P}}tools/img2img/sdxl_controlnet.py">sdxl_controlnet.py</a>.</sn> A particularly convincing hallucination is still a hallucination.</p>
+
+<figure class="plate">
+  <div class="fig-label">Figure 4 · the sign, up close</div>
+  <div class="crops">
+    <div><img src="img/sign-1996.webp" alt="1996 sign" loading="lazy">1996</div>
+    <div><img src="img/sign-sdxl.webp" alt="SDXL sign" loading="lazy">SDXL</div>
+    <div><img src="img/sign-flux.webp" alt="FLUX sign" loading="lazy">FLUX.1</div>
+  </div>
+  <figcaption>“METROPOLITAN POLICE” is a clue. Neither model could write it. Chapter 4 tells how the signs were finally fixed.</figcaption>
+</figure>
+
+<blockquote>Lesson: an image model optimises for a plausible picture, not for the picture you had. Strength is not a fidelity dial.</blockquote>
+
+<p>At the end of that week I stopped trying to tame diffusion. If the model could not be trusted to keep the room, the next attempt would give it no room to change anything at all.</p>
+
+<h2 id="esrgan"><span class="num">Chapter 3</span>Enlarge, don't redraw</h2>
+
+<p>The opposite bet was a neural upscaler, not a diffusion model. <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a> is trained for one job: take a small image and produce a larger one with plausible fine detail. It gets no prompt and has no idea what a room or a detective is. It only sharpens what is already there. Given the original pixels and asked only to enlarge them by two, it cannot invent a door. In one long day, Codex extracted and upscaled every asset in the game: 80 backgrounds, 3,640 sprite resources, 87,656 frame paths once palette variants are counted.<sn>Tools at the time: <a href="{{P}}tools/extract_rosetattoo_room_sprites.py">extract_rosetattoo_room_sprites.py</a>, <a href="{{P}}tools/upscale_rosetattoo_sprites.py">upscale_rosetattoo_sprites.py</a> and <a href="{{P}}tools/refine_rosetattoo_sprite_alpha.py">refine_rosetattoo_sprite_alpha.py</a>.</sn></p>
+
+<figure class="plate wide" data-compare>
+  <div class="fig-label">Figure 5 · the billiard room, enlarged rather than redrawn</div>
+  <div class="compare">
+    <img class="before" src="img/s26-1996.webp" alt="Scene 26 in 1996" width="1200" height="900" loading="lazy">
+    <img class="after" src="img/s26-esrgan.webp" alt="Scene 26 after Real-ESRGAN" width="1200" height="900" loading="lazy">
+    <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    <span class="handle"></span>
+    <span class="tag l">1996</span><span class="tag r">Real-ESRGAN 2×</span>
+  </div>
+  <figcaption>Nothing moves, nothing is invented, and it still looks like 1996: dithering becomes a smoothed texture, the lighting stays flat. This set became the fallback for every asset that failed a later gate.</figcaption>
+</figure>
+
+<p>Getting every asset out of the game and back in at twice the size took real plumbing (palettes, duplicate resource names, alpha edges), and that plumbing serves every route that came after, so it has its own chapter in <a href="#engine">part three</a>.</p>
+
+<blockquote>Lesson: fidelity is cheap if you give up on looking modern. The two goals pull against each other, and every later attempt is some way of having both.</blockquote>
+
+<h2 id="pipeline"><span class="num">Chapter 4</span>A pipeline built around the failures</h2>
+
+<h3 id="the-pipeline">The pipeline</h3>
+
+<p>The project restarted with Claude and a written plan whose design is a list of the earlier failures turned into rules:</p>
+
+<ul>
+  <li><b>Let the model move things, then map them.</b> Instead of forbidding drift, measure it. For each redraw, fit a smooth per-room mapping from the original room to the new picture, from three kinds of evidence: matching feature points, dense optical flow, and named objects found in both pictures. The engine then draws every sprite at its mapped position and maps each click back, so the unmodified game's hotspots and walk zones land on the redrawn furniture.</li>
+  <li><b>Redraw the furniture, not the cast.</b> The picture handed to the model is the background with the room's furniture composited in, and without its people. Every object sprite is then re-cut from the new picture.<sn>Why composite at all: much of the furniture is not in the background (in the billiard room taken apart in chapter 1, the near table is a room object). Redraw the background alone and the model hands back a room with an empty floor, over which the engine would paste the 1996 table. People stay out because the engine draws them itself, on their own redraw route; a person painted into the wall would be drawn twice.</sn></li>
+  <li><b>Judge every candidate with gates, not hope.</b> A local vision model and a stack of measurements check each redraw before it can be used.</li>
+</ul>
+
+<details class="explain" id="mapping">
+  <summary>How the mapping is found: feature points, optical flow and object anchors</summary>
+  <p><b>Feature points.</b> <a href="https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf">SIFT</a> (Lowe, 2004) finds small, distinctive patches (a bracket on a lamp, the corner of a frame) and describes each one in a way that survives changes of scale, rotation and lighting, so the same patch can be recognised in the 1996 render and in the photographic redraw. Many matches are wrong, so a robust fit (<a href="https://arxiv.org/abs/1912.05909">MAGSAC++</a>) keeps only those that agree on one overall camera change. That gives a first, rigid alignment.</p>
+  <p><b>Optical flow.</b> <a href="https://en.wikipedia.org/wiki/Optical_flow">Optical flow</a> estimates, for every pixel, where it moved between two images. It was invented for consecutive video frames, but it works between an original and a mildly redrawn version of it too. We use <a href="https://arxiv.org/abs/1603.03590">DIS</a> (Kroeger et al., 2016), a fast dense method in OpenCV, and keep only pixels where the flow from A to B and back from B to A agree. Flow catches what one rigid fit cannot: a table that grew, a doorway that slid.</p>
+  <p><b>Object anchors.</b> Some objects matter more than others, because the player clicks on them. An open-vocabulary detector (<a href="https://arxiv.org/abs/2306.09683">OWLv2</a>) is asked for each named object in the room (“billiard table”, “door”) in both pictures, and the box centres become extra, heavily weighted matches.</p>
+  <p><b>The fit.</b> All matches pull on a coarse grid of control points; a smoothness penalty keeps neighbouring points moving together, and areas with no evidence stay put. The result must not fold over itself, must not stretch any region by more than 1.6×, and must round-trip to within half a pixel, or the redraw fails the <i>warp</i> gate.<sn><a href="{{P}}tools/remaster/warp.py">warp.py</a> (<code>fit_grid_warp</code>), <a href="{{P}}tools/remaster/stages/geometry.py">stages/geometry.py</a>, <a href="{{P}}tools/remaster/detect.py">detect.py</a>; the engine side is the <code>warp</code> block of <a href="sidecar-format.html">the sidecar format</a>.</sn></p>
+
+  <figure class="plate wide mapfig">
+    <div class="fig-label">Figure 6 · the four steps on the billiard room</div>
+    <div class="pick" role="group" aria-label="Choose the step">
+      <button data-view="sift" aria-pressed="true">Feature points<template><b>Feature points.</b> SIFT proposes 227 matches between the 1996 room (left) and a redraw (right); MAGSAC++ keeps the 119 that agree on one camera change. Green lines are a spread-out sample of the kept ones, red dashed lines some of the rejected. This redraw barely moved the camera, so the green lines run almost straight across.</template></button>
+      <button data-view="flow">Optical flow<template><b>Optical flow,</b> after the rigid fit. Right: the conventional colour coding, where hue is the direction a pixel moved (see the wheel) and brightness is how far. Arrows, five times their length, show the same motions. Grey is thrown away because the forward and backward flow disagree; only 18 percent of this room survives, mostly the floor and the fireplace wall, which is why flow is one source of evidence among three.</template></button>
+      <button data-view="anchors">Object anchors<template><b>Object anchors.</b> The detector is asked for each object the room's data names, in both pictures. Where it finds the same object in both, the two box centres become a heavily weighted match: these are the things the player clicks on.</template></button>
+      <button data-view="grid">The fitted grid<template><b>The fitted grid.</b> All the evidence pulls on 17 × 13 control points, 40 pixels apart in the original. The animation moves them from where they started to where the fit put them, exaggerated five times so it can be seen; in this room the median point moved one and a half pixels. The engine bends every sprite position and every click through this grid.</template></button>
+    </div>
+    <div class="mapbox">
+      <img class="ma" src="img/map-a.webp" alt="The 1996 billiard room, furniture composited" width="960" height="720" loading="lazy">
+      <img class="mb" src="img/map-b.webp" alt="A redraw of the billiard room" width="960" height="720" loading="lazy">
+      <img class="mf" src="img/map-flow.webp" alt="Optical flow between the two, colour coded" width="960" height="720" loading="lazy">
+      <svg viewBox="0 0 2040 720" aria-hidden="true"></svg>
+      <span class="tag l">1996</span><span class="tag r">redraw</span>
+      <span class="wheel" title="Hue: direction of motion"></span>
+    </div>
+    <div class="verdict"></div>
+  </figure>
+</details>
+
+<h3 id="gates">The gates</h3>
+
+<p>The redraws came from <a href="https://github.com/black-forest-labs/flux2">FLUX.2</a> klein, used as a reference edit (“this room, as a photograph”) rather than image-to-image at a strength. Each candidate then had to pass every gate below. Some are plain geometry, some use a detector, and some ask a local <a href="https://github.com/QwenLM/Qwen3-VL">Qwen vision model</a> a question about the picture.</p>
+
+<div class="scroll">
+<table class="gates">
+  <thead><tr><th>Gate</th><th>Checked by</th><th>Fails a redraw when…</th><th>A failing redraw</th><th>A passing one</th></tr></thead>
+  <tbody>
+    <tr><td>warp</td><td>geometry, no model</td><td>the mapping folds, stretches a region past 1.6×, or does not round-trip within 0.5 px</td><td><img src="img/gate-warp-fail.webp" alt="" loading="lazy"><small>scene 1: the grid tears across the street; red cells are stretched up to 3.1×</small></td><td><img src="img/gate-warp-pass.webp" alt="" loading="lazy"><small>another seed: an even grid</small></td></tr>
+    <tr><td>objects</td><td>open-vocabulary detector (OWLv2)</td><td>an object the detector finds in 1996 is missing</td><td><img src="img/gate-objects-fail.webp" alt="" loading="lazy"><small>scene 4: the hydrant became a lamp post</small></td><td><img src="img/gate-objects-pass.webp" alt="" loading="lazy"><small>the hydrant kept</small></td></tr>
+    <tr><td>order</td><td>detector and geometry</td><td>found objects swap left and right, or front and back</td><td><img src="img/bk4-4b-L2.webp" alt="" loading="lazy"><small>scene 4: the people in a different order</small></td><td><img src="img/bk4-9b-L2.webp" alt="" loading="lazy"><small>order kept</small></td></tr>
+    <tr><td>people</td><td>vision model</td><td>the model sees people added or removed</td><td><img src="img/gate-vlm-fail.webp" alt="" loading="lazy"><small>scene 9: a woman in the left armchair</small></td><td><img src="img/gate-vlm-pass.webp" alt="" loading="lazy"><small>the chairs left empty</small></td></tr>
+    <tr><td>floor</td><td>vision model, shown the walk zones tinted</td><td>the tinted walk zone covers something that is not floor</td><td><img src="img/gate-floor-fail.webp" alt="" loading="lazy"><small>scene 14: what the model is shown</small></td><td><small>A judgement, not a measurement: on two near-identical seeds of this room the answers differed. That is why it is one vote among several.</small></td></tr>
+    <tr><td>obstacles</td><td>detector and walk zones</td><td>something new stands on the walkable floor</td><td><img src="img/gate-obstacles-fail.webp" alt="" loading="lazy"><small>scene 26: a new table in the walkway (bottom right)</small></td><td><img src="img/gate-obstacles-pass.webp" alt="" loading="lazy"><small>the floor clear</small></td></tr>
+    <tr><td>text</td><td>vision model reads the writing; compared with 1996</td><td>legible writing changed</td><td><img src="img/gate-text-fail.webp" alt="" loading="lazy"><small>scene 42: “CASTEE STATIONERY”</small></td><td><img src="img/gate-text-pass.webp" alt="" loading="lazy"><small>“CASTLE STATIONERY”</small></td></tr>
+    <tr><td>fire</td><td>vision model</td><td>flames appear anywhere but a fireplace, stove, lamp, candle or torch</td><td><img src="img/gate-fire-fail.webp" alt="" loading="lazy"><small>scene 6: the bomb site still burning in the doorway</small></td><td><img src="img/gate-fire-pass.webp" alt="" loading="lazy"><small>scorched, not burning</small></td></tr>
+    <tr><td>min change</td><td>pixel statistics</td><td>the redraw barely changed the picture</td><td><img src="img/bk4-f3-L2.webp" alt="" loading="lazy"><small>scene 4: the 1996 picture handed back</small></td><td><img src="img/bk4-9b-L2.webp" alt="" loading="lazy"><small>a real redraw</small></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>That last gate has a story. The first bake-off ran three backends, each at three settings, on seven “golden” rooms. The highest-scoring backend was FLUX.3, which returned the input almost unchanged. It passed every geometry gate, and the vision model rated the 1996 renders about as photoreal as a real remaster, so nothing objected. Without a minimum-change rule, a no-op would have won. Here is one room from that run, with the gates each candidate failed.</p>
+
+<figure class="plate wide" data-compare data-auto>
+  <div class="fig-label">Figure 7 · the first bake-off, scene 4: candidates and their gates</div>
+  <div class="pick" role="group" aria-label="Choose the candidate">
+    <button data-after="img/bk4-4b-L0.webp" data-tag="4B, img2img 0.6">FLUX.2 4B, img2img 0.6
+      <template><b>Failed: warp, objects, people.</b> Score 0.60. The couple and the constable move, a hydrant appears, and the vision model counts different people.</template></button>
+    <button data-after="img/bk4-9b-L1.webp" data-tag="9B, img2img 0.45">FLUX.2 9B, img2img 0.45
+      <template><b>Failed: warp, objects, offsets, people.</b> Score 0.59. Lower strength, worse result: the camera moves up the street and the cart turns.</template></button>
+    <button data-after="img/bk4-4b-L2.webp" data-tag="4B, reference edit">FLUX.2 4B, reference edit
+      <template><b>Failed: objects, order, people.</b> Score 0.64. A handsome street with the people in a different order.</template></button>
+    <button aria-pressed="true" data-after="img/bk4-9b-L2.webp" data-tag="9B, reference edit">FLUX.2 9B, reference edit
+      <template><b>Passed every gate.</b> Score 0.87, mean change 49 out of 255. One of only two results out of 21 in this round that both passed and changed the picture.</template></button>
+    <button data-after="img/bk4-f3-L2.webp" data-tag="FLUX.3, reference edit">FLUX.3, reference edit
+      <template><b>Failed only: min change.</b> The highest score in the room, 0.94, for a mean change of 12: it handed back the 1996 picture, slightly cleaned. Before the min-change gate existed, this would have been the pick.</template></button>
+  </div>
+  <div class="compare">
+    <img class="before" src="img/bk4-orig.webp" alt="Scene 4 input" width="420" height="315" loading="lazy">
+    <img class="after" src="img/bk4-9b-L2.webp" alt="Candidate" width="420" height="315" loading="lazy">
+    <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    <span class="handle"></span>
+    <span class="tag l">Input</span><span class="tag r">9B, reference edit</span>
+  </div>
+  <div class="verdict"></div>
+  <figcaption>The run's own thumbnails, played one candidate after another; click any button or drag the picture to take over. Score is the bake-off's combined quality score (0 to 1); a candidate is usable only with no failed gate. Details in <a href="bakeoff-results.html">bakeoff-results</a>.</figcaption>
+</figure>
+
+<figure class="plate chart" data-label="Gates failed in iteration 1, across the 66 rooms that kept the fallback" data-bars='{"unit":"rooms","ticks":[0,20,40,60],"values":[["people",51,"people added or removed"],["objects",51,"an original object not found"],["floor",51,"walk zone under furniture"],["obstacles",45,"new object on the walkable floor"],["warp",14,"could not be mapped"],["order",6,"left-right swap"],["text",3,"writing changed"]]}'>
+  <div class="fig-label">Figure 8 · why rooms failed, the first whole-game run</div>
+  <div class="plot"></div>
+  <figcaption>The first run over all 80 rooms redrew 14. Each of the other 66 failed at least one gate on every attempt; the model's favourite crime was adding people.</figcaption>
+</figure>
+
+<h3 id="rooms">The rooms, iteration by iteration</h3>
+
+<p>Then the iterations. Each one played the pack, wrote down what looked wrong, fixed the cause in the pipeline, and rebuilt. The figure below walks a room through them on its own; click a step or a room to take over. Red circles mark what was wrong with that version, the things a gate or a play-test then rejected.</p>
+
+<figure class="plate wide scrub" data-auto data-circles='{"s06":{"it1":[[56,55,6,15,"a constable painted in"],[81,31,6,16,"window mended: no bomb damage"],[49,19,27,10,"soot gone"]],"it8":[[82,24,6,14,"still mended"],[49,18,27,10,"still no soot"]]},"s09":{"it1":[[63,58,7,16,"a seated man painted in"]]},"s57":{"it1":[[33,72,9,19,"painted-in passers-by"],[65,69,5,16,"a painted doorman"]]}}'>
+  <div class="fig-label">Figure 9 · one room through the pipeline's history</div>
+  <div class="pick" role="group" aria-label="Choose a room">
+    <button aria-pressed="true" data-room="s06">Scene 6</button>
+    <button data-room="s09">Scene 9</button>
+    <button data-room="s57">Scene 57</button>
+  </div>
+  <div class="stage">
+    <img data-stage="1996" src="img/s06-1996.webp" alt="1996" width="1200" height="900" loading="lazy">
+    <img data-stage="it1" src="img/s06-it1.webp" alt="Iteration 1" width="1200" height="900" loading="lazy">
+    <img data-stage="it8" src="img/s06-it8.webp" alt="Iteration 8" width="1200" height="900" loading="lazy">
+    <img data-stage="r2c7" src="img/s06-r2c7.webp" alt="Last build" width="1200" height="900" loading="lazy">
+    <svg class="scribble" viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+  <div class="steps" style="--n:4">
+    <button aria-pressed="true"><b>1996</b>the original<template data-s06="The 1996 render of the bombed Diogenes Club: scorched stone, blown-out windows, smouldering debris. The damage is the plot." data-s09="The 1996 render. People and props standing in the room are sprites, drawn over this picture by the engine." data-s57="The 1996 render. People and props standing in the room are sprites, drawn over this picture by the engine.">The 1996 render of the bombed Diogenes Club: scorched stone, blown-out windows, smouldering debris. The damage is the plot.</template></button>
+    <button><b>Iteration 1</b>the first run<template data-s06="The fire damage is gone, and a constable is painted into the doorway. Every gate passed, because no gate asked about story state: the soot and the broken window are how the player knows the building was bombed." data-s09="A seated man painted into the room. In game the engine drew its own seated man too, so a ghost head showed behind him." data-s57="Painted-in doormen and passers-by. In game the engine's own sprites walked past their painted twins.">The fire damage is gone, and a constable is painted into the doorway. Every gate passed, because no gate asked about story state: the soot and the broken window are how the player knows the building was bombed.</template></button>
+    <button><b>Iteration 8</b>figures kept out<template data-s06="No painted figures any more, and still clean: the lost damage needed its own fix." data-s09="No painted figures, and the room objects now come from the redraw instead of covering it with 1996 art." data-s57="No painted figures; object sprites re-cut against the new room. The background work peaked here, with 65 of 80 rooms redrawn.">No painted figures any more, and still clean: the lost damage needed its own fix.</template></button>
+    <button><b>Last build</b>after play-tests<template data-s06="Story truth restored: scorched stone and blown-out windows. A repair that lost the soot was rejected, and a story guide now lists what each room must show, for play-tests to check." data-s09="The last build is darker and closer to the 1996 mood than the bright iteration 8 pick." data-s57="Hardly different from iteration 8, and that is the point: this background was settled there. The ten later rounds fixed sprites and objects drawn over it, not the room itself.">Story truth restored: scorched stone and blown-out windows. A repair that lost the soot was rejected, and a story guide now lists what each room must show, for play-tests to check.</template></button>
+  </div>
+  <div class="verdict"></div>
+</figure>
+
+<p>Iteration 8 is where the background work peaked: 65 of 80 rooms redrawn. The holdouts each had a reason on record. Five haze rooms needed engine work first; one close-up was already photographic; scene 2's bearskin rug kept coming back as a live animal. Ten more iterations followed, each fixing what a play-test found: billiard balls painted into the felt that then showed twice, a pair of boots left behind when painted-in men were erased down to the edge of their box, a lamp head that broke into blocks.</p>
+
+<h3 id="signs">The signs</h3>
+
+<p>The signs got a fix that was not a model at all. No model in any round wrote “METROPOLITAN POLICE” reliably, so we stopped asking. A survey of all 80 rooms found 17 signs and plaques whose wording matters; the wording comes from the 1996 pixels, checked against the game's own Look text where it names the sign. The last build sets each one in period type and warps it into the plank's perspective on the redraw.<sn><a href="{{P}}tools/remaster/typeset.py">typeset.py</a>; the survey is <a href="typeset-signs.html">typeset-signs</a>.</sn></p>
+
+<figure class="plate">
+  <div class="fig-label">Figure 10 · the sign, redrawn and then typeset</div>
+  <div class="crops">
+    <div><img src="img/sign-1996.webp" alt="1996 sign" loading="lazy">1996</div>
+    <div><img src="img/sign-it1.webp" alt="Pipeline redraw sign" loading="lazy">Pipeline redraw</div>
+    <div><img src="img/sign-r2c7.webp" alt="Typeset sign" loading="lazy">Typeset</div>
+  </div>
+</figure>
+
+<h2 id="part-moving" class="part"><span class="num">Part two</span>The things that move</h2>
+
+<p class="part-dek">With rooms that look like photographs, everything drawn over them started to look like a cardboard cut-out: the actors above all, but also the fans, pedals and props that animate. This part is three answers to the same problem.</p>
+
+<h2 id="edits"><span class="num">Chapter 5</span>Redraw the actors frame by frame</h2>
+
+<p>Each hero has 95 walk frames in ten cycles, plus turns and talk poses. The first try, back in the diffusion week, drew a cast sheet: ten poses of Holmes from a prompt, on a green screen. Then it built each animation frame by pasting in the cast-sheet pose that best matched the 1996 silhouette.</p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 11 · Holmes from a cast sheet, and walk frames built from it</div>
+  <img src="img/castsheet-holmes.webp" alt="Ten generated poses of Holmes in a grey Inverness cape on a green screen" loading="lazy">
+  <div class="lineup five" style="margin-top:.8rem">
+    <div><img src="img/aug-holmes-0.webp" alt="" loading="lazy">1996, walk frame 26</div>
+    <div><img src="img/aug-holmes-1.webp" alt="" loading="lazy">first pass</div>
+    <div><img src="img/aug-holmes-2.webp" alt="" loading="lazy">fourth pass</div>
+    <div><img src="img/aug-holmes-3.webp" alt="" loading="lazy">seeded</div>
+    <div><img src="img/aug-holmes-4.webp" alt="" loading="lazy">seeded, fourth pass</div>
+  </div>
+  <figcaption>The first passes barely changed the pixels: the face stays a 1996 blur. Later passes pasted in a cast-sheet pose, and on this frame they picked the back view: the cape is right and the man faces the wrong way, with no face and no stride. A generic “Victorian detective” prompt also quietly turned Holmes into someone else.</figcaption>
+</figure>
+
+<p>That route only ever ran as a pilot, on four consecutive frames of one walk cycle, so nothing is missing from the game; there just was never more of it. Played as a loop, the four frames show the problem a still cannot.</p>
+
+<figure class="plate wide player" data-strip="aug-walk" data-fps="6">
+  <div class="fig-label">Figure 12 · four walk frames, 1996 against the cast-sheet pilot</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="2">Slow</button><button data-fps="6" aria-pressed="true">Game speed</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="186" height="368"></canvas><b>1996</b>walk frames 24–27</div>
+    <div class="col" data-set="aug1"><canvas width="186" height="368"></canvas><b>First pass</b>sharpened 1996</div>
+    <div class="col" data-set="aug4"><canvas width="186" height="368"></canvas><b>Seeded, fourth pass</b>cast-sheet poses pasted in</div>
+  </div>
+  <figcaption>Ten poses cannot cover a 95-frame walk: the pasted poses jump between frames that the 1996 actor moves through smoothly.</figcaption>
+</figure>
+
+<p>The second try, with the room pipeline in place, used the same image model as the rooms as an editor: for each frame, “this pose, as this person”, with a cast sheet passed as a second reference image.</p>
+
+<p>Pose held and identity mostly held. What did not hold was the surface. Every frame was an independent drawing, so the weave of Holmes's coat and the stripes of Watson's scarf were re-invented twelve times a second.</p>
+
+<figure class="plate wide player" data-strip="crawl-zoom" data-fps="8">
+  <div class="fig-label">Figure 13 · the symptom, magnified: cloth that boils</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="w1996"><canvas width="240" height="360"></canvas><b>Watson, 1996</b>scarf and lapel</div>
+    <div class="col" data-set="wr1"><canvas width="240" height="360"></canvas><b>Watson, image edit</b>stripes redrawn each frame</div>
+    <div class="col" data-set="h1996"><canvas width="242" height="374"></canvas><b>Holmes, 1996</b>cape and coat</div>
+    <div class="col" data-set="hr1"><canvas width="242" height="374"></canvas><b>Holmes, image edit</b>folds redrawn each frame</div>
+  </div>
+  <figcaption>Walk cycle 24–35, cut from the full frames shown later in this chapter and enlarged. Watch the stripes and the folds rather than the outline: the outline moves because he walks; the texture inside it should travel with it, and instead it shimmers. The 1996 frames shimmer too, but only as dither.</figcaption>
+</figure>
+
+<p>We measured it as <em><a href="https://hal.inria.fr/inria-00636210">texture crawl</a></em>, a version of the <em><a href="https://arxiv.org/abs/1808.00449">warping error</a></em> that video research uses to score temporal consistency: estimate how each pixel moves from one frame to the next with <a href="https://en.wikipedia.org/wiki/Optical_flow">optical flow</a>, warp the frame along that motion, and measure what is left over, keeping only fine detail with a <a href="https://en.wikipedia.org/wiki/High-pass_filter">high-pass filter</a>, since that is where crawl lives. We report it as a multiple of the same number for the 1996 frames, so 1.0 means “as steady as the original”, and lower is better. The gate was 1.5.<sn>Warping error as a temporal-consistency measure: Lai et al., <a href="https://arxiv.org/abs/1808.00449">Learning Blind Video Temporal Consistency</a> (ECCV 2018), building on Bonneel et al., <a href="https://dl.acm.org/doi/10.1145/2816795.2818107">Blind Video Temporal Consistency</a> (SIGGRAPH Asia 2015). Flickering and sliding textures in animation are surveyed by Bénard, Bousseau and Thollot, <a href="https://hal.inria.fr/inria-00636210">State-of-the-art report on temporal coherence for stylized animations</a> (2011). Ours uses <a href="https://arxiv.org/abs/1603.03590">DIS</a> flow computed on the 1996 frames and a Gaussian high-pass: <a href="{{P}}tools/remaster/stages/sprite_test.py">sprite_test.py</a>.</sn></p>
+
+<figure class="plate chart" data-label="Texture crawl per walk cycle, image-edit route" data-hbars='{"series":["Holmes","Watson"],"gate":1.5,"max":6,"ticks":[0,1.5,3,4.5,6],"rows":[["walk 0–11",5.13,7.97],["walk 12–23",4.26,3.01],["walk 24–35",2.48,2.90],["walk 36–47",2.30,2.75],["walk 48–59",2.87,3.10],["stop 60–66",5.31,10.31],["stop 67–73",3.97,7.72],["stop 74–80",2.09,5.22],["stop 81–87",2.44,3.52],["stop 88–94",2.40,3.46]]}'>
+  <div class="fig-label">Figure 14 · texture crawl, every hero cycle (lower is better)</div>
+  <div class="legend"><span><i style="background:var(--rose)"></i>Holmes</span><span><i style="background:var(--blue)"></i>Watson</span><span>dashed line: the 1.5× gate; a bar must end left of it to pass</span></div>
+  <div class="plot"></div>
+  <figcaption>1.0 would be as steady as the 1996 frames. No cycle passed, even after the two fixes below. Bars past 6× are clipped (▸).</figcaption>
+</figure>
+
+<p>Two fixes tried to give the model a memory. <b>Chaining</b>: when redrawing frame <i>t</i>, also hand the model the redraw of frame <i>t</i>−1, warped onto frame <i>t</i>'s pose, and ask it to keep that fabric. <b>Anchoring</b>: also hand it the redraw of the cycle's first frame, warped the same way, so every frame copies from one fixed reference instead of from a neighbour that may already have drifted.</p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 15 · what the model is given for one frame (Watson, walk frame 30)</div>
+  <div class="flowchart">
+    <div class="fc-in">
+      <div class="fc-row"><span class="fc-cell"><img src="img/chain-input.webp" alt="" loading="lazy"><i>1996 frame 30</i></span><span class="fc-arrow">→</span><span class="fc-role"><b>pose</b>where every limb goes</span></div>
+      <div class="fc-row"><span class="fc-cell"><span class="sprite" style="--k:5;background-image:url(img/chain-watson-anchor.webp)"></span><i>redraw of frame 29</i></span><span class="fc-arrow">warp →</span><span class="fc-cell"><img src="img/chain-prior.webp" alt="" loading="lazy"><i>onto frame 30's pose</i></span><span class="fc-role"><b>chain</b>keep the last frame's fabric</span></div>
+      <div class="fc-row"><span class="fc-cell"><span class="sprite" style="--k:0;background-image:url(img/chain-watson-anchor.webp)"></span><i>redraw of frame 24</i></span><span class="fc-arrow">warp →</span><span class="fc-cell"><img src="img/chain-anchor.webp" alt="" loading="lazy"><i>onto frame 30's pose</i></span><span class="fc-role"><b>anchor</b>stay with the cycle's first frame</span></div>
+      <div class="fc-row"><span class="fc-cell wide"><img src="img/chain-cast.webp" alt="" loading="lazy"><i>the cast sheet</i></span><span class="fc-arrow">→</span><span class="fc-role"><b>identity</b>whose face, whose clothes</span></div>
+    </div>
+    <div class="fc-join"><span>FLUX.2 klein<br>reference edit</span></div>
+    <div class="fc-out"><span class="fc-cell"><img src="img/chain-out.webp" alt="" loading="lazy"><i>redraw of frame 30</i></span><small>becomes the chain for frame 31</small></div>
+  </div>
+  <figcaption>The warped references are dark where the warp is unsure (newly visible parts); the model fills those in. In the final setup the chained frame rides inside the anchor image, so the model gets three pictures, not four.</figcaption>
+</figure>
+
+<p>Watson's scarf is why the second fix exists. In 1996 Watson wears a plain beige tweed scarf. The cast sheet we generated for him gave him an orange and blue striped one instead, a drift of its own that the last chapter comes back to. Thin, high-contrast stripes turned out to be the perfect canary: any instability shows up there first. Play the cycle below in the four versions.</p>
+
+<figure class="plate wide player" data-strip="chain-watson" data-fps="8">
+  <div class="fig-label">Figure 16 · Watson, walk 24–35: independent, chained, anchored</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="192" height="384"></canvas><b>1996</b>beige tweed scarf<div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="indep"><canvas width="192" height="384"></canvas><b>Independent</b>each frame alone<div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="chained"><canvas width="192" height="384"></canvas><b>Chained</b>sees the previous frame<div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="anchor"><canvas width="192" height="384"></canvas><b>Chained + anchor</b>also sees frame 24<div class="meter"><i></i></div><small></small></div>
+  </div>
+  <figcaption>Independent frames re-draw the stripes every time. Chaining cut crawl by 27 to 29 percent, but the copy of a copy drifts: by frames 32 to 34 the stripes have faded to the 1996 beige. The anchor holds the stripes all the way round and closes the loop. None of the three gets under the crawl gate.</figcaption>
+</figure>
+
+<p>Each fix brought a new failure. Handing the model four pictures (frame, chain, anchor and cast) made it draw a second, smaller copy of Watson beside the first in half the frames, and none of the scores noticed, because the main figure was still fine. A new gate now measures figure pixels far from the original silhouette.</p>
+
+<figure class="plate">
+  <div class="fig-label">Figure 17 · four reference pictures, two Watsons</div>
+  <div class="lineup two">
+    <div><img src="img/chain-single.webp" alt="" loading="lazy">three pictures in: one Watson</div>
+    <div><img src="img/chain-double.webp" alt="" loading="lazy">four pictures in: a second, smaller Watson</div>
+  </div>
+  <figcaption>Walk frame 26. The extra-figure gate flags any frame where more than 5 percent of the canvas away from the 1996 silhouette is not background; clean frames score at most 1.5 percent, doubled ones 10 to 17.</figcaption>
+</figure>
+
+<p>Even with the anchor, each cycle starts from a fresh first frame, so some cycles came out striped and some beige. Picking, for each cycle, the seed whose scarf best matched the cast sheet's colours fixed that, until it was run on the walk-away cycle. From behind you cannot see the scarf, so the seed showing the most scarf was the one where Watson had turned round to face the camera.<sn>The stage is <a href="{{P}}tools/remaster/stages/hero_walks.py">hero_walks.py</a>; the colour agreement measure is in <a href="{{P}}tools/remaster/colormatch.py">colormatch.py</a>. The pick now runs only on the side-view cycles 36–59.</sn></p>
+
+<figure class="plate wide player" data-strip="walkaway-watson" data-fps="8">
+  <div class="fig-label">Figure 18 · Watson walking away, and the seed that “wins” on scarf colour</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="162" height="366"></canvas><b>1996</b>walk 12–23, his back to us</div>
+    <div class="col" data-set="iter1"><canvas width="162" height="366"></canvas><b>Without the pick</b>back view kept</div>
+    <div class="col" data-set="pick"><canvas width="162" height="366"></canvas><b>Picked for scarf colour</b>he faces the camera</div>
+  </div>
+  <figcaption>The silhouette barely changes when a figure turns round, so the pose check could not catch it either.</figcaption>
+</figure>
+
+<p>Numbers only go so far. Here are the walk frames as they went into the build. Switch to <b>Difference</b> to see what changes between one frame and the next. Moving legs and arms light up in both; look inside the coat instead. The 1996 dither sparkles, and the image-edit walk's folds are redrawn every frame.</p>
+
+<figure class="plate wide player" data-strip="walk-holmes" data-fps="8">
+  <div class="fig-label">Figure 19 · Holmes, walk cycle 24–35</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="230" height="396"></canvas><b>1996</b>digitised actor, 256 colours<div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r1"><canvas width="230" height="396"></canvas><b>Image edit, per frame</b>FLUX.2 klein, chained + anchor<div class="meter"><i></i></div><small></small></div>
+  </div>
+  <figcaption>The meter is the mean pixel change from the previous frame inside the figure: motion plus flicker, so compare shapes in the Difference view rather than reading it as a score. Played in place, as the engine stores them; the game moves the sprite across the room.</figcaption>
+</figure>
+
+<p>This became an interim build, called r1, because it was the best we had. I played it myself and found the flickering unacceptable. The play-test found a second problem the metrics had missed: in two cycles the model drew back views facing the camera and standing frames mid-stride, because a prompt cannot see which way a silhouette faces.</p>
+
+<blockquote>Lesson: an image model has no notion of “the next frame”. Every trick to give it one (chaining, anchors, seed picking) narrowed the flicker without closing it.</blockquote>
+
+<h2 id="video"><span class="num">Chapter 6</span>Let a video model act it out</h2>
+
+<p>The fix for “no notion of time” is a model that has one. Image-to-video models generate a whole clip at once, so cloth and light carry from frame to frame.</p>
+
+<p>The route that worked used <a href="https://github.com/ali-vilab/VACE">Wan 2.1 VACE</a> (14B, quantised, with a distilled fast-sampling <a href="https://arxiv.org/abs/2106.09685">LoRA</a>) in <a href="https://github.com/comfyanonymous/ComfyUI">ComfyUI</a>. Each animation goes in as a matte of the 1996 figure as the driving motion, plus a reference sheet of the character drawn by an image editor (<a href="https://huggingface.co/Qwen/Qwen-Image-Edit">Qwen-Image-Edit</a>), and comes out as a photographic actor doing exactly the 1996 moves. A trial of a commercial model, <a href="https://seed.bytedance.com/en/seedance">Seedance</a>, served as the yardstick. The mattes are their own story, told in <a href="#mattes">part three</a>.</p>
+
+<p>Here are the same two walks again, with the video version beside them.</p>
+
+<figure class="plate wide player" data-strip="walk-holmes" data-fps="8">
+  <div class="fig-label">Figure 20 · Holmes, walk cycle 24–35, three generations</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="230" height="396"></canvas><b>1996</b><div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r1"><canvas width="230" height="396"></canvas><b>Image edit, per frame</b><div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r2c7"><canvas width="230" height="396"></canvas><b>Video generation</b>Wan VACE<div class="meter"><i></i></div><small></small></div>
+  </div>
+  <figcaption>In the Difference view, the video walk's cloth mostly holds still while the image-edit walk's folds boil.</figcaption>
+</figure>
+
+<figure class="plate wide player" data-strip="walk-watson" data-fps="8">
+  <div class="fig-label">Figure 21 · Watson and his scarf</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="238" height="396"></canvas><b>1996</b><div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r1"><canvas width="238" height="396"></canvas><b>Image edit, per frame</b><div class="meter"><i></i></div><small></small></div>
+    <div class="col" data-set="r2c7"><canvas width="238" height="396"></canvas><b>Video generation</b><div class="meter"><i></i></div><small></small></div>
+  </div>
+  <figcaption>The video walk keeps one scarf through the whole cycle. It is still the invented striped one, not 1996's beige tweed.</figcaption>
+</figure>
+
+<p>Then the same machinery went to work on the cutscenes, roughly two minutes of GPU time per animation. By 2 December the build held 621 video-generated hero cutscenes of 629, and 40 of 41 for the supporting cast. Play-testing kept it honest. In the twelfth pass, 49 of the first 435 cutscenes had lost or changed something: a held clue object, a case, a chest, the deerstalker. A video model will happily animate Holmes picking up a different object than the one the puzzle needs, or nothing at all.</p>
+
+<figure class="plate wide player" data-strip="scarf" data-fps="8">
+  <div class="fig-label">Figure 22 · a cutscene that went wrong: Holmes takes the scarf from the railing (scene 1)</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="8" aria-pressed="true">Game speed</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="1996"><canvas width="240" height="352"></canvas><b>1996</b>a red tartan scarf on the railing</div>
+    <div class="col" data-set="r2c6"><canvas width="240" height="352"></canvas><b>1996 actor, new room</b>the scarf appears only in his hand</div>
+    <div class="col" data-set="r2c7"><canvas width="240" height="352"></canvas><b>Video actor, new room</b>the scarf is gone</div>
+  </div>
+  <figcaption>Look at the railing and his hands. In 1996 Holmes lifts a red tartan scarf off the railing: it is the first clue of the game. With the 1996 actor pasted into the redrawn street, the scarf is missing from the railing and pops into existence in his hand. In the video version it is gone entirely, and Holmes mimes taking hold of air. This is exactly the failure the twelfth play-test pass was counting, and this one was not caught before the build.</figcaption>
+</figure>
+
+<p>Naming the handled object and its 1996 colour in the prompt fixed five of seven retries; the rest stayed on the old art with the reason written down.</p>
+
+
+<h2 id="threed"><span class="num">Chapter 7</span>Build it in 3D first</h2>
+
+<p>One more idea ran in parallel: build the object as a 3D model, line up a virtual camera with the 1996 frames, and render it. Plainly put, this is the best route for anything rigid that moves, and the worst for anything that bends.</p>
+
+<ul>
+  <li><b>Rigid things win.</b> A fan blade or a piano pedal does not change shape, so a model with a fixed texture cannot flicker, and its motion can be fitted exactly to the 1996 frames (the fan: three blades, 12 degrees a frame, a seamless loop in ten frames).</li>
+  <li><b>Depth order comes for free.</b> As the fan turns, each blade passes in front of and behind the housing and its neighbours. In 3D that ordering is explicit, so every frame is drawn the right way round. The room redraw itself painted a four-bladed fan where the animation has three. The head-to-head below shows what the image and video routes make of it.</li>
+  <li><b>Flexible things lose.</b> A coat hem, a walking gait: a skinned 3D figure scored better than video on crawl and looked worse to every eye.</li>
+  <li><b>Size is not the deciding factor.</b> Small inventory icons, the smallest assets in the game, went the other way (below). What favours 3D is rigid motion over many frames; a single still view gains nothing from it.</li>
+</ul>
+
+<figure class="plate wide player" data-strip="fan" data-fps="10">
+  <div class="fig-label">Figure 23 · won: the ceiling fan in room 44, magnified</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="10" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols">
+    <div class="col" data-set="up1996"><canvas width="496" height="237"></canvas><b>1996, upscaled</b>the original animation</div>
+    <div class="col" data-set="r1" data-scribble='[[46,66,44,30,"1996 fan and its patch of old wallpaper"]]'><canvas width="496" height="237"></canvas><b>Interim build</b>pasted over the redrawn room</div>
+    <div class="col" data-set="r3d"><canvas width="496" height="237"></canvas><b>3D render</b>clean plate, fitted motion</div>
+  </div>
+  <figcaption><b>Middle, what was wrong:</b> the interim build drew the upscaled 1996 frames over the redrawn room, so the fan's whole rectangle, old wallpaper included, showed as a faint patch on the new wall, and the redraw's own static fan sat underneath it. Switch to <b>Difference</b> to see that only the thin 1996 blades move. <b>Right, the fix:</b> a clean plate with the painted fan removed, and a 3D fan whose rotation is fitted to the 1996 animation and whose colours come from the redraw's own fan. Its frame-to-frame warp error is 0.79 of the 1996 frames' (the gate is 1.5). The piano pedals in room 50 were done the same way.</figcaption>
+</figure>
+
+<p>Would an image or video model have done as well? We ran both on the same fan, with the same inputs: each 1996 frame pasted onto the fan-free clean plate, the redrawn room as the style reference. The image route was <a href="https://huggingface.co/Qwen/Qwen-Image-Edit">Qwen-Image-Edit</a>, once frame by frame and once chained and anchored exactly as the actors were in Part two. The video route was <a href="https://github.com/ali-vilab/VACE">Wan 2.1 VACE</a>, steered either by depth maps of the 1996 frames or by the frames themselves, over two laps so that the loop's seam is generated too.</p>
+
+<figure class="plate wide player" data-strip="fan-models" data-fps="10">
+  <div class="fig-label">Figure 24 · the same fan, five ways</div>
+  <div class="ctl">
+    <button data-act="play">Pause</button><button data-act="step">Step</button>
+    <label>Speed</label><button data-fps="3">Slow</button><button data-fps="10" aria-pressed="true">Game speed</button>
+    <label>View</label><button data-mode="plain" aria-pressed="true">Frames</button><button data-mode="diff">Difference</button>
+    <span class="fr"></span>
+  </div>
+  <div class="cols fan-cols">
+    <div class="col" data-set="up"><canvas width="792" height="188"></canvas><b>1996, upscaled</b>crawl 1.00, the yardstick</div>
+    <div class="col" data-set="r3d"><canvas width="792" height="188"></canvas><b>3D render</b>crawl 0.76: three blades, always in order</div>
+    <div class="col" data-set="qind" data-scribble='[[40,26,12,26,"the same blade in every frame"]]'><canvas width="792" height="188"></canvas><b>Image model, frame by frame</b>crawl 3.82: paints one fan and repeats it</div>
+    <div class="col" data-set="qanc"><canvas width="792" height="188"></canvas><b>Image model, chained + anchored</b>crawl 4.95: worse, ghost blades carried along</div>
+    <div class="col" data-set="vdep"><canvas width="792" height="188"></canvas><b>Video model, depth control</b>crawl 2.40: blades change number and order</div>
+    <div class="col" data-set="vraw"><canvas width="792" height="188"></canvas><b>Video model, 1996 frames as control</b>crawl 1.95: slides back to the 1996 look</div>
+  </div>
+  <figcaption>Crawl as in Part two, lower is better, gate 1.5; only the 3D render passes. Switch to <b>Difference</b>: the 3D wall and housing never change, while every model repaints the wallpaper as well (mean change between frames 4.7 to 19 against 0). The image model does not turn the fan at all: a blade points up behind the hub in every frame. Chaining, which helped the actors, made it worse here, because optical flow cannot follow thin blurred blades turning 12 degrees a frame. VACE does move the blades, but not as one rigid fan.</figcaption>
+</figure>
+
+<p>So for a rigid prop that spins, neither generative route is usable, and the models are better kept for the look: the clean plate and the fan's colours, which is exactly what the 3D route takes from them.<sn>Method, all eight measures and the scripts: <code>work/fan-models/README.md</code>. FLUX.2 klein was not available for this run, so the image route used the Qwen edit model instead.</sn></p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 25 · lost: Holmes walking away</div>
+  <img src="img/walk3d.webp" alt="Holmes walking away: 1996 upscale, Seedance video, three 3D variants" loading="lazy">
+  <figcaption>Metrics liked 3D (crawl 0.37 against 0.92 for video); eyes did not. The coat hem balloons and the gait is stiff. Heroes stayed on the video route.</figcaption>
+</figure>
+
+<p>Inventory items went the other way too. Six were tried in 3D, with an image-to-3D model (<a href="https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1">Hunyuan3D 2.1</a>) building each mesh from its one painted view, and all six lost to a plain image edit.</p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 26 · inventory items: 3D against image edit</div>
+  <div class="crops">
+    <div><img src="img/items-3d.webp" alt="Key, bottle and revolver: 1996, upscale, 3D render" loading="lazy">1996, upscale, 3D. The revolver's mesh lost its grip; the bottle has grey smears.</div>
+    <div><img src="img/items-edit.webp" alt="Key, bottle and revolver: 1996, upscale, reference edit, img2img" loading="lazy">1996, upscale, reference edit, img2img at 0.6. Real materials; the edit keeps the key's bow.</div>
+  </div>
+  <figcaption>Shown at three times game size. With only one painted view to colour from, a 3D render is at best the old pixels wrapped on a mesh; where the mesh disagrees with the painting, there is nothing to put there.</figcaption>
+</figure>
+
+<p>The outcome became a routing rule: rigid animated objects try 3D first; single stills go to an image edit; anything alive goes to video; 1996 art stays only where all of them fail, with the reason recorded.</p>
+
+<h2 id="part-hood" class="part"><span class="num">Part three</span>Under the hood</h2>
+
+<p class="part-dek">Whichever route made a frame, it still has to come out of the game's archives, get its colours right, be cut out cleanly, and be drawn by the engine in the right place and order.</p>
+
+<h2 id="engine"><span class="num">Chapter 8</span>Plumbing every route needs</h2>
+
+<p>None of the art above would show without work that has nothing to do with which model drew it.</p>
+
+<h3 id="palettes">Palettes and file formats</h3>
+
+<p>A walk sprite stores palette indices, not colours. Each room comes with its own palette of up to 256 colours, and the engine looks the sprite's indices up in whichever room Holmes is standing in, so a PNG exported from one room is wrong in the next.</p>
+
+<figure class="plate wide palfig">
+  <div class="fig-label">Figure 27 · one sprite, two rooms, two palettes</div>
+  <div class="palrow">
+    <div class="pc"><img src="img/pal-room-a.webp" alt="The billiard room" loading="lazy"><i>scene 26, the billiard room</i></div>
+    <div class="pa">←</div>
+    <div class="pc pg"><img src="img/pal-grid-a.webp" alt="The billiard room's palette" loading="lazy"><i>its palette; outlined: the colours Holmes uses</i></div>
+    <div class="pa">→</div>
+    <div class="pc ph"><img src="img/pal-holmes-a.webp" alt="Holmes in the billiard room's colours" loading="lazy"><i>Holmes there</i></div>
+  </div>
+  <div class="palrow">
+    <div class="pc"><img src="img/pal-room-b.webp" alt="A street" loading="lazy"><i>scene 57, a street</i></div>
+    <div class="pa">←</div>
+    <div class="pc pg"><img src="img/pal-grid-b.webp" alt="The street's palette" loading="lazy"><i>its palette</i></div>
+    <div class="pa">→</div>
+    <div class="pc ph"><img src="img/pal-holmes-b.webp" alt="Holmes in the street's colours" loading="lazy"><i>Holmes there</i></div>
+  </div>
+  <figcaption>The two palettes share almost nothing: warm wood and green felt in one, grey stone and brick in the other. The slots Holmes's sprite points at hold nearly the same greys in both, because the 1996 artists reserved them for him, so he looks the same everywhere. But not exactly the same: for Holmes's walk the 80 rooms fall into ten palette groups, so the extractor writes one variant per group, 496 palette projections across all the walks.</figcaption>
+</figure>
+
+<p>Five walk resources exist under the same name in two archives with different bytes, so the engine keys them by a hash of the decompressed stream, not the filename.<sn>This one came back late: Watson bare-headed looked like 1996 in scene 56 even after his redraw, because the engine reads those five from hash-keyed folders and the redraw had gone into the plain one. See <a href="vgs-variants.html">vgs-variants</a>.</sn> Soft alpha edges are refined from the native mask without adding or removing a single opaque pixel.</p>
+
+<h3 id="mattes">Cutting figures out</h3>
+
+<p>Every redrawn figure has to be cut out of its picture before the engine can draw it over a room, whichever route drew it. The first image-edit sprites were cut by pixel difference against a flat background, which leaves holes wherever a coat is close in colour to what is behind it. The later route uses two models: <a href="https://github.com/facebookresearch/sam2">SAM 2.1</a> finds and tracks the figure through the animation, and <a href="https://github.com/hustvl/ViTMatte">ViTMatte</a> turns that rough mask into a soft, hair-accurate edge. Mattes came out clean for 766 of 767 cutscenes and 430 of 533 room-object people. They also make better driving input for the video model, and they are why chapter 6's cutscenes have solid legs. The image-edit sprites of chapter 5 came before them; the matting step works the same on any route's output, and the how-to guide treats it as its own step.<sn>Assembly into packs: <a href="{{P}}tools/matte_layer.py">matte_layer.py</a>, <a href="{{P}}tools/remaster/rematte.py">rematte.py</a>.</sn></p>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 28 · the same cutscene, three cut-outs</div>
+  <img src="img/matte10.webp" alt="Holmes and a man at a door: 1996, pixel-difference cut, segmentation matte" loading="lazy">
+  <figcaption>Left to right: 1996; a pixel-difference cut on the redrawn room, with brass flecks of the old door left on both coats; a segmentation matte, clean. Flicker relative to the upscaled original fell from 1.21 to 1.01.</figcaption>
+</figure>
+
+<figure class="plate">
+  <div class="fig-label">Figure 29 · a room object: original shape, difference outline, matte</div>
+  <img src="img/matte46.webp" alt="A camera on a tripod: 1996 shape, difference outline, new matte" loading="lazy" style="max-width:360px;margin:0 auto">
+  <figcaption>The camera in room 46. The difference outline (middle) lost the tripod's legs; the matte (right) has them back.</figcaption>
+</figure>
+
+<h3>Teaching the engine</h3>
+
+<p>All of this runs in a fork of ScummVM's Sherlock engine.<sn>The fork tracks <a href="https://github.com/tslmy/scummvm">tslmy/scummvm</a>; the parent repository pins it as the <code>scummvm-src</code> submodule.</sn> A true-colour compositor draws replacement art in the original's draw order, so Holmes still walks behind the same pillar. The room mapping from chapter 4 moves every sprite onto the redrawn picture and every click back into the game's coordinates. A palette-safe path refuses to draw a sprite in colours it was not made for, and falls back to the 1996 pixels instead of guessing. Hi-res text, a hi-res map, cursors, haze rooms. A fix for clicks that went missing when a press and release arrived inside one animation frame. A background copy that went from 2.7 ms to 0.28 ms per frame.</p>
+
+<p>One engine feature is easy to show. The game advances its animation in steps of about 130 ms, eight a second, which looked fine at 640×480 and looks like a slideshow when the actor is photographic. <b>Smooth movement</b> keeps the last two steps and slides between them at the display's frame rate.</p>
+
+<figure class="plate toy-fig">
+  <div class="fig-label">Figure 30 · smooth movement, on and off</div>
+  <div class="ctl">
+    <button data-lerp="off">1996 stepping</button><button data-lerp="on" aria-pressed="true">Smooth movement</button>
+    <label>Time</label><button data-slow="1" aria-pressed="true">Real</button><button data-slow="0.25">¼ speed</button>
+  </div>
+  <div class="toy"><canvas></canvas></div>
+  <figcaption>Same walk frames, same 130 ms game steps. With smooth movement the position is interpolated between steps, which costs up to one step of delay and about 2 percent of step time. Planted feet can slide a little, since the frames still change at the old rate. A cross-fade between frames was built too and left off: faces and scarves doubled mid-blend.</figcaption>
+</figure>
+
+
+
+<h2 id="fleet"><span class="num">Behind the scenes</span>Who did the work</h2>
+
+<p>I made the calls; the labour was mostly AI, and by the end it was organised like a small studio. A coordinator session kept the plan; the plan lived in Linear as phases, issues and “needs approval” questions, each with a provisional default so nothing waited on me. Side sessions took workstreams: backgrounds, the video queue, 3D, mattes, play-testing. From 25 November a scheduled driver woke every three hours, took the next queue item behind a lock file, worked it, wrote a hand-over, and went back to sleep.</p>
+
+<p>Routine coding went further down the stack: sessions wrote a task file and handed it to OpenCode running a local Qwen model through <code>uv run remaster delegate</code>, then reviewed the diff.<sn>The vision QA ran on a Qwen 27B model. A December trial found Qwen4-35B-A3B passed the delegate replays in half the time.</sn></p>
+
+<div class="stats">
+  <div class="stat"><b>638</b><span>commits, 8 Aug to 5 Dec</span></div>
+  <div class="stat"><b>18</b><span>natural play-through passes, to the end credits, plus 12 rechecks</span></div>
+  <div class="stat"><b>96</b><span>faults logged in play, F1 to F96</span></div>
+  <div class="stat"><b>80/80</b><span>rooms reaching their first frame in the smoke test, every build</span></div>
+</div>
+
+<p>The play-tests mattered more than any metric. A scripted runner walked the game by its real story, saved and reloaded, and dumped frames; findings went into the tracker and came back fixed or explicitly accepted. One finding is worth repeating because it is a negative result: pixel statistics could not tell a restyled sprite from an upscaled one (a colour-matched video restyle of a dark suit scores like an upscale on both a colour and a detail test), so the final audit used provenance instead. By that audit, 97 cutscenes, 3,831 frames, were never restyled, mostly hands at the lab table.</p>
+
+<h2 id="open"><span class="num">Epilogue</span>Shelved, and the open problem</h2>
+
+<p>On 5 December I put the project on the shelf, to come back when a stronger image-to-video model exists. The build plays from the first scene to the credits. It is not a release, and the reason fits in one word.</p>
+
+<p><b>Consistency.</b> It has three levels, and the project got progressively better at the third while the first two stayed open:</p>
+
+<ol>
+  <li><b>Fidelity to 1996.</b> The redraw must be the same room, the same objects, the same story state. Gates, warps and play-tests got this mostly right for rooms; for figures, held objects and hats still slip.</li>
+  <li><b>Same character, every asset.</b> Every walk, talk pose and cutscene was generated separately, from its own reference sheet, so faces and costumes drift between them.</li>
+  <li><b>No frame-to-frame drift.</b> Video generation mostly solved this inside one clip. Mostly: some clips still shimmer.</li>
+</ol>
+
+<figure class="plate wide">
+  <div class="fig-label">Figure 31 · one Holmes, one Watson?</div>
+  <div class="row-label">Holmes, from four separately generated assets</div>
+  <div class="lineup">
+    <div><img src="img/lineup-holmes-0.webp" alt="" loading="lazy">cast sheet, August</div>
+    <div><img src="img/lineup-holmes-1.webp" alt="" loading="lazy">image-edit walk, November</div>
+    <div><img src="img/lineup-holmes-2.webp" alt="" loading="lazy">video walk</div>
+    <div><img src="img/lineup-holmes-3.webp" alt="" loading="lazy">video talk pose</div>
+  </div>
+  <div class="row-label">Watson</div>
+  <div class="lineup">
+    <div><img src="img/lineup-watson-0.webp" alt="" loading="lazy">1996</div>
+    <div><img src="img/lineup-watson-1.webp" alt="" loading="lazy">image-edit walk</div>
+    <div><img src="img/lineup-watson-2.webp" alt="" loading="lazy">video walk</div>
+    <div><img src="img/lineup-watson-3.webp" alt="" loading="lazy">video talk pose</div>
+  </div>
+  <figcaption>Each one is plausible. Side by side they are cousins: a different face, a different cut of coat, a different hat. A player sees these back to back every time Holmes stops walking and starts talking.</figcaption>
+</figure>
+
+<p>The fix on paper is to stop generating characters asset by asset. Lock one identity per character first, as a reference set or a small fine-tuned adapter, then regenerate all of that character's walks, poses and cutscenes together, with a face-similarity gate beside the flicker gate. That is the thread the project is pulling on now.</p>
+
+<p>Looking back, each attempt fixed the previous one's worst failure and exposed the next layer down. Diffusion was modern and unfaithful. Super-resolution was faithful and old. The gated pipeline made rooms both, then made the actors look like cut-outs. Image edits gave the actors faces and made them flicker. Video stopped the flicker and turned Holmes into a family of brothers. If there is a single lesson, it is that a remaster is not a picture problem. It is a continuity problem, the same one a film crew has: one actor, one costume, every scene.</p>
+
+<hr class="orn">
+
+<p class="note">Where to read more. The working documents behind every number here are in the menu at the top: <a href="shelved-2026-12.html">the shelving hand-over</a>, <a href="bakeoff-results.html">background iterations</a>, <a href="phase3-sprites.html">sprite rounds</a>, <a href="3d-reprojection.html">3D re-projection</a>, <a href="r2c-review.html">the integrated build review</a> and <a href="playtest-story.html">the play-through log</a>. Code links in the side notes are pinned to commit <a href="{{C}}"><code>585d123</code></a>, so they keep working after the repository's clean-up. For the same ground organised by task rather than by date, read <a href="guide.html">the how-to guide</a>.</p>
