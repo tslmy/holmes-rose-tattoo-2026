@@ -58,7 +58,7 @@ def cmd_score(args, spec, root):
             print(f"{v:>10} {a['name']:<22} iou {f['sil_iou_mean']} lowpass dE {f['lowpass_dE']} part dE "
                   f"{f['part_dE_mean']}/{f['part_dE_max']} struct {f['structure']} | crawl {t.get('crawl')} "
                   f"flicker {t.get('flicker')} part-flicker {t.get('part_flicker_excess')} | frame-sig "
-                  f"{i['frame_sig_excess']}")
+                  f"{i['frame_sig_excess']} | detail {row['detail']['detail']} (1996 {row['detail']['detail_1996']})")
         cross = metrics.cross_identity(assets)
         for c, r in cross.items():
             print(f"{v:>10} identity {c}: head {r['head_new']} (1996 {r['head_old']}), body {r['body_new']} "

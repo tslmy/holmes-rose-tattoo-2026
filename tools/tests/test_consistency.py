@@ -107,6 +107,14 @@ class ConsistencyTest(unittest.TestCase):
         after = metrics.temporal(a)["crawl"]
         self.assertLess(after, before * 0.8)
 
+    def test_detail_sees_softness(self):
+        import cv2
+        a = self.asset("crawly")
+        crisp = metrics.detail(a)["detail"]
+        for f in a.frames:
+            f.new = cv2.GaussianBlur(f.new, (0, 0), 2.0)
+        self.assertLess(metrics.detail(a)["detail"], crisp * 0.6)
+
 
 if __name__ == "__main__":
     unittest.main()

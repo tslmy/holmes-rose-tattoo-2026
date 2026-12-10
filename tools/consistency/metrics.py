@@ -274,6 +274,27 @@ def dino_cross(group: list[Asset]) -> dict | None:
 
 # ---------- all ----------
 
+def detail(asset: Asset, sigma: float = 1.0) -> dict:
+    """Fine detail inside the figure: mean |Laplacian of Gaussian| of lightness (higher = crisper).
+
+    Fidelity and crawl reward art that is close to the blurred 1996 frame and smooth in time, so a soft result
+    can score well on both. Compare `detail` between variants of one asset (e.g. against the current pack) to see
+    what was given up; the 1996 value (de-dithered) is reported for scale."""
+    import cv2
+
+    def energy(rgb, a):
+        L = to_lab(rgb)[..., 0]
+        log = cv2.Laplacian(cv2.GaussianBlur(L, (0, 0), sigma), cv2.CV_32F)
+        m = _erode(a > 0.5, 3)
+        return float(np.abs(log)[m].mean()) if m.any() else None
+
+    new = [energy(f.new, f.new_a) for f in asset.frames]
+    old = [energy(f.old, f.old_a) for f in asset.frames]
+    new, old = [v for v in new if v is not None], [v for v in old if v is not None]
+    return dict(detail=_r(np.mean(new)) if new else None, detail_1996=_r(np.mean(old)) if old else None)
+
+
 def score_asset(asset: Asset) -> dict:
     return dict(name=asset.name, character=asset.character, frames=len(asset.frames),
-                fidelity=fidelity(asset), temporal=temporal(asset), identity=within_identity(asset))
+                fidelity=fidelity(asset), temporal=temporal(asset), identity=within_identity(asset),
+                detail=detail(asset))
